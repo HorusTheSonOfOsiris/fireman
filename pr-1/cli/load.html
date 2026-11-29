@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="violet" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>fireman load - fireman 0.1.0</title><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="fireman classify" href="classify.html" /><link rel="prev" title="Command line" href="index.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="fireman load"/>
+    <meta name="twitter:card" content="summary"/>
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      
+      
+      <strong>fireman</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials"></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../concepts.html">Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../input-format.html">Input format</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Command line</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">fireman load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="classify.html">fireman classify</a></li>
+<li class="toctree-l2"><a class="reference internal" href="place.html">fireman place</a></li>
+<li class="toctree-l2"><a class="reference internal" href="covered.html">fireman covered</a></li>
+<li class="toctree-l2"><a class="reference internal" href="usage.html">fireman usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cache.html">fireman cache</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api/index.html">Python API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/loading.html">Loading an estate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/compiling.html">Compiling and classifying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/classify-cache.html">Classifying with the cache</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/placement.html">Placing and checking requests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/traffic-sets.html">Traffic sets by hand</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/usage-reports.html">Usage and reports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/reference/index.html">Reference</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../api/reference/fireman.html">fireman</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/reference/load.html">fireman.load</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/reference/model.html">fireman.model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/reference/core.html">fireman.core</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/reference/bdd.html">fireman.bdd</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/reference/report.html">fireman.report</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/reference/store.html">fireman.store</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../extending/index.html">Extending</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../extending/resources.html">Resources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../extending/sources.html">Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../extending/csv-example.html">Example: CSV exports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../extending/xml-example.html">Example: an XML export</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#synopsis">Synopsis</a></li>
+<li><a class="reference internal" href="#examples">Examples</a></li>
+<li><a class="reference internal" href="#a-failing-load">A failing load</a></li>
+<li><a class="reference internal" href="#your-own-formats">Your own formats</a></li>
+<li><a class="reference internal" href="#common-errors">Common errors</a></li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">fireman</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">Command line</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">fireman load</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <section id="fireman-load">
+<h1>fireman load<a class="headerlink" href="#fireman-load" title="Link to this heading">#</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">load</span></code> reads your estate, checks all of it, and stores it as a workspace that
+every other command reads. It is the only command that takes input files, so you
+run it once, and again whenever the files change. If anything is wrong it lists
+every problem, exits 1 and stores nothing.</p>
+<section id="synopsis">
+<h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman load [--name WORKSPACE] [--source MODULE.FUNC]... [FILES]...
+</span></pre></div>
+</div>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Meaning</p></th>
+<th class="head"><p>Default</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FILES</span></code></p></td>
+<td><p>YAML (<code class="docutils literal notranslate"><span class="pre">.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">.yml</span></code>) or JSON (<code class="docutils literal notranslate"><span class="pre">.json</span></code>) files; merged in order</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--source</span> <span class="pre">MODULE.FUNC</span></code></p></td>
+<td><p>Import the module <code class="docutils literal notranslate"><span class="pre">MODULE</span></code> and call <code class="docutils literal notranslate"><span class="pre">FUNC()</span></code>, which returns a <code class="docutils literal notranslate"><span class="pre">Source</span></code>; repeatable</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--name</span> <span class="pre">WORKSPACE</span></code></p></td>
+<td><p>Workspace to store into; replaces one with the same name</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">default</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Give at least one file or <code class="docutils literal notranslate"><span class="pre">--source</span></code>. The file format is in <a class="reference internal" href="../input-format.html"><span class="doc">Input format</span></a>.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">#</a></h2>
+<p>Save the sample estate as <code class="docutils literal notranslate"><span class="pre">estate.yaml</span></code>:</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">estate.yaml</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># A small estate: one firewall, `edge`, between the internet, a DMZ and the LAN.</span>
+</span><span data-line="2"><span class="c1"># The docs use it throughout. `inbound` is seeded with anomalies; `outbound` is</span>
+</span><span data-line="3"><span class="c1"># clean.</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="nt">addresses</span><span class="p">:</span>
+</span><span data-line="6"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lan</span>
+</span><span data-line="7"><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">10.1.0.0/16</span><span class="p p-Indicator">]</span>
+</span><span data-line="8"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dmz</span>
+</span><span data-line="9"><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">192.168.10.0/24</span><span class="p p-Indicator">]</span>
+</span><span data-line="10"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web-servers</span>
+</span><span data-line="11"><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">192.168.10.10</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">192.168.10.11</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">192.168.10.12</span><span class="p p-Indicator">]</span>
+</span><span data-line="12">
+</span><span data-line="13"><span class="nt">fqdns</span><span class="p">:</span>
+</span><span data-line="14"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">update-server</span>
+</span><span data-line="15"><span class="w">    </span><span class="nt">fqdn</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">updates.example.com</span>
+</span><span data-line="16"><span class="w">    </span><span class="nt">addresses</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">203.0.113.10</span><span class="p p-Indicator">]</span>
+</span><span data-line="17"><span class="w">    </span><span class="nt">resolved_at</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2026-11-20T08:00:00Z</span>
+</span><span data-line="18"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">partner-api</span>
+</span><span data-line="19"><span class="w">    </span><span class="nt">fqdn</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">api.partner.example</span>
+</span><span data-line="20"><span class="w">    </span><span class="nt">addresses</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">203.0.113.50</span><span class="p p-Indicator">]</span>
+</span><span data-line="21"><span class="w">    </span><span class="nt">resolved_at</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2026-11-20T08:00:00Z</span>
+</span><span data-line="22">
+</span><span data-line="23"><span class="nt">services</span><span class="p">:</span>
+</span><span data-line="24"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span>
+</span><span data-line="25"><span class="w">    </span><span class="nt">entries</span><span class="p">:</span>
+</span><span data-line="26"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">80</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">80</span><span class="p p-Indicator">]}</span>
+</span><span data-line="27"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">443</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">443</span><span class="p p-Indicator">]}</span>
+</span><span data-line="28"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ssh</span>
+</span><span data-line="29"><span class="w">    </span><span class="nt">entries</span><span class="p">:</span>
+</span><span data-line="30"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">22</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">22</span><span class="p p-Indicator">]}</span>
+</span><span data-line="31"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dns</span>
+</span><span data-line="32"><span class="w">    </span><span class="nt">entries</span><span class="p">:</span>
+</span><span data-line="33"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">17</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">53</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">53</span><span class="p p-Indicator">]}</span>
+</span><span data-line="34"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">53</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">53</span><span class="p p-Indicator">]}</span>
+</span><span data-line="35">
+</span><span data-line="36"><span class="nt">groups</span><span class="p">:</span>
+</span><span data-line="37"><span class="w">  </span><span class="c1"># Every DMZ host except the web servers. A global group sees the global</span>
+</span><span data-line="38"><span class="w">  </span><span class="c1"># `web-servers`, even inside `edge`, which has its own.</span>
+</span><span data-line="39"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dmz-hosts</span>
+</span><span data-line="40"><span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">address</span>
+</span><span data-line="41"><span class="w">    </span><span class="nt">include</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dmz</span><span class="p p-Indicator">]</span>
+</span><span data-line="42"><span class="w">    </span><span class="nt">exclude</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="43">
+</span><span data-line="44"><span class="nt">firewalls</span><span class="p">:</span>
+</span><span data-line="45"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">edge</span>
+</span><span data-line="46"><span class="w">    </span><span class="nt">addresses</span><span class="p">:</span>
+</span><span data-line="47"><span class="w">      </span><span class="c1"># edge publishes only two of the three web servers.</span>
+</span><span data-line="48"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web-servers</span>
+</span><span data-line="49"><span class="w">        </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">192.168.10.10</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">192.168.10.11</span><span class="p p-Indicator">]</span>
+</span><span data-line="50"><span class="w">    </span><span class="nt">policies</span><span class="p">:</span>
+</span><span data-line="51"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inbound</span>
+</span><span data-line="52"><span class="w">        </span><span class="nt">rules</span><span class="p">:</span>
+</span><span data-line="53"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+</span><span data-line="54"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">block-abusers</span>
+</span><span data-line="55"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deny</span>
+</span><span data-line="56"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">198.51.100.0/24</span><span class="p p-Indicator">]</span>
+</span><span data-line="57"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="58"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="59"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
+</span><span data-line="60"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-web</span>
+</span><span data-line="61"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="62"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">any</span><span class="p p-Indicator">]</span>
+</span><span data-line="63"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="64"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="65"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span>
+</span><span data-line="66"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-partner-https</span>
+</span><span data-line="67"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="68"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">203.0.113.0/24</span><span class="p p-Indicator">]</span>
+</span><span data-line="69"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="70"><span class="w">            </span><span class="nt">services</span><span class="p">:</span>
+</span><span data-line="71"><span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">443</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">443</span><span class="p p-Indicator">]}</span>
+</span><span data-line="72"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40</span>
+</span><span data-line="73"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">block-scanners</span>
+</span><span data-line="74"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deny</span>
+</span><span data-line="75"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">192.0.2.0/24</span><span class="p p-Indicator">]</span>
+</span><span data-line="76"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="77"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="78"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50</span>
+</span><span data-line="79"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-partner-api</span>
+</span><span data-line="80"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="81"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">partner-api</span><span class="p p-Indicator">]</span>
+</span><span data-line="82"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="83"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="84"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span>
+</span><span data-line="85"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-admin-ssh</span>
+</span><span data-line="86"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="87"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="88"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dmz-hosts</span><span class="p p-Indicator">]</span>
+</span><span data-line="89"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">ssh</span><span class="p p-Indicator">]</span>
+</span><span data-line="90"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">outbound</span>
+</span><span data-line="91"><span class="w">        </span><span class="nt">rules</span><span class="p">:</span>
+</span><span data-line="92"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+</span><span data-line="93"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-dns</span>
+</span><span data-line="94"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="95"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="96"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">any</span><span class="p p-Indicator">]</span>
+</span><span data-line="97"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dns</span><span class="p p-Indicator">]</span>
+</span><span data-line="98"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
+</span><span data-line="99"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-updates</span>
+</span><span data-line="100"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="101"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dmz-hosts</span><span class="p p-Indicator">]</span>
+</span><span data-line="102"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">update-server</span><span class="p p-Indicator">]</span>
+</span><span data-line="103"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="104"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span>
+</span><span data-line="105"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-web-out</span>
+</span><span data-line="106"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="107"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="108"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">dmz</span><span class="p p-Indicator">]</span>
+</span><span data-line="109"><span class="w">            </span><span class="nt">destination_negate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</span><span data-line="110"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="111"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40</span>
+</span><span data-line="112"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-ping</span>
+</span><span data-line="113"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="114"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="115"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">any</span><span class="p p-Indicator">]</span>
+</span><span data-line="116"><span class="w">            </span><span class="nt">services</span><span class="p">:</span>
+</span><span data-line="117"><span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">1</span><span class="p p-Indicator">,</span><span class="nt"> icmp_type</span><span class="p">:</span><span class="w"> </span><span class="nv">8</span><span class="p p-Indicator">}</span>
+</span></pre></div>
+</div>
+</div>
+</details><p>Then load it:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman<span class="w"> </span>load<span class="w"> </span>estate.yaml
+</span></pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Loaded workspace 'default': 1 firewalls, 2 policies, 10 rules, 10 objects.
+</span></pre></div>
+</div>
+<p>The counts cover every scope: the 10 objects are the 9 global ones plus <code class="docutils literal notranslate"><span class="pre">edge</span></code>’s
+own <code class="docutils literal notranslate"><span class="pre">web-servers</span></code>.</p>
+<p>Keep a second copy under another name, for example to compare a change:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman<span class="w"> </span>load<span class="w"> </span>estate.yaml<span class="w"> </span>--name<span class="w"> </span>lab
+</span></pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Loaded workspace 'lab': 1 firewalls, 2 policies, 10 rules, 10 objects.
+</span></pre></div>
+</div>
+<p>Several files are merged into one estate, so objects can live in one file and
+firewalls in others: <code class="docutils literal notranslate"><span class="pre">fireman</span> <span class="pre">load</span> <span class="pre">objects.yaml</span> <span class="pre">edge.yaml</span> <span class="pre">core.yaml</span></code>.</p>
+</section>
+<section id="a-failing-load">
+<h2>A failing load<a class="headerlink" href="#a-failing-load" title="Link to this heading">#</a></h2>
+<p>Here is a copy of the estate, <code class="docutils literal notranslate"><span class="pre">bad.yaml</span></code>, with two typos: <code class="docutils literal notranslate"><span class="pre">allow-admin-ssh</span></code> uses
+<code class="docutils literal notranslate"><span class="pre">dmz-host</span></code> instead of <code class="docutils literal notranslate"><span class="pre">dmz-hosts</span></code>, and <code class="docutils literal notranslate"><span class="pre">allow-dns</span></code> asks for a service <code class="docutils literal notranslate"><span class="pre">ntp</span></code>
+that doesn’t exist.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman<span class="w"> </span>load<span class="w"> </span>bad.yaml
+</span></pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">edge/inbound/inventory: rule 'allow-admin-ssh' destinations: unknown address name or invalid address 'dmz-host'
+</span><span data-line="2">edge/outbound/inventory: rule 'allow-dns' services: unknown service name 'ntp'
+</span></pre></div>
+</div>
+<p>The exit code is 1, and the <code class="docutils literal notranslate"><span class="pre">default</span></code> workspace still holds the last good load.</p>
+<p>Names are only checked once every item is valid on its own. With a typo in a
+field value, say <code class="docutils literal notranslate"><span class="pre">action:</span> <span class="pre">drop</span></code> in place of both <code class="docutils literal notranslate"><span class="pre">deny</span></code>s, you get those first:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">edge/inbound/rules[0].action: Input should be 'accept' or 'deny'
+</span><span data-line="2">edge/inbound/rules[3].action: Input should be 'accept' or 'deny'
+</span></pre></div>
+</div>
+<p>Each line starts with the scope, the section and the item’s index (from 0).
+<a class="reference internal" href="../input-format.html#load-errors"><span class="std std-ref">Load errors</span></a> lists the three stages and their
+messages.</p>
+</section>
+<section id="your-own-formats">
+<h2>Your own formats<a class="headerlink" href="#your-own-formats" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">--source</span> <span class="pre">MODULE.FUNC</span></code> loads anything you can read from Python: a CSV export, a
+vendor’s XML, an API. It is a dotted path, like an import: <code class="docutils literal notranslate"><span class="pre">MODULE</span></code> is a module
+and <code class="docutils literal notranslate"><span class="pre">FUNC</span></code> a function in it that returns a <code class="docutils literal notranslate"><span class="pre">Source</span></code>. The current folder is on the
+import path, so <code class="docutils literal notranslate"><span class="pre">sources.py</span></code> here is <code class="docutils literal notranslate"><span class="pre">sources</span></code>; an installed package or one on
+<code class="docutils literal notranslate"><span class="pre">PYTHONPATH</span></code> works too (<code class="docutils literal notranslate"><span class="pre">mypkg.sources.dc</span></code>). It mixes with <code class="docutils literal notranslate"><span class="pre">FILES</span></code>, and Fireman
+watches the module’s file, and the data files its resources declare, for the
+stale-source warning. Every <code class="docutils literal notranslate"><span class="pre">--source</span></code> is read before <code class="docutils literal notranslate"><span class="pre">FILES</span></code>, each group in the
+order given, so a file’s items come after the sources’ (see
+<a class="reference internal" href="../extending/sources.html#merge-order"><span class="std std-ref">merge order</span></a>). A crash in your function or file is reported
+as <code class="docutils literal notranslate"><span class="pre">Error:</span> <span class="pre">--source</span> <span class="pre">MODULE.FUNC:</span> <span class="pre">ValueError:</span> <span class="pre">message</span></code>, exit 1. <a class="reference internal" href="../extending/index.html"><span class="doc">Extending</span></a> shows how to write one.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman<span class="w"> </span>load<span class="w"> </span>objects.yaml<span class="w"> </span>--source<span class="w"> </span>sources.dc_rules
+</span></pre></div>
+</div>
+<p>When it stores the workspace, Fireman hashes every file it watches: <code class="docutils literal notranslate"><span class="pre">FILES</span></code>, each
+<code class="docutils literal notranslate"><span class="pre">--source</span></code> module and the data files its resources declare. If one can’t be read
+then, say a declared file that doesn’t exist or is a folder, the load stops with
+<code class="docutils literal notranslate"><span class="pre">Error:</span> <span class="pre">cannot</span> <span class="pre">read</span> <span class="pre">recorded</span> <span class="pre">file</span> <span class="pre">'/path/to/hosts.csv':</span> <span class="pre">No</span> <span class="pre">such</span> <span class="pre">file</span> <span class="pre">or</span> <span class="pre">directory</span></code>,
+exit 1, and stores nothing. Later on, a watched file that can’t be read counts
+as changed, so commands warn and carry on.</p>
+</section>
+<section id="common-errors">
+<h2>Common errors<a class="headerlink" href="#common-errors" title="Link to this heading">#</a></h2>
+<p>These exit 2 and store nothing.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>Cause</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Give</span> <span class="pre">at</span> <span class="pre">least</span> <span class="pre">one</span> <span class="pre">file</span> <span class="pre">or</span> <span class="pre">--source</span></code></p></td>
+<td><p>No input given</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Invalid</span> <span class="pre">value</span> <span class="pre">for</span> <span class="pre">'[FILES]...':</span> <span class="pre">File</span> <span class="pre">'missing.yaml'</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">exist.</span></code></p></td>
+<td><p>A file path is wrong</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Invalid</span> <span class="pre">value</span> <span class="pre">for</span> <span class="pre">'--source':</span> <span class="pre">'sources.py:estate'</span> <span class="pre">must</span> <span class="pre">look</span> <span class="pre">like</span> <span class="pre">MODULE.FUNC</span></code></p></td>
+<td><p>Not a dotted path</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Invalid</span> <span class="pre">value</span> <span class="pre">for</span> <span class="pre">'--source':</span> <span class="pre">no</span> <span class="pre">module</span> <span class="pre">named</span> <span class="pre">'sources'</span></code></p></td>
+<td><p>The module is not importable</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Invalid</span> <span class="pre">value</span> <span class="pre">for</span> <span class="pre">'--name':</span> <span class="pre">name</span> <span class="pre">must</span> <span class="pre">not</span> <span class="pre">start</span> <span class="pre">or</span> <span class="pre">end</span> <span class="pre">with</span> <span class="pre">whitespace</span> <span class="pre">or</span> <span class="pre">contain</span> <span class="pre">a</span> <span class="pre">line</span> <span class="pre">break</span></code></p></td>
+<td><p>A bad workspace name</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="index.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Command line</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="classify.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">fireman classify</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Jay</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials"></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=6dbb43f8"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script></body>
+</html>
