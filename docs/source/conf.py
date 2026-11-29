@@ -73,6 +73,12 @@ intersphinx_mapping = {
 
 html_theme = "shibuya"
 html_title = f"fireman {release}"
+html_static_path = ["_static"]
+html_favicon = "_static/fireman-mark.svg"
+html_theme_options = {
+    "light_logo": "_static/fireman-lockup-light.svg",
+    "dark_logo": "_static/fireman-lockup-dark.svg",
+}
 
 
 def _skip_namedtuple_fields(app: Sphinx, what: str, name: str, obj: object, skip: bool, options: object) -> bool | None:
