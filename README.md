@@ -1,4 +1,11 @@
-# Fireman
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)"
+      srcset="https://raw.githubusercontent.com/HorusTheSonOfOsiris/fireman/main/docs/source/_static/fireman-lockup-dark.svg">
+    <img alt="Fireman" height="96"
+      src="https://raw.githubusercontent.com/HorusTheSonOfOsiris/fireman/main/docs/source/_static/fireman-lockup-light.svg">
+  </picture>
+</h1>
 
 Firewall modelling and analysis, built on the FIREMAN paper.
 
