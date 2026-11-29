@@ -33,7 +33,7 @@ this object (`fireman usage`).
 
 ## Install
 
-Fireman needs Python 3.13 or newer. For the `fireman` command, install it as a
+Fireman needs Python 3.12 or newer. For the `fireman` command, install it as a
 tool:
 
 ```sh

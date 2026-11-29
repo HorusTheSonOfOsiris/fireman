@@ -33,7 +33,7 @@ this object (`fireman usage`).
 
 ## Install
 
-Fireman needs Python 3.13 or newer and is published on PyPI. To get the
+Fireman needs Python 3.12 or newer and is published on PyPI. To get the
 `fireman` command on its own, install it as a tool with
 [uv](https://docs.astral.sh/uv/) or pipx:
 
