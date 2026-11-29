@@ -1,0 +1,154 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    # Only what ships in the package. Commits skipped here are still counted at the next release.
+    paths:
+      - src/**
+      - pyproject.toml
+      - LICENSE
+  # Manual retry, e.g. after a run failed because main moved.
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # Builds the dists for the next version without writing anything: no token, nothing pushed.
+  build:
+    # The app's own release push triggers this workflow again. Skip it by actor, not by commit
+    # message, so a human PR titled "build(release): ..." still releases.
+    if: github.ref == 'refs/heads/main' && github.actor != 'fireman-release[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      released: ${{ steps.version.outputs.released }}
+      tag: ${{ steps.version.outputs.tag }}
+      sha: ${{ github.sha }}
+    steps:
+      # semantic-release needs the branch (not a detached HEAD) and the whole history.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: false
+      # Build exactly the triggering commit, even if main has moved on since.
+      - name: Pin to the triggering commit
+        env:
+          SHA: ${{ github.sha }}
+        run: git reset --hard "$SHA"
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false # no cache: a release job must not be poisoned by a cached build
+      # Stamps the version, runs build_command (updates uv.lock, builds dist/) and writes
+      # released, version and tag to $GITHUB_OUTPUT itself. Nothing is committed or pushed.
+      - name: Stamp version and build
+        id: version
+        env:
+          GH_TOKEN: none
+        run: >-
+          uv run --locked --only-group dev semantic-release -v version
+          --no-commit --no-tag --no-changelog --no-push --no-vcs-release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.version.outputs.released == 'true'
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.version.outputs.released == 'true'
+        with:
+          name: uv-lock
+          path: uv.lock
+          if-no-files-found: error
+          retention-days: 7
+
+  # The dists are uploaded as artifacts before anything is pushed. If this job fails after
+  # tagging, "Re-run failed jobs" runs it again as a no-op and pypi still publishes the saved
+  # dists. If it fails because main moved, run the workflow manually from the current main.
+  release:
+    needs: build
+    if: needs.build.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    # Writes go through the release app's token; the built-in one only reads.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pin to the built commit
+        env:
+          SHA: ${{ needs.build.outputs.sha }}
+        run: git reset --hard "$SHA"
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      # Install the tools from the original lock first: the downloaded one is a version ahead
+      # of pyproject.toml until semantic-release stamps it, so --locked would fail after that.
+      - name: Install dev tools
+        run: uv sync --locked --only-group dev
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      # The lock file from the build goes into the release commit.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: uv-lock
+          path: .
+      - name: Stage uv.lock
+        run: git add uv.lock
+      # The ruleset on main requires PRs and signed commits; this app is on its bypass list.
+      - name: Get release app token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+      # No --strict: a re-run after a partial failure finds nothing to release and exits 0.
+      - name: Commit, tag and create the release
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: uv run --no-sync semantic-release -v version --skip-build
+      # Runs on every pass, so a re-run after a failed upload still attaches the dists.
+      - name: Attach dists to the GitHub release
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: uv run --no-sync semantic-release -v publish --tag "$TAG"
+      # PyPI only ever gets a version that was tagged.
+      - name: Check the tag is on origin
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
+        run: git ls-remote --exit-code --tags origin "refs/tags/$TAG"
+
+  # Separate job so only the upload step can mint the PyPI OIDC token.
+  pypi:
+    needs: [build, release]
+    if: needs.build.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/fireman/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

@@ -1,0 +1,9 @@
+# markdownlint-cli2: https://github.com/DavidAnson/markdownlint-cli2
+config:
+  MD013:
+    line_length: 120 # same as ruff
+    code_blocks: false # real CLI output and diagrams can't be rewrapped
+    tables: false
+
+ignores:
+  - "docs/build/**"

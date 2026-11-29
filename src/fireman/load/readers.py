@@ -1,0 +1,227 @@
+"""Built-in readers for files in fireman's own format."""
+
+from __future__ import annotations
+
+import csv
+import functools
+import json
+from collections.abc import Callable, Iterable
+from dataclasses import field
+from pathlib import Path
+from typing import cast
+
+import yaml
+from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
+from pydantic.dataclasses import dataclass
+
+from fireman import model as m
+from fireman.load.errors import DuplicateKeyError, LoadError, NestingError
+from fireman.load.parsing import load_json, load_yaml
+from fireman.load.resource import Resource, ResourceNameT
+from fireman.load.source import Source
+from fireman.model.types import NameT
+from fireman.util.errors import error_message
+
+_OBJECTS: tuple[ResourceNameT, ...] = ("addresses", "fqdns", "services", "groups")
+_NAME = TypeAdapter(NameT)
+_TOP = frozenset((*_OBJECTS, "firewalls"))
+_FIREWALL = frozenset((*_OBJECTS, "name", "policies"))
+
+
+def _items(data: list[object]) -> Iterable[object]:
+    """Yield the items of one section unchanged."""
+    return data
+
+
+@dataclass(config=ConfigDict(arbitrary_types_allowed=True, extra="forbid"))
+class _Reader:
+    """Walks a parsed file, collecting resources and structural problems."""
+
+    path: str
+    resources: list[Resource] = field(default_factory=list)
+    problems: list[m.Problem] = field(default_factory=list)
+    firewalls: set[str] = field(default_factory=set)
+
+    def problem(self, loc: tuple[str | int, ...], message: str) -> None:
+        """Record a file-level problem at ``loc``."""
+        self.problems.append(m.Problem(resource=self.path, index=None, loc=loc, message=message))
+
+    def add(self, key: ResourceNameT, data: list[object], firewall: str | None, policy: str | None) -> None:
+        """Add one section's items as a resource."""
+        self.resources.append(Resource(key, functools.partial(_items, data), firewall=firewall, policy=policy))
+
+    def section(
+        self,
+        node: dict[object, object],
+        key: ResourceNameT,
+        loc: tuple[str | int, ...],
+        firewall: str | None,
+        policy: str | None,
+    ) -> None:
+        """Add one list section as a resource, if present."""
+        if key not in node:
+            return
+        data = node[key]
+        if not isinstance(data, list):
+            self.problem((*loc, key), "Section must be a list")
+            return
+        self.add(key, data, firewall, policy)
+
+    def unknown(self, node: dict[object, object], allowed: frozenset[str], loc: tuple[str | int, ...]) -> None:
+        """Report keys outside ``allowed``; ``rules`` gets its own hint."""
+        for key in node:
+            if key == "rules":
+                self.problem((*loc, "rules"), "Rules belong in a policy")
+            elif key not in allowed:
+                self.problem((*loc, str(key)), "Unknown section")
+
+    def named(self, node: object, loc: tuple[str | int, ...], what: str) -> dict[object, object] | None:
+        """Return a firewall or policy mapping with a string ``name``, else report it."""
+        if not isinstance(node, dict):
+            self.problem(loc, f"{what} must be a mapping")
+            return None
+        if not isinstance(node.get("name"), str):
+            self.problem((*loc, "name"), f"{what} needs a string name")
+            return None
+        try:
+            _NAME.validate_python(node["name"])
+        except ValidationError as exc:
+            self.problem((*loc, "name"), error_message(exc.errors()[0]))
+            return None
+        return cast("dict[object, object]", node)
+
+    def top(self, data: dict[object, object]) -> None:
+        """Walk the whole file."""
+        self.unknown(data, _TOP, ())
+        for key in _OBJECTS:
+            self.section(data, key, (), None, None)
+        if "firewalls" not in data:
+            return
+        firewalls = data["firewalls"]
+        if not isinstance(firewalls, list):
+            self.problem(("firewalls",), "Section must be a list")
+            return
+        for i, entry in enumerate(firewalls):
+            self.firewall(entry, ("firewalls", i))
+
+    def firewall(self, entry: object, loc: tuple[str | int, ...]) -> None:
+        """Walk one firewall entry; one with nothing in it is still kept."""
+        node = self.named(entry, loc, "Firewall")
+        if node is None:
+            return
+        name = str(node["name"])
+        if name in self.firewalls:
+            self.problem((*loc, "name"), f"duplicate firewall {name!r}")
+        self.firewalls.add(name)
+        start = len(self.resources)
+        self.unknown(node, _FIREWALL, loc)
+        for key in _OBJECTS:
+            self.section(node, key, loc, name, None)
+        self.policies(node, loc, name)
+        if len(self.resources) == start:
+            self.add("addresses", [], name, None)
+
+    def policies(self, node: dict[object, object], loc: tuple[str | int, ...], firewall: str) -> None:
+        """Walk a firewall's policies; a policy without ``rules`` is kept, empty."""
+        if "policies" not in node:
+            return
+        policies = node["policies"]
+        if not isinstance(policies, list):
+            self.problem((*loc, "policies"), "Section must be a list")
+            return
+        seen: set[str] = set()
+        for i, item in enumerate(policies):
+            ploc = (*loc, "policies", i)
+            pol = self.named(item, ploc, "Policy")
+            if pol is None:
+                continue
+            name = str(pol["name"])
+            if name in seen:
+                self.problem((*ploc, "name"), f"duplicate policy {name!r}")
+            seen.add(name)
+            for key in pol:
+                if key not in ("name", "rules"):
+                    self.problem((*ploc, str(key)), "Unknown section")
+            if "rules" in pol:
+                self.section(pol, "rules", ploc, firewall, name)
+            else:
+                self.add("rules", [], firewall, name)
+
+
+def _source(path: Path, data: object) -> Source:
+    """Split a parsed file into one resource per section, scoped by firewall and policy."""
+    if data is None:
+        return Source(())
+    reader = _Reader(str(path))
+    if not isinstance(data, dict):
+        reader.problem((), "Top level must be a mapping")
+    else:
+        reader.top(data)
+    if reader.problems:
+        raise LoadError(tuple(reader.problems))
+    return Source(tuple(reader.resources))
+
+
+def _parse(path: Path, parse: Callable[[str], object], errors: tuple[type[Exception], ...]) -> object:
+    """Read and parse one file; anything wrong with it becomes a file-level problem."""
+    try:
+        return parse(path.read_text(encoding="utf-8"))
+    except DuplicateKeyError as exc:
+        raise LoadError(tuple(m.Problem(resource=str(path), index=None, message=msg) for msg in exc.messages)) from exc
+    except (OSError, UnicodeDecodeError, NestingError, *errors) as exc:
+        raise LoadError((m.Problem(resource=str(path), index=None, message=str(exc)),)) from exc
+
+
+def yaml_file(path: Path) -> Source:
+    """Read a YAML file: global objects plus ``firewalls`` with their own objects and ``policies``."""
+    return _source(path, _parse(path, load_yaml, (yaml.YAMLError,)))
+
+
+def json_file(path: Path) -> Source:
+    """Read a JSON file, laid out like the YAML one."""
+    return _source(path, _parse(path, load_json, (json.JSONDecodeError,)))
+
+
+def file_source(path: Path) -> Source:
+    """Read a YAML or JSON file, chosen by its suffix."""
+    match path.suffix.lower():
+        case ".yaml" | ".yml":
+            return yaml_file(path)
+        case ".json":
+            return json_file(path)
+    raise LoadError(
+        (m.Problem(resource=str(path), index=None, message="Unsupported file type, use .yaml, .yml or .json"),)
+    )
+
+
+def _rows(path: Path, delimiter: str, encoding: str) -> Iterable[object]:
+    """Yield CSV rows one at a time, keeping the file open only while reading."""
+    with path.open(newline="", encoding=encoding) as handle:
+        yield from csv.DictReader(handle, delimiter=delimiter)
+
+
+def csv_file(
+    path: Path,
+    name: ResourceNameT,
+    *,
+    schema: type[BaseModel] | None = None,
+    firewall: NameT | None = None,
+    policy: NameT | None = None,
+    delimiter: str = ",",
+    encoding: str = "utf-8-sig",
+) -> Resource:
+    """Yield the rows of a CSV file as ``dict[str, str]``, read lazily.
+
+    Cells are strings, so a schema or converter is expected. The default
+    ``utf-8-sig`` reads plain UTF-8 and drops the byte order mark Excel adds.
+    A missing or unreadable file becomes a problem when the resource is extracted. The file
+    is listed in ``paths``, so a later change to it is noticed.
+    """
+    return Resource(
+        name,
+        functools.partial(_rows, path, delimiter, encoding),
+        schema,
+        firewall=firewall,
+        policy=policy,
+        paths=(path,),
+    )

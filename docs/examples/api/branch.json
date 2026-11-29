@@ -1,0 +1,41 @@
+{
+  "firewalls": [
+    {
+      "name": "branch",
+      "addresses": [
+        {"name": "branch-lan", "values": ["10.2.0.0/16"]}
+      ],
+      "policies": [
+        {
+          "name": "outbound",
+          "rules": [
+            {
+              "order_id": 10,
+              "name": "allow-dns",
+              "action": "accept",
+              "sources": ["branch-lan"],
+              "destinations": ["any"],
+              "services": ["dns"]
+            },
+            {
+              "order_id": 20,
+              "name": "allow-web",
+              "action": "accept",
+              "sources": ["branch-lan"],
+              "destinations": ["any"],
+              "services": ["web"]
+            },
+            {
+              "order_id": 30,
+              "name": "block-test-net",
+              "action": "deny",
+              "sources": ["branch-lan"],
+              "destinations": ["192.0.2.0/24"],
+              "services": ["web"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

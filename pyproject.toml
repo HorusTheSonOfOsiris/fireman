@@ -1,17 +1,211 @@
 [project]
 name = "fireman"
 version = "0.1.0"
-description = "Add your description here"
+description = "Find shadowed, redundant, correlated and generalizing rules in firewall policies, and where new rules belong. Based on the FIREMAN paper."
 readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
 authors = [
     { name = "Jay", email = "wigs.garlic-7b@icloud.com" }
 ]
-requires-python = ">=3.13"
-dependencies = []
+requires-python = ">=3.12"
+keywords = ["firewall", "firewall-policy", "network-security", "anomaly-detection", "bdd", "fireman"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: System Administrators",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Security",
+    "Topic :: System :: Networking :: Firewalls",
+]
+dependencies = [
+    "alembic>=1.20.1",
+    "click>=8.5.1",
+    "fqdn>=1.6.0",
+    "oxidd>=0.13.0",
+    "pydantic>=2.14.3",
+    "pyyaml>=6.0.0",
+    "rich>=15.0.0",
+    "sqlalchemy>=2.1.9",
+]
 
 [project.scripts]
-fireman = "fireman:main"
+fireman = "fireman.main:cli"
+
+[project.urls]
+Documentation = "https://horusthesonofosiris.github.io/fireman/"
+Source = "https://github.com/HorusTheSonOfOsiris/fireman"
+Issues = "https://github.com/HorusTheSonOfOsiris/fireman/issues"
 
 [build-system]
-requires = ["uv_build>=0.12.13,<0.13.0"]
+requires = ["uv_build>=0.13.9,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "python-semantic-release>=10.7.0",
+    "ruff>=0.17.4",
+    "ty>=0.0.100",
+    "types-pyyaml>=6.0.0",
+]
+docs = [
+    "myst-parser>=5.2.0",
+    "shibuya>=2026.7.12",
+    "sphinx>=9.2.0",
+    "sphinx-autobuild>=2025.8.25",
+    "sphinx-copybutton>=0.5.2",
+    "sphinx-design>=0.8.0",
+    "sphinxcontrib-mermaid>=2.1.1",
+]
+testing = [
+    "hypothesis>=6.170.15",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "tox>=4.67.13",
+    "tox-uv>=1.37.9",
+]
+
+[tool.uv]
+exclude-newer = "7 days"
+
+# Sphinx 9 needs Python 3.13; the docs build only runs there.
+[tool.uv.dependency-groups]
+docs = { requires-python = ">=3.13" }
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",       # pycodestyle errors (incl. E402: imports at top of module)
+    "W",       # pycodestyle warnings
+    "F",       # pyflakes
+    "I",       # isort: sorted imports
+    "D",       # pydocstyle: docstrings required
+    "ANN",     # flake8-annotations: type annotations required
+    "UP",      # pyupgrade: modern syntax for target Python
+    "PLC0415", # import-outside-toplevel: no imports inside functions
+    "TID252",  # relative-imports: absolute imports only
+    "PLE0604", # invalid-all-object: __all__ entries must be strings
+    "PLE0605", # invalid-all-format: __all__ must be a list or tuple
+    "S",       # flake8-bandit: security checks (no assert outside tests, unsafe XML, ...)
+    "B",       # flake8-bugbear: likely bugs (mutable defaults, loop variable capture, ...)
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests: docstrings and annotations not required.
+"tests/**" = ["D", "ANN", "S101"]
+# Docs examples are scripts for readers, held to the same bar as tests.
+"docs/examples/**" = ["D", "ANN"]
+# Alembic revisions are generated; keep the generator's shape.
+"src/fireman/store/migrations/**" = ["D", "ANN", "W291"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.isort]
+known-first-party = ["fireman"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.ty.environment]
+python-version = "3.12"
+
+# Strict (all rules as errors) for source only; tests use ty's default rules.
+[[tool.ty.overrides]]
+include = ["src/**"]
+
+[tool.ty.overrides.rules]
+all = "error"
+
+# SQLAlchemy's mapped_column() is typed as MappedColumn, not Mapped.
+[[tool.ty.overrides]]
+include = ["src/fireman/store/db.py"]
+
+[tool.ty.overrides.rules]
+unsound-assignment = "ignore"
+
+[tool.ty.terminal]
+error-on-warning = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config"]
+
+[tool.tox]
+requires = ["tox>=4.21", "tox-uv>=1"]
+env_list = [
+    { product = [
+        ["test"],
+        { prefix = "3.", start = 12, stop = 15 },
+    ] },
+    "coverage",
+]
+
+[tool.tox.env_base.test]
+factors = [{ py_version = { prefix = "3.", start = 12, stop = 15 } }]
+runner = "uv-venv-lock-runner"
+dependency_groups = ["testing"]
+fail_fast = true
+set_env = { COVERAGE_FILE = "{work_dir}/.coverage.{env_name}" }
+commands = [["pytest", "--cov=fireman", "--cov-report=", { replace = "posargs", extend = true }]]
+description = "run the tests under Python {factor:py_version}"
+
+[tool.tox.env.coverage]
+runner = "uv-venv-lock-runner"
+dependency_groups = ["testing"]
+depends = [
+    { product = [
+        ["test"],
+        { prefix = "3.", start = 12, stop = 15 },
+    ] },
+]
+set_env = { COVERAGE_FILE = "{work_dir}/.coverage" }
+commands = [
+    ["coverage", "combine", "{work_dir}"],
+    ["coverage", "report", "--show-missing", "--skip-covered"],
+]
+description = "combine coverage from every Python and report it"
+
+[tool.coverage.report]
+fail_under = 95
+
+[tool.codespell]
+ignore-words-list = "groupt"  # GroupT type alias, not a typo of "grouped"
+
+[tool.semantic_release]
+version_toml = ["pyproject.toml:project.version"]
+build_command = 'uv lock --upgrade-package "$PACKAGE_NAME" && git add uv.lock && uv build'
+commit_message = "build(release): v{version}\n\nAutomatically generated by python-semantic-release"
+tag_format = "v{version}"
+allow_zero_version = true
+major_on_zero = false
+
+[tool.semantic_release.branches.main]
+match = "^main$"
+
+[tool.semantic_release.changelog]
+mode = "update"
+insertion_flag = "<!-- version list -->"
+exclude_commit_patterns = ['^build\(release\):']
+
+[tool.semantic_release.changelog.default_templates]
+changelog_file = "CHANGELOG.md"
+
+[tool.semantic_release.commit_parser_options]
+minor_tags = ["feat"]
+patch_tags = ["fix", "perf"]
+allowed_tags = ["feat", "fix", "perf", "build", "chore", "ci", "docs", "style", "refactor", "revert", "test"]

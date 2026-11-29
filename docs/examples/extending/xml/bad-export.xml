@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- export.xml with four broken elements, to show what each layer reports. -->
+<policy-export version="1">
+  <addresses>
+    <network name="hq-lan" prefix="10.1.0.0/16"/>
+    <network name="branch-lan" prefix="10.40.0.0/16"/>
+    <host name="mail" ip="10.40.5.25"/>
+    <host name="printer" ip="10.40.5.30"/>
+    <host name="nas"/>
+  </addresses>
+  <services>
+    <service name="web"><tcp port="80"/><tcp port="443"/></service>
+    <service name="smtp"><tcp port="25"/></service>
+    <service name="dns"><udp port="53"/><tcp port="53"/></service>
+    <service name="ipp"><tcp port="631"/></service>
+    <service name="ping"><icmp type="300"/></service>
+    <service name="ipsec"><proto number="50"/><udp port="500"/><udp port="4500"/></service>
+  </services>
+  <groups>
+    <group name="servers" kind="address">
+      <member>mail</member><member>printer</member><member>nas</member>
+    </group>
+    <group name="office-hosts" kind="address">
+      <member>branch-lan</member>
+      <except>servers</except>
+    </group>
+  </groups>
+
+  <device name="branch">
+    <addresses>
+      <host name="scanner" ip="10.40.5.31"/>
+    </addresses>
+    <services>
+      <service name="consoles"><tcp port="8000-http"/></service>
+    </services>
+
+    <ruleset name="wan-in">
+      <rule seq="10" name="allow-mail" verdict="allow">
+        <sources><ref>any</ref></sources>
+        <destinations><ref>mail</ref></destinations>
+        <services><ref>smtp</ref></services>
+      </rule>
+      <rule seq="20" name="block-spam-net" verdict="deny">
+        <sources><ref>192.0.2.0/24</ref></sources>
+        <destinations><ref>mail</ref></destinations>
+        <services><ref>smtp</ref></services>
+        <comment>Added after the spam wave</comment>
+      </rule>
+      <rule seq="30" name="allow-ipsec" verdict="allow">
+        <sources><ref>198.51.100.7</ref></sources>
+        <destinations><ref>10.40.0.1</ref></destinations>
+        <services><ref>ipsec</ref></services>
+        <comment>Tunnel to head office</comment>
+      </rule>
+      <rule seq="40" name="allow-ping" verdict="allow">
+        <sources><ref>hq-lan</ref></sources>
+        <destinations><ref>servers</ref></destinations>
+        <services><ref>ping</ref></services>
+      </rule>
+    </ruleset>
+
+    <ruleset name="lan-out">
+      <rule seq="10" name="allow-dns" verdict="allow">
+        <sources><ref>branch-lan</ref></sources>
+        <destinations><ref>any</ref></destinations>
+        <services><ref>dns</ref></services>
+      </rule>
+      <rule seq="20" name="allow-hq" verdict="allow">
+        <sources><ref>branch-lan</ref></sources>
+        <destinations><ref>hq-lan</ref></destinations>
+        <services><ref>any</ref></services>
+      </rule>
+      <rule seq="30" name="allow-hq-print" verdict="allow">
+        <sources><ref>branch-lan</ref></sources>
+        <destinations><ref>hq-lan</ref></destinations>
+        <services><ref>ipp</ref></services>
+      </rule>
+      <rule seq="40" name="allow-web-out" verdict="allow">
+        <sources><ref>office-hosts</ref></sources>
+        <destinations negate="true"><ref>branch-lan</ref><ref>hq-lan</ref></destinations>
+        <services><ref>web</ref><tcp port="8443"/></services>
+        <comment>Internet only</comment>
+      </rule>
+      <rule seq="50" name="block-devices-out" verdict="block">
+        <sources><ref>printer</ref><ref>scanner</ref></sources>
+        <destinations><ref>any</ref></destinations>
+        <services><ref>any</ref></services>
+      </rule>
+    </ruleset>
+  </device>
+</policy-export>

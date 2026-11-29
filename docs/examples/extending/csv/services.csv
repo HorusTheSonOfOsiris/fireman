@@ -1,0 +1,9 @@
+Name,Ports,Comment
+http,tcp/80,
+https,tcp/443,
+ssh,tcp/22,
+postgres,tcp/5432,
+dns,udp/53;tcp/53,
+admin-ui,tcp/8000-8080,Appliance consoles
+ping,icmp/8,Echo request
+tunnels,gre;esp,Site-to-site VPN

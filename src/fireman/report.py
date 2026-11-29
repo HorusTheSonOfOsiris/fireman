@@ -1,0 +1,131 @@
+"""Render classification findings as a table, JSON or YAML."""
+
+from __future__ import annotations
+
+import yaml
+from pydantic import TypeAdapter
+from rich.table import Table
+from rich.text import Text
+
+from fireman import model as m
+from fireman.bdd import FormattedTraffic
+from fireman.util.validators import GLOBAL
+
+type ReportT = tuple[m.PolicyFindings, ...] | m.NameUsage | tuple[m.PlacedRequest, ...] | tuple[m.CoveredRequest, ...]
+"""What the commands print: findings, one name's usage, placed requests or coverage."""
+
+_REPORT: TypeAdapter[ReportT] = TypeAdapter(ReportT)
+
+
+def to_json(report: ReportT) -> str:
+    """A report as indented JSON."""
+    return _REPORT.dump_json(report, indent=2).decode()
+
+
+def to_yaml(report: ReportT) -> str:
+    """A report as YAML, fields in model order."""
+    return yaml.safe_dump(_REPORT.dump_python(report, mode="json"), sort_keys=False)
+
+
+def _text(value: str) -> Text:
+    """User text as a cell rich prints verbatim: names may hold ``[`` or ``:``, never markup or emoji."""
+    return Text(value)
+
+
+def to_table(report: tuple[m.PolicyFindings, ...]) -> Table:
+    """Findings as a rich table, one row per finding; print it with a rich ``Console``."""
+    table = Table("Firewall", "Policy", "Rule", "Anomaly", "Related", title="Findings")
+    for entry in report:
+        for finding in entry.findings:
+            related = ", ".join(map(label, finding.related))
+            cells = (entry.firewall, entry.policy, label(finding.rule), finding.anomaly, related)
+            table.add_row(*map(_text, cells))
+    return table
+
+
+def to_usage_table(usage: m.NameUsage) -> Table:
+    """Uses of a name as a rich table, groups first, then rules; empty if nothing uses it."""
+    title = Text(f"Uses of {usage.name} ({usage.kind}, {usage.scope or GLOBAL})", style="table.title")
+    table = Table("Kind", "Where", "Name", "Via", title=title)
+    for group in usage.groups:
+        table.add_row(*map(_text, ("group", group.scope or GLOBAL, group.name, group.via or "")))
+    for rule in usage.rules:
+        cells = ("rule", f"{rule.firewall}/{rule.policy}", _label(rule.order_id, rule.name), rule.via or "")
+        table.add_row(*map(_text, cells))
+    return table
+
+
+def _traffic(rows: tuple[FormattedTraffic, ...]) -> str:
+    """Traffic rows as lines of ``sources > destinations : services``."""
+    return "\n".join(f"{', '.join(r.sources)} > {', '.join(r.destinations)} : {', '.join(r.services)}" for r in rows)
+
+
+def _decisions(decisions: tuple[m.Decision, ...]) -> str:
+    """Decisions as rule headers over their traffic."""
+    return "\n".join(f"{label(d.rule)}\n{_traffic(d.traffic)}" for d in decisions)
+
+
+def _rules(decisions: tuple[m.Decision, ...]) -> str:
+    """Deciding rules, comma-separated."""
+    return ", ".join(label(d.rule) for d in decisions)
+
+
+def label(rule: m.RuleId | None) -> str:
+    """Name a rule the way reports do: ``order_id 20``, ``web-in (order_id 20)``, ``implicit deny`` or ``undecided``."""
+    if rule is None:
+        return "undecided"
+    return "implicit deny" if rule.order_id is None else _label(rule.order_id, rule.name)
+
+
+def _label(order_id: int, name: str | None) -> str:
+    """``order_id 20``, or ``web-in (order_id 20)`` for a named rule, so the number is never mistaken."""
+    return f"order_id {order_id}" if name is None else f"{name} (order_id {order_id})"
+
+
+def to_place_table(report: tuple[m.PlacedRequest, ...]) -> Table:
+    """Placements as a rich table, one row per request and option, best first.
+
+    Granted and Missing name the deciding rules only; Left shows the traffic an option still leaves out.
+    """
+    table = Table("Request", "Action", "Granted", "Missing", "Option", "Overrides", "Left", title="Placement")
+    for index, entry in enumerate(report, 1):
+        placement = entry.placement
+        head = (
+            entry.name or f"#{index}",
+            placement.action,
+            _rules(placement.granted),
+            _rules(placement.missing),
+        )
+        if not placement.options:
+            table.add_row(*map(_text, (*head, "none needed", "", "")))
+        for position, option in enumerate(placement.options):
+            if isinstance(option, m.Insert):
+                start = "top" if option.after is None else label(option.after)
+                end = "end" if option.before is None else label(option.before)
+                text = f"insert after {start}, before {end}"
+            else:
+                text = f"widen {label(option.rule)}"
+            cells = (
+                *(head if position == 0 else ("", "", "", "")),
+                text,
+                ", ".join(map(label, option.overrides)),
+                _traffic(option.left),
+            )
+            table.add_row(*map(_text, cells))
+    return table
+
+
+def to_covered_table(report: tuple[m.CoveredRequest, ...]) -> Table:
+    """Coverage as a rich table, one row per request; Decided by and Missing show each rule over its traffic."""
+    table = Table("Request", "Action", "Covered", "Decided by", "Missing", title="Coverage")
+    for index, entry in enumerate(report, 1):
+        c = entry.coverage
+        cells = (
+            entry.name or f"#{index}",
+            c.action,
+            "yes" if c.covered else "no",
+            _decisions(c.granted),
+            _decisions(c.missing),
+        )
+        table.add_row(*map(_text, cells))
+    return table

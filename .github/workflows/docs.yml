@@ -1,0 +1,85 @@
+name: Docs
+
+# PRs: build and hand the site to Docs preview. main: publish at the gh-pages root.
+on:
+  pull_request:
+    branches: [main]
+    # src/ too: the API reference is built from docstrings.
+    paths: &docs-paths
+      - docs/**
+      - src/**
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/docs.yml
+  push:
+    branches: [main]
+    paths: *docs-paths
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: docs-${{ github.event.pull_request.number || github.ref }}
+  # Never cancel a half-finished publish on main.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - name: Build docs
+        run: uv run --locked --group docs sphinx-build -W -b html docs/source docs-preview/html
+      # Deployed by the Docs preview workflow, which treats it as untrusted data.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'pull_request'
+        with:
+          name: docs-preview
+          path: docs-preview/
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: docs-site
+          path: docs-preview/html/
+          if-no-files-found: error
+          retention-days: 1
+
+  # Own job, so the build never holds a write token.
+  deploy:
+    needs: build
+    # A manual run from another branch only builds.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push to gh-pages
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-site
+          path: site
+      # .nojekyll, or Pages hides Sphinx's _static folder. Previews rely on this one at the root.
+      - run: touch site/.nojekyll
+      - uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
+        with:
+          folder: site
+          branch: gh-pages
+          # Replace the old site, but keep the PR previews.
+          clean: true
+          clean-exclude: /pr-*
+          # Not a force-push: rebase and retry if a preview deployed meanwhile.
+          force: false
+          commit-message: "docs: publish ${{ github.sha }}"

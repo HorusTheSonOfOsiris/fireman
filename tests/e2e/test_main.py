@@ -1,0 +1,622 @@
+"""Test the main cli tool."""
+
+from __future__ import annotations
+
+import json
+import tomllib
+from typing import TYPE_CHECKING
+
+from fireman.main import cli
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    import pytest
+    from click.testing import CliRunner
+
+
+def test_smoke_cli(cli_runner: CliRunner):
+    """Smoke test the cli."""
+
+    result = cli_runner.invoke(cli, ["--help"])
+    assert result.exit_code == 0
+    assert "Fireman: firewall modelling and analysis." in result.output
+    assert "--version" in result.output
+
+
+def test_cli_version(cli_runner: CliRunner, pytestconfig: pytest.Config):
+    """Test to check the cli version."""
+    file = pytestconfig.rootpath / "pyproject.toml"
+    toml_version = tomllib.loads(file.read_text())["project"]["version"]
+    result = cli_runner.invoke(cli, ["--version"], prog_name="fireman")
+    assert result.exit_code == 0
+    assert result.output == f"fireman, version {toml_version}\n"
+
+
+YAML = """\
+addresses:
+  - {name: lan, values: [10.0.0.0/8]}
+firewalls:
+  - name: edge
+    policies:
+      - name: inbound
+        rules:
+          - {order_id: 1, name: wide, action: accept, sources: [any], destinations: [any], services: [any]}
+          - {order_id: 2, name: narrow, action: deny, sources: [lan], destinations: [any], services: [any]}
+"""
+
+SOURCE = """\
+from pathlib import Path
+
+from fireman import csv_file, source
+
+
+def to_rule(row):
+    return {
+        "order_id": int(row["id"]),
+        "name": row["name"],
+        "action": row["action"],
+        "sources": [row["src"]],
+        "destinations": ["any"],
+        "services": ["any"],
+    }
+
+
+@source
+def dc():
+    yield csv_file(Path(__file__).with_name("rules.csv"), "rules", firewall="dc", policy="out").add_map(to_rule)
+"""
+
+
+def _load(cli_runner: CliRunner, tmp_path: Path, text: str = YAML, *extra: str) -> Path:
+    """Write ``text`` to p.yaml and load it, returning the path."""
+    path = tmp_path / "p.yaml"
+    path.write_text(text, encoding="utf-8")
+    result = cli_runner.invoke(cli, ["load", str(path), *extra])
+    assert result.exit_code == 0, result.output
+    return path
+
+
+def test_load_classify_json(cli_runner: CliRunner, tmp_path: Path):
+    """A loaded YAML file is classified and rendered as JSON."""
+    path = tmp_path / "p.yaml"
+    path.write_text(YAML, encoding="utf-8")
+    loaded = cli_runner.invoke(cli, ["load", str(path)])
+    assert loaded.output == "Loaded workspace 'default': 1 firewalls, 1 policies, 2 rules, 1 objects.\n"
+    result = cli_runner.invoke(cli, ["classify", "--format", "json"])
+    assert result.exit_code == 0
+    [entry] = json.loads(result.stdout)
+    assert (entry["firewall"], entry["policy"]) == ("edge", "inbound")
+    assert entry["findings"] == [
+        {
+            "rule": {"order_id": 2, "name": "narrow"},
+            "anomaly": "shadowed",
+            "related": [{"order_id": 1, "name": "wide"}],
+        }
+    ]
+
+
+def test_load_source(cli_runner: CliRunner, tmp_path: Path):
+    """A --source function is loaded, and editing its python file makes the workspace stale."""
+    (tmp_path / "rules.csv").write_text("id,name,action,src\n1,a,accept,any\n2,b,deny,any\n", encoding="utf-8")
+    module = tmp_path / "src_mod.py"
+    module.write_text(SOURCE, encoding="utf-8")
+    assert cli_runner.invoke(cli, ["load", "--source", "src_mod.dc"]).exit_code == 0
+    result = cli_runner.invoke(cli, ["classify"])
+    assert result.exit_code == 0
+    assert "shadowed" in result.output
+    assert "warning" not in result.output
+    module.write_text(SOURCE + "\n", encoding="utf-8")
+    stale = cli_runner.invoke(cli, ["classify"])
+    assert stale.exit_code == 0
+    assert str(module.resolve()) in stale.output
+
+
+def test_load_bad_input(cli_runner: CliRunner, tmp_path: Path):
+    """Problems are printed without a traceback, exit 1, and nothing is stored."""
+    path = tmp_path / "bad.yaml"
+    path.write_text("nonsense: []\n", encoding="utf-8")
+    result = cli_runner.invoke(cli, ["load", str(path)])
+    assert result.exit_code == 1
+    assert "Unknown section" in result.output
+    assert cli_runner.invoke(cli, ["classify"]).exit_code == 2
+
+
+def test_load_firewall_named_global(cli_runner: CliRunner, tmp_path: Path):
+    """``global`` is the global scope's label, so a firewall cannot take it."""
+    path = tmp_path / "p.yaml"
+    path.write_text(YAML.replace("name: edge", "name: global"), encoding="utf-8")
+    result = cli_runner.invoke(cli, ["load", str(path)])
+    assert result.exit_code == 1
+    assert "global/inventory: firewall name 'global' is reserved" in result.output
+
+
+def test_load_needs_input(cli_runner: CliRunner):
+    """Giving no file and no source is a usage error."""
+    result = cli_runner.invoke(cli, ["load"])
+    assert result.exit_code == 2
+    assert "at least one file" in result.output
+
+
+def test_load_bad_name(cli_runner: CliRunner, tmp_path: Path):
+    """An invalid workspace name is a usage error, not a traceback."""
+    path = tmp_path / "p.yaml"
+    path.write_text(YAML, encoding="utf-8")
+    result = cli_runner.invoke(cli, ["load", str(path), "--name", ""])
+    assert result.exit_code == 2
+    assert "--name" in result.output
+    result = cli_runner.invoke(cli, ["load", str(path), "--name", " x"])
+    assert result.exit_code == 2
+    assert "'--name': name must not start or end with whitespace" in result.output
+
+
+def test_load_replaces_workspace(cli_runner: CliRunner, tmp_path: Path):
+    """Loading a name again replaces what was there."""
+    path = _load(cli_runner, tmp_path)
+    path.write_text(YAML.replace("action: deny", "action: accept"), encoding="utf-8")
+    assert cli_runner.invoke(cli, ["load", str(path)]).exit_code == 0
+    result = cli_runner.invoke(cli, ["classify", "--format", "json"])
+    assert "warning" not in result.output
+    assert json.loads(result.stdout)[0]["findings"][0]["anomaly"] == "redundant"
+
+
+def test_stale_warning(cli_runner: CliRunner, tmp_path: Path):
+    """Editing a loaded file warns on stderr and still reports."""
+    path = _load(cli_runner, tmp_path)
+    path.write_text(YAML + "\n", encoding="utf-8")
+    result = cli_runner.invoke(cli, ["usage", "lan", "--format", "json"])
+    assert result.exit_code == 0
+    assert "sources changed since load" in result.output
+    assert str(path.resolve()) in result.output
+
+
+def test_no_workspace(cli_runner: CliRunner):
+    """Commands without a loaded workspace exit 2 with a hint."""
+    for args in (["classify"], ["usage", "lan"]):
+        result = cli_runner.invoke(cli, args)
+        assert result.exit_code == 2
+        assert "no workspace 'default'; run `fireman load` first" in result.output
+
+
+def test_bdd_nodes_must_be_positive(cli_runner: CliRunner, tmp_path: Path):
+    """A non-positive BDD size is a usage error."""
+    _load(cli_runner, tmp_path)
+    result = cli_runner.invoke(cli, ["--bdd-nodes", "0", "classify"])
+    assert result.exit_code == 2
+
+
+def test_bdd_out_of_nodes(cli_runner: CliRunner, tmp_path: Path):
+    """Running out of BDD nodes exits 1 with a hint instead of a traceback."""
+    _load(cli_runner, tmp_path)
+    result = cli_runner.invoke(cli, ["--bdd-nodes", "1", "classify", "--no-cache"])
+    assert result.exit_code == 1
+    assert "raise --bdd-nodes" in result.output
+
+
+def test_load_fqdn_without_addresses(cli_runner: CliRunner, tmp_path: Path):
+    """An FQDN with no addresses, missing or empty, is a load problem."""
+    path = tmp_path / "p.yaml"
+    path.write_text(
+        "fqdns:\n  - {name: a, fqdn: a.example.com}\n  - {name: b, fqdn: b.example.com, addresses: []}\n",
+        encoding="utf-8",
+    )
+    result = cli_runner.invoke(cli, ["load", str(path)])
+    assert result.exit_code == 1
+    assert "global/fqdns[0].addresses: Field required" in result.output
+    assert "global/fqdns[1].addresses: Tuple should have at least 1 item after validation, not 0" in result.output
+
+
+def test_classify_cache(cli_runner: CliRunner, tmp_path: Path):
+    """Repeat runs give the same findings; `cached` and the stderr line say what came from the store."""
+    _load(cli_runner, tmp_path)
+    args = ["classify", "--format", "json"]
+    first = cli_runner.invoke(cli, args)
+    second = cli_runner.invoke(cli, args)
+    forced = cli_runner.invoke(cli, [*args, "--no-cache"])
+    assert (tmp_path / ".fireman" / "fireman.db").is_file()
+    assert first.exit_code == second.exit_code == forced.exit_code == 0
+    runs = [json.loads(r.stdout) for r in (first, second, forced)]
+    assert [{e["cached"] for e in run} for run in runs] == [{False}, {True}, {False}]
+    assert [[{**e, "cached": False} for e in run] for run in runs[:2]] == [runs[0], runs[0]]
+    total = len({e["firewall"] for e in runs[0]})
+    assert [r.stderr.strip() for r in (first, second, forced)] == [
+        f"0 of {total} firewall from cache",
+        f"{total} of {total} firewall from cache",
+        f"0 of {total} firewall from cache",
+    ]
+
+
+def test_classify_cache_counts_every_firewall(cli_runner: CliRunner, tmp_path: Path):
+    """The line counts the inventory's firewalls: none at all, and one without policies hit like the rest."""
+    _load(cli_runner, tmp_path, "addresses:\n  - {name: lan, values: [10.0.0.0/8]}\n")
+    assert cli_runner.invoke(cli, ["classify"]).stderr == "0 of 0 firewalls from cache\n"
+
+    _load(cli_runner, tmp_path, YAML + "  - {name: empty, addresses: []}\n")
+    runs = [cli_runner.invoke(cli, ["classify", *extra]) for extra in ([], [], ["--no-cache"])]
+    assert [r.stderr for r in runs] == [f"{n} of 2 firewalls from cache\n" for n in (0, 2, 0)]
+
+
+def test_cache_clear(cli_runner: CliRunner, tmp_path: Path):
+    """Clearing needs a yes; declining keeps the file, yes deletes every workspace."""
+    path = _load(cli_runner, tmp_path)
+    db = tmp_path / ".fireman" / "fireman.db"
+    declined = cli_runner.invoke(cli, ["cache", "clear"], input="n\n")
+    assert declined.exit_code != 0
+    assert db.is_file()
+    assert cli_runner.invoke(cli, ["cache", "clear", "--yes"]).exit_code == 0
+    assert not db.exists()
+    assert cli_runner.invoke(cli, ["load", str(path)]).exit_code == 0
+
+
+def test_cache_clear_one_workspace(cli_runner: CliRunner, tmp_path: Path):
+    """--name removes one workspace and keeps the others."""
+    path = _load(cli_runner, tmp_path)
+    assert cli_runner.invoke(cli, ["load", str(path), "--name", "x"]).exit_code == 0
+    result = cli_runner.invoke(cli, ["cache", "clear", "--name", "x", "--yes"])
+    assert result.output == "Workspace 'x' cleared.\n"
+    assert cli_runner.invoke(cli, ["classify", "--name", "x"]).exit_code == 2
+    assert cli_runner.invoke(cli, ["classify"]).exit_code == 0
+    again = cli_runner.invoke(cli, ["cache", "clear", "--name", "x", "--yes"])
+    assert again.exit_code == 2
+    assert "Invalid value for '--name': no workspace 'x'" in again.output
+
+
+def test_usage_json(cli_runner: CliRunner, tmp_path: Path):
+    """Uses of a name are rendered as JSON."""
+    _load(cli_runner, tmp_path)
+    result = cli_runner.invoke(cli, ["usage", "lan", "--format", "json"])
+    assert result.exit_code == 0
+    found = json.loads(result.output)
+    assert (found["scope"], found["name"], found["kind"]) == (None, "lan", "address")
+    assert found["groups"] == []
+    assert [(r["firewall"], r["name"], r["via"]) for r in found["rules"]] == [("edge", "narrow", None)]
+
+
+def test_empty_firewall_is_loaded(cli_runner: CliRunner, tmp_path: Path):
+    """A firewall with nothing in it still counts and can be looked at."""
+    result = cli_runner.invoke(cli, ["load", str(_load(cli_runner, tmp_path, YAML + "  - name: empty\n"))])
+    assert "2 firewalls" in result.output, result.output
+    assert cli_runner.invoke(cli, ["usage", "lan", "--firewall", "empty"]).exit_code == 0
+
+
+def test_usage_unknown(cli_runner: CliRunner, tmp_path: Path):
+    """An unknown name or firewall is a usage error."""
+    _load(cli_runner, tmp_path)
+    assert cli_runner.invoke(cli, ["usage", "nope", "--firewall", "edge"]).exit_code == 2
+    assert cli_runner.invoke(cli, ["usage", "lan", "--firewall", "nope"]).exit_code == 2
+
+
+PLACE_YAML = YAML.replace(
+    "  - {name: lan, values: [10.0.0.0/8]}\n",
+    "  - {name: lan, values: [10.0.0.0/8]}\nservices:\n  - {name: web, entries: [{protocol: 6, ports: [443, 443]}]}\n",
+).replace("services: [any]}\n          - {order_id: 2", "services: [web]}\n          - {order_id: 2")
+BASE = ["--firewall", "edge", "--policy", "inbound"]
+
+
+def test_place_flags(cli_runner: CliRunner, tmp_path: Path):
+    """Flags make one request, placed against the compiled policy; JSON parses back."""
+    _load(cli_runner, tmp_path, PLACE_YAML)
+    args = [
+        "place",
+        *BASE,
+        "--action",
+        "accept",
+        "--src",
+        "lan",
+        "--dst",
+        "any",
+        "--service",
+        "web",
+        "--format",
+        "json",
+    ]
+    result = cli_runner.invoke(cli, args)
+    assert result.exit_code == 0, result.output
+    [entry] = json.loads(result.stdout)
+    assert entry["name"] is None
+    assert entry["placement"]["action"] == "accept"
+    assert entry["placement"]["granted"][0]["rule"] == {"order_id": 1, "name": "wide"}
+    assert entry["placement"]["options"] == []
+
+
+def test_place_raw_flags(cli_runner: CliRunner, tmp_path: Path):
+    """Raw IPs and typed service flags make a request without any named objects."""
+    _load(cli_runner, tmp_path, PLACE_YAML)
+    args = ["place", *BASE, "--action", "accept", "--src", "10.1.0.0/16", "--dst", "192.168.0.1"]
+    args += ["--tcp", "443", "--udp-range", "1000", "2000", "--icmp", "8", "--format", "json"]
+    result = cli_runner.invoke(cli, args)
+    assert result.exit_code == 0, result.output
+    [entry] = json.loads(result.stdout)
+    placement = entry["placement"]
+    assert [d["rule"]["name"] for d in placement["granted"]] == ["wide"]  # the TCP 443 part, via `web`
+    assert [d["rule"]["name"] for d in placement["missing"]] == ["narrow"]  # UDP and ICMP fall to the implicit deny
+    assert placement["options"]
+
+
+def test_covered_typed_flags(cli_runner: CliRunner, tmp_path: Path):
+    """--tcp matching an allowed rule is covered; another port is not."""
+    _load(cli_runner, tmp_path, PLACE_YAML)
+    args = ["covered", *BASE, "--action", "accept", "--src", "10.1.0.0/16", "--dst", "1.1.1.1", "--format", "json"]
+    assert cli_runner.invoke(cli, [*args, "--tcp", "443"]).exit_code == 0
+    assert cli_runner.invoke(cli, [*args, "--tcp", "80"]).exit_code == 1
+
+
+def test_typed_flag_errors(cli_runner: CliRunner, tmp_path: Path):
+    """Bad entries, mixing with --requests and a missing service all exit 2."""
+    _load(cli_runner, tmp_path, PLACE_YAML)
+    base = ["place", *BASE, "--action", "accept", "--src", "lan", "--dst", "any"]
+    result = cli_runner.invoke(cli, [*base, "--protocol", "6"])
+    assert result.exit_code == 2
+    assert "--protocol 6" in result.output
+    result = cli_runner.invoke(cli, [*base, "--tcp-range", "443", "80"])
+    assert result.exit_code == 2
+    assert "--tcp-range 443 80" in result.output
+    file = tmp_path / "r.yaml"
+    file.write_text("- {sources: [lan], destinations: [any], services: [any]}\n", encoding="utf-8")
+    both = cli_runner.invoke(cli, ["place", *BASE, "--action", "accept", "--tcp", "443", "--requests", str(file)])
+    assert both.exit_code == 2
+    assert "cannot be combined" in both.output
+    assert cli_runner.invoke(cli, base).exit_code == 2
+
+
+def test_requests_file_nested_too_deeply(cli_runner: CliRunner, tmp_path: Path):
+    """A hopelessly nested requests file is a usage error, not a traceback."""
+    _load(cli_runner, tmp_path, PLACE_YAML)
+    file = tmp_path / "deep.yaml"
+    file.write_text("- sources: " + "[" * 5000 + "]" * 5000, encoding="utf-8")
+    result = cli_runner.invoke(cli, ["place", *BASE, "--action", "accept", "--requests", str(file)])
+    assert result.exit_code == 2
+    assert "nested too deeply" in result.output
+
+
+def test_flag_problems_come_out_together(cli_runner: CliRunner, tmp_path: Path):
+    """A bad typed flag does not hide the other problems, and each names its flag."""
+    _load(cli_runner, tmp_path, PLACE_YAML)
+    args = ["place", *BASE, "--src", "nope", "--dst", "any", "--service", "lan", "--tcp", "70000"]
+    result = cli_runner.invoke(cli, args)
+    assert result.exit_code == 2
+    assert result.output.splitlines()[-4:] == [
+        "Error: --tcp 70000: port 70000 is outside 0-65535",
+        "--action: missing; give accept or deny",
+        "--src: unknown address name or invalid address 'nope'",
+        "--service: 'lan' is address, expected service",
+    ]
+
+
+def test_place_requests_file(cli_runner: CliRunner, tmp_path: Path):
+    """A request's own action wins over --action, and services may be entry mappings."""
+    _load(cli_runner, tmp_path, PLACE_YAML)
+    file = tmp_path / "r.yaml"
+    file.write_text(
+        "- {name: a, sources: [lan], destinations: [any], services: [web]}\n"
+        "- {name: b, action: deny, sources: [11.0.0.0/8], destinations: [any],"
+        " services: [{protocol: 17, ports: [53, 53]}]}\n",
+        encoding="utf-8",
+    )
+    result = cli_runner.invoke(cli, ["place", *BASE, "--action", "accept", "--requests", str(file), "--format", "json"])
+    assert result.exit_code == 0, result.output
+    first, second = json.loads(result.output)
+    assert (first["name"], first["placement"]["action"]) == ("a", "accept")
+    assert (second["name"], second["placement"]["action"]) == ("b", "deny")
+    assert second["placement"]["granted"][0]["rule"] == {"order_id": None, "name": None}  # the implicit deny
+
+
+def test_covered_exit_codes(cli_runner: CliRunner, tmp_path: Path):
+    """Exit 0 when every request is covered, 1 when any is not."""
+    _load(cli_runner, tmp_path, PLACE_YAML)
+    args = ["covered", *BASE, "--src", "lan", "--dst", "any", "--service", "web", "--format", "json"]
+    ok = cli_runner.invoke(cli, [*args, "--action", "accept"])
+    assert ok.exit_code == 0
+    assert json.loads(ok.output)[0]["coverage"]["covered"] is True
+    bad = cli_runner.invoke(cli, [*args, "--action", "deny"])
+    assert bad.exit_code == 1
+    assert json.loads(bad.output)[0]["coverage"]["covered"] is False
+
+
+def test_empty_request_is_input_error(cli_runner: CliRunner, tmp_path: Path):
+    """A request that matches no traffic is never vacuously covered."""
+    text = YAML.replace(
+        "firewalls:",
+        "  - {name: big, values: [10.0.0.0/7]}\n"
+        "groups:\n"
+        "  - {name: none, kind: address, include: [lan], exclude: [big]}\n"
+        "firewalls:",
+    )
+    _load(cli_runner, tmp_path, text)
+    flags = ["--src", "none", "--dst", "any", "--service", "any", "--action", "accept"]
+    for command in ("covered", "place"):
+        result = cli_runner.invoke(cli, [command, *BASE, *flags])
+        assert result.exit_code == 2
+        assert "request: matches no traffic" in result.output
+    file = tmp_path / "r.yaml"
+    file.write_text(
+        "- {sources: [lan], destinations: [any], services: [any]}\n"
+        "- {sources: [none], destinations: [any], services: [any]}\n"
+    )
+    result = cli_runner.invoke(cli, ["covered", *BASE, "--action", "accept", "--requests", str(file)])
+    assert result.exit_code == 2
+    assert "requests[1]: matches no traffic" in result.output
+
+
+def test_request_input_errors(cli_runner: CliRunner, tmp_path: Path):
+    """Every bad input exits 2 and lists all of its problems."""
+    _load(cli_runner, tmp_path, PLACE_YAML)
+    flags = ["--src", "lan", "--dst", "any", "--service", "web", "--action", "accept"]
+    file = tmp_path / "r.yaml"
+
+    file.write_text("- [broken\n", encoding="utf-8")
+    result = cli_runner.invoke(cli, ["place", *BASE, "--action", "accept", "--requests", str(file)])
+    assert result.exit_code == 2
+    assert "r.yaml" in result.output
+
+    file.write_text("- {sources: [lan], sources: [any], destinations: [any], services: [any]}\n", encoding="utf-8")
+    result = cli_runner.invoke(cli, ["place", *BASE, "--action", "accept", "--requests", str(file)])
+    assert result.exit_code == 2
+    assert f"{file}: line 1: duplicate key 'sources'" in result.output
+
+    file.write_text(
+        "- {sources: [lan], destinations: [any], services: [{protocol: 6, ports: [1, 99999]}]}\n"
+        "- {sources: [lan], destinations: [any]}\n",
+        encoding="utf-8",
+    )
+    result = cli_runner.invoke(cli, ["covered", *BASE, "--action", "accept", "--requests", str(file)])
+    assert result.exit_code == 2
+    assert "requests[0].services.0" in result.output
+    assert "requests[1].services" in result.output
+
+    file.write_text(
+        "- {name: x, sources: [nope], destinations: [web], services: [any]}\n"
+        "- {sources: [lan], destinations: [any], services: [any]}\n",
+        encoding="utf-8",
+    )
+    result = cli_runner.invoke(cli, ["place", *BASE, "--requests", str(file)])
+    assert result.exit_code == 2
+    assert "requests[0].sources: unknown address name or invalid address 'nope'" in result.output
+    assert "requests[0].destinations: 'web' is service, expected address" in result.output
+    assert "requests[1].action: missing; set it in the request or pass --action" in result.output
+
+    both = cli_runner.invoke(cli, ["place", *BASE, *flags, "--requests", str(file)])
+    assert both.exit_code == 2
+    assert "cannot be combined" in both.output
+    assert cli_runner.invoke(cli, ["place", *BASE, "--src", "lan"]).exit_code == 2
+    for firewall, policy in (("nope", "inbound"), ("edge", "nope")):
+        result = cli_runner.invoke(cli, ["covered", "--firewall", firewall, "--policy", policy, *flags])
+        assert result.exit_code == 2
+        assert "nope" in result.output
+
+
+def test_requests_file_unreadable_or_empty(cli_runner: CliRunner, tmp_path: Path):
+    """A non-UTF-8 file names the file; an empty file or [] is no requests, never a pass. Both exit 2."""
+    _load(cli_runner, tmp_path, PLACE_YAML)
+    file = tmp_path / "r.yaml"
+    file.write_bytes(b"\xff\xfe- bad")
+    result = cli_runner.invoke(cli, ["covered", *BASE, "--action", "accept", "--requests", str(file)])
+    assert result.exit_code == 2
+    assert f"{file}: 'utf-8' codec can't decode" in result.output
+
+    for text in ("[]\n", ""):
+        file.write_text(text, encoding="utf-8")
+        for command in ("place", "covered"):
+            result = cli_runner.invoke(cli, [command, *BASE, "--action", "accept", "--requests", str(file)])
+            assert result.exit_code == 2
+            assert "requests: no requests" in result.output
+
+
+UNNAMED_YAML = """\
+addresses:
+  - {name: lan, values: [10.0.0.0/8]}
+firewalls:
+  - name: edge
+    policies:
+      - name: inbound
+        rules:
+          - {order_id: 10, action: accept, sources: [lan], destinations: [any], services: [any]}
+          - {order_id: 20, action: deny, sources: [lan], destinations: [any], services: [any]}
+          - {order_id: 30, name: web-in, action: accept, sources: [lan], destinations: [any], services: [any]}
+"""
+
+
+def test_unnamed_rules_are_labelled_by_order_id(cli_runner: CliRunner, tmp_path: Path):
+    """Rules without a name show their order_id, a named one its name, and the implicit deny is spelled out."""
+    _load(cli_runner, tmp_path, UNNAMED_YAML)
+    result = cli_runner.invoke(cli, ["classify", "--format", "json"])
+    assert result.exit_code == 0, result.output
+    [entry] = json.loads(result.stdout)
+    assert {(f["rule"]["order_id"], f["rule"]["name"]) for f in entry["findings"]} == {(20, None), (30, "web-in")}
+    table = cli_runner.invoke(cli, ["classify"])
+    assert "web-in" in table.output
+    assert "20" in table.output
+
+    args = ["place", *BASE, "--action", "accept", "--src", "192.168.0.0/16", "--dst", "any", "--service", "any"]
+    placed = cli_runner.invoke(cli, args)
+    assert placed.exit_code == 0, placed.output
+    assert "implicit deny" in placed.output
+    assert "insert" in placed.output
+    assert "top" in placed.output
+    assert cli_runner.invoke(cli, ["usage", "lan"]).exit_code == 0
+
+
+def test_duplicate_service_flags(cli_runner: CliRunner, tmp_path: Path):
+    """A repeated service is named by the flags as typed, not as a model repr."""
+    _load(cli_runner, tmp_path, PLACE_YAML)
+    base = ["place", *BASE, "--action", "accept", "--src", "lan", "--dst", "any"]
+    result = cli_runner.invoke(cli, [*base, "--tcp", "80", "--tcp", "80"])
+    assert result.exit_code == 2
+    assert "--tcp 80: duplicate value" in result.output
+    assert "PortEntry" not in result.output
+    result = cli_runner.invoke(
+        cli, [*base, "--tcp", "80", "--tcp-range", "80", "80", "--service", "web", "--service", "web"]
+    )
+    assert result.exit_code == 2
+    assert "--tcp-range 80 80: same as --tcp 80" in result.output
+    assert "--service web: duplicate value" in result.output
+
+
+def test_bad_typed_flags_still_check_addresses(cli_runner: CliRunner, tmp_path: Path):
+    """With every service flag bad, --src and --dst problems still show."""
+    _load(cli_runner, tmp_path, PLACE_YAML)
+    args = ["place", *BASE, "--action", "accept", "--src", "nope", "--dst", "gone", "--tcp", "70000"]
+    result = cli_runner.invoke(cli, args)
+    assert result.exit_code == 2
+    assert result.output.splitlines()[-3:] == [
+        "Error: --tcp 70000: port 70000 is outside 0-65535",
+        "--src: unknown address name or invalid address 'nope'",
+        "--dst: unknown address name or invalid address 'gone'",
+    ]
+
+
+def test_flag_request_that_fails_validation_skips_compile(
+    cli_runner: CliRunner, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """With no request left to check, the policy is never compiled."""
+    _load(cli_runner, tmp_path, PLACE_YAML)
+
+    def no_compile(*args: object, **kwargs: object) -> None:
+        raise AssertionError("compiled")
+
+    monkeypatch.setattr("fireman.command.request.compile_inventory", no_compile)
+    args = ["place", *BASE, "--action", "accept", "--src", "any", "--src", "any", "--dst", "any", "--tcp", "80"]
+    result = cli_runner.invoke(cli, args)
+    assert result.exit_code == 2
+    assert "--src: " in result.output
+
+
+BRACKET_YAML = """\
+addresses:
+  - {name: "web[prod]", values: [10.0.0.0/8]}
+firewalls:
+  - name: "edge[1]"
+    policies:
+      - name: "in[red]"
+        rules:
+          - {order_id: 10, name: "allow[web]", action: accept, sources: ["web[prod]"], destinations: [any],
+             services: [any]}
+          - {order_id: 20, name: "[/]x", action: deny, sources: ["web[prod]"], destinations: [any], services: [any]}
+"""
+
+
+def test_tables_print_names_verbatim(cli_runner: CliRunner, tmp_path: Path):
+    """Brackets and emoji codes in names are printed as written, never read as rich markup."""
+    _load(cli_runner, tmp_path, BRACKET_YAML)
+    wide = {"COLUMNS": "200"}
+    usage = cli_runner.invoke(cli, ["usage", "web[prod]"], env=wide)
+    assert usage.exit_code == 0, usage.output
+    assert "Uses of web[prod] (address, global)" in usage.output
+    assert "edge[1]/in[red]" in usage.output
+    assert "allow[web] (order_id 10)" in usage.output
+
+    classify = cli_runner.invoke(cli, ["classify"], env=wide)
+    assert classify.exit_code == 0, classify.output
+    assert "[/]x (order_id 20)" in classify.output
+    assert "edge[1]" in classify.output
+
+    file = tmp_path / "requests.yaml"
+    file.write_text(
+        '- {name: "req[b]:smile:", sources: ["web[prod]"], destinations: [any], services: [any]}\n', encoding="utf-8"
+    )
+    base = ["--firewall", "edge[1]", "--policy", "in[red]", "--action", "accept", "--requests", str(file)]
+    for command in ("place", "covered"):
+        result = cli_runner.invoke(cli, [command, *base], env=wide)
+        assert result.exit_code == 0, result.output
+        assert "req[b]:smile:" in result.output
+        assert "allow[web] (order_id 10)" in result.output

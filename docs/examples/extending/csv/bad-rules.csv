@@ -1,0 +1,5 @@
+Seq,Rule Name,Action,Source,Destination,Service,Comment
+10,allow-web,permit,any,dc-web,web,Public website
+20,allow-partner-https,allow,partners,dc-web,https,Partner portal
+30,allow-app-db,permit,dc-app,dc-db,tcp/postgres,
+40,allow-admin,permit,mgmt,servers,tcp/70000,Typo in the port

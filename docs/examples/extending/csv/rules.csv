@@ -1,0 +1,9 @@
+Seq,Rule Name,Action,Source,Destination,Service,Comment
+10,allow-web,permit,any,dc-web,web,Public website
+20,allow-partner-https,permit,partners,dc-web,https,Partner portal
+30,block-partner-backend,deny,partners,backend,any,Partners never reach the backend
+40,allow-app-db,permit,dc-app,dc-db,postgres,
+50,allow-mgmt,permit,mgmt,servers,ssh;admin-ui;ping,Jump hosts manage every server
+60,block-ssh,deny,any,servers,ssh,
+70,block-telnet,deny,any,dc-web,tcp/23,Legacy scanner noise
+80,allow-partner-db,permit,partners,dc-db,postgres,Reporting feed

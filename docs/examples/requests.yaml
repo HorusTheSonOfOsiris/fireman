@@ -1,0 +1,23 @@
+# Requests against edge/inbound, for `fireman place` and `fireman covered`.
+- name: partner-https
+  action: accept
+  sources: [203.0.113.0/24]
+  destinations: [web-servers]
+  services:
+    - {protocol: 6, ports: [443, 443]}
+- name: admin-ssh
+  action: accept
+  sources: [lan]
+  destinations: [dmz-hosts]
+  services: [ssh]
+- name: monitoring-ping
+  action: accept
+  sources: [10.1.20.0/24]
+  destinations: [dmz]
+  services:
+    - {protocol: 1, icmp_type: 8}
+- name: block-scanners
+  action: deny
+  sources: [192.0.2.0/24]
+  destinations: [web-servers]
+  services: [web]

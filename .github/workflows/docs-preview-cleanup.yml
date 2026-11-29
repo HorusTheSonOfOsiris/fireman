@@ -1,0 +1,61 @@
+name: Docs preview cleanup
+
+# Removes a closed PR's preview from gh-pages. pull_request_target gives a write token; it never checks out
+# or runs PR code, only the trusted gh-pages branch, and the PR number comes from the event.
+on: # zizmor: ignore[dangerous-triggers]
+  pull_request_target:
+    types: [closed]
+
+permissions: {}
+
+# Same queue as Docs preview, so cleanup never races a preview deploy.
+concurrency:
+  group: docs-preview-${{ github.event.pull_request.head.ref }}
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    # Only same-repo PRs get previews.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # push to gh-pages
+    steps:
+      - name: Check for gh-pages
+        id: branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git ls-remote --exit-code --heads "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.branch.outputs.exists == 'true'
+        with:
+          ref: gh-pages
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Remove the preview
+        if: steps.branch.outputs.exists == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          dir="pr-$PR_NUMBER"
+          if [ ! -d "$dir" ]; then
+            echo "No $dir folder; nothing to remove."
+            exit 0
+          fi
+          git rm -rq -- "$dir"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "docs: remove preview for #$PR_NUMBER"
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for attempt in 1 2 3; do
+            git push "$url" HEAD:gh-pages && exit 0
+            echo "Push rejected (attempt $attempt); rebasing."
+            git pull --rebase "$url" gh-pages
+          done
+          echo "::error::Could not push to gh-pages after 3 attempts"
+          exit 1
