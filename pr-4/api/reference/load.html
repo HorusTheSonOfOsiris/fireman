@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="violet" data-content_root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>fireman.load - fireman 0.1.1</title><link rel="shortcut icon" href="../../_static/fireman-mark.svg"/><link rel="index" title="Index" href="../../genindex.html" /><link rel="search" title="Search" href="../../search.html" /><link rel="next" title="fireman.model" href="model.html" /><link rel="prev" title="fireman" href="fireman.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="fireman.load"/>
+    <meta name="twitter:card" content="summary"/>
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../index.html">
+      <img class="light-logo" src="../../_static/fireman-lockup-light.svg" alt="fireman" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../_static/fireman-lockup-dark.svg" alt="fireman" height="28" loading="lazy" />
+      <strong>fireman</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials"></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../concepts.html">Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../input-format.html">Input format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli/index.html">Command line</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/load.html">fireman load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/classify.html">fireman classify</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/place.html">fireman place</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/covered.html">fireman covered</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/usage.html">fireman usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/cache.html">fireman cache</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Python API</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../loading.html">Loading an estate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../compiling.html">Compiling and classifying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../classify-cache.html">Classifying with the cache</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../placement.html">Placing and checking requests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../traffic-sets.html">Traffic sets by hand</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../usage-reports.html">Usage and reports</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Reference</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="fireman.html">fireman</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">fireman.load</a></li>
+<li class="toctree-l3"><a class="reference internal" href="model.html">fireman.model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="core.html">fireman.core</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bdd.html">fireman.bdd</a></li>
+<li class="toctree-l3"><a class="reference internal" href="report.html">fireman.report</a></li>
+<li class="toctree-l3"><a class="reference internal" href="store.html">fireman.store</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../extending/index.html">Extending</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/resources.html">Resources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/sources.html">Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/csv-example.html">Example: CSV exports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/xml-example.html">Example: an XML export</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#fireman.load.DuplicateKeyError"><code class="docutils literal notranslate"><span class="pre">DuplicateKeyError</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.load.DuplicateKeyError.messages"><code class="docutils literal notranslate"><span class="pre">DuplicateKeyError.messages</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fireman.load.Extracted"><code class="docutils literal notranslate"><span class="pre">Extracted</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.load.Extracted.items"><code class="docutils literal notranslate"><span class="pre">Extracted.items</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.Extracted.problems"><code class="docutils literal notranslate"><span class="pre">Extracted.problems</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fireman.load.LoadError"><code class="docutils literal notranslate"><span class="pre">LoadError</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.load.LoadError.problems"><code class="docutils literal notranslate"><span class="pre">LoadError.problems</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fireman.load.NestingError"><code class="docutils literal notranslate"><span class="pre">NestingError</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.Resource"><code class="docutils literal notranslate"><span class="pre">Resource</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.load.Resource.name"><code class="docutils literal notranslate"><span class="pre">Resource.name</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.Resource.fn"><code class="docutils literal notranslate"><span class="pre">Resource.fn</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.Resource.schema"><code class="docutils literal notranslate"><span class="pre">Resource.schema</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.Resource.maps"><code class="docutils literal notranslate"><span class="pre">Resource.maps</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.Resource.firewall"><code class="docutils literal notranslate"><span class="pre">Resource.firewall</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.Resource.policy"><code class="docutils literal notranslate"><span class="pre">Resource.policy</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.Resource.paths"><code class="docutils literal notranslate"><span class="pre">Resource.paths</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.Resource.scope_problem"><code class="docutils literal notranslate"><span class="pre">Resource.scope_problem()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.Resource.scope"><code class="docutils literal notranslate"><span class="pre">Resource.scope</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.Resource.add_map"><code class="docutils literal notranslate"><span class="pre">Resource.add_map()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.Resource.scoped"><code class="docutils literal notranslate"><span class="pre">Resource.scoped()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.Resource.reads"><code class="docutils literal notranslate"><span class="pre">Resource.reads()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.Resource.extract"><code class="docutils literal notranslate"><span class="pre">Resource.extract()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fireman.load.Source"><code class="docutils literal notranslate"><span class="pre">Source</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.load.Source.resources"><code class="docutils literal notranslate"><span class="pre">Source.resources</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.Source.paths"><code class="docutils literal notranslate"><span class="pre">Source.paths</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fireman.load.csv_file"><code class="docutils literal notranslate"><span class="pre">csv_file()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.file_source"><code class="docutils literal notranslate"><span class="pre">file_source()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.json_file"><code class="docutils literal notranslate"><span class="pre">json_file()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.load_json"><code class="docutils literal notranslate"><span class="pre">load_json()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.load_yaml"><code class="docutils literal notranslate"><span class="pre">load_yaml()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.resource"><code class="docutils literal notranslate"><span class="pre">resource()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.source"><code class="docutils literal notranslate"><span class="pre">source()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.yaml_file"><code class="docutils literal notranslate"><span class="pre">yaml_file()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.resource.ResourceNameT"><code class="docutils literal notranslate"><span class="pre">ResourceNameT</span></code></a></li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../index.html"><span itemprop="name">fireman</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">Python API</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">Reference</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="3" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">fireman.load</strong>
+        <meta itemprop="position" content="4" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <section id="module-fireman.load">
+<span id="fireman-load"></span><span id="firemanload"></span><h1>fireman.load<a class="headerlink" href="#module-fireman.load" title="Link to this heading">#</a></h1>
+<p>Feed data in through resources and sources.</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="fireman.load.DuplicateKeyError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.load.</span></span><span class="sig-name descname"><span class="pre">DuplicateKeyError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">messages</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.DuplicateKeyError" title="Link to this definition">#</a></dt>
+<dd><p>A mapping repeats a key.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.load.DuplicateKeyError.messages">
+<span class="sig-name descname"><span class="pre">messages</span></span><a class="headerlink" href="#fireman.load.DuplicateKeyError.messages" title="Link to this definition">#</a></dt>
+<dd><p>One line per repeat, e.g. <code class="docutils literal notranslate"><span class="pre">line</span> <span class="pre">12:</span> <span class="pre">duplicate</span> <span class="pre">key</span> <span class="pre">'rules'</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fireman.load.Extracted">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.load.</span></span><span class="sig-name descname"><span class="pre">Extracted</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">items</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">problems</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.Extracted" title="Link to this definition">#</a></dt>
+<dd><p>Result of <code class="docutils literal notranslate"><span class="pre">Resource.extract</span></code>.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.load.Extracted.items">
+<span class="sig-name descname"><span class="pre">items</span></span><a class="headerlink" href="#fireman.load.Extracted.items" title="Link to this definition">#</a></dt>
+<dd><p>Surviving <code class="docutils literal notranslate"><span class="pre">(index,</span> <span class="pre">item)</span></code> pairs, with their original positions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a>], …]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.load.Extracted.problems">
+<span class="sig-name descname"><span class="pre">problems</span></span><a class="headerlink" href="#fireman.load.Extracted.problems" title="Link to this definition">#</a></dt>
+<dd><p>One entry per rejected item or error.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference internal" href="model.html#fireman.model.Problem" title="fireman.model.problem.Problem"><em>Problem</em></a>, …]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="fireman.load.LoadError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.load.</span></span><span class="sig-name descname"><span class="pre">LoadError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">problems</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.LoadError" title="Link to this definition">#</a></dt>
+<dd><p>Raised when input cannot be loaded.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.load.LoadError.problems">
+<span class="sig-name descname"><span class="pre">problems</span></span><a class="headerlink" href="#fireman.load.LoadError.problems" title="Link to this definition">#</a></dt>
+<dd><p>Everything that went wrong.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="fireman.load.NestingError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.load.</span></span><span class="sig-name descname"><span class="pre">NestingError</span></span><a class="headerlink" href="#fireman.load.NestingError" title="Link to this definition">#</a></dt>
+<dd><p>The input is nested too deeply to parse.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fireman.load.Resource">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.load.</span></span><span class="sig-name descname"><span class="pre">Resource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">firewall</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">policy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">paths</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.Resource" title="Link to this definition">#</a></dt>
+<dd><p>Items of one kind, checked against an optional schema and reshaped by converters.</p>
+<p>A missing or wrong scope is allowed here, so <code class="docutils literal notranslate"><span class="pre">scoped</span></code> can fix it later; <code class="docutils literal notranslate"><span class="pre">Pipeline.load</span></code>
+reports what is left through <code class="docutils literal notranslate"><span class="pre">scope_problem</span></code>.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.load.Resource.name">
+<span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#fireman.load.Resource.name" title="Link to this definition">#</a></dt>
+<dd><p>What the items are.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#fireman.load.resource.ResourceNameT" title="fireman.load.resource.ResourceNameT"><em>ResourceNameT</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.load.Resource.fn">
+<span class="sig-name descname"><span class="pre">fn</span></span><a class="headerlink" href="#fireman.load.Resource.fn" title="Link to this definition">#</a></dt>
+<dd><p>Yields the raw items.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a>[[], <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><em>Iterable</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a>]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.load.Resource.schema">
+<span class="sig-name descname"><span class="pre">schema</span></span><a class="headerlink" href="#fireman.load.Resource.schema" title="Link to this definition">#</a></dt>
+<dd><p>Describes the raw data, if given. It is the user’s, not fireman’s.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><em>type</em></a>[<a class="reference external" href="https://pydantic.dev/docs/validation/latest/api/pydantic/base_model/#pydantic.BaseModel" title="(in Pydantic v0.0.0)"><em>BaseModel</em></a>] | <em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.load.Resource.maps">
+<span class="sig-name descname"><span class="pre">maps</span></span><a class="headerlink" href="#fireman.load.Resource.maps" title="Link to this definition">#</a></dt>
+<dd><p>Converters applied in order after the schema.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a>[[<em>Any</em>], <em>Any</em>], …]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.load.Resource.firewall">
+<span class="sig-name descname"><span class="pre">firewall</span></span><a class="headerlink" href="#fireman.load.Resource.firewall" title="Link to this definition">#</a></dt>
+<dd><p>Firewall the items belong to, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for global objects.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="model.html#fireman.model.types.NameT" title="fireman.model.types.NameT"><em>NameT</em></a> | <em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.load.Resource.policy">
+<span class="sig-name descname"><span class="pre">policy</span></span><a class="headerlink" href="#fireman.load.Resource.policy" title="Link to this definition">#</a></dt>
+<dd><p>Policy the rules belong to. Rules need one; objects never have one.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="model.html#fireman.model.types.NameT" title="fireman.model.types.NameT"><em>NameT</em></a> | <em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.load.Resource.paths">
+<span class="sig-name descname"><span class="pre">paths</span></span><a class="headerlink" href="#fireman.load.Resource.paths" title="Link to this definition">#</a></dt>
+<dd><p>Files the items come from. <code class="docutils literal notranslate"><span class="pre">fireman</span> <span class="pre">load</span></code> watches them for changes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>Path</em></a>, …]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.load.Resource.scope_problem">
+<span class="sig-name descname"><span class="pre">scope_problem</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.Resource.scope_problem" title="Link to this definition">#</a></dt>
+<dd><p>What is wrong with the scope, or <code class="docutils literal notranslate"><span class="pre">None</span></code>: rules need a firewall and a policy, objects no policy.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fireman.load.Resource.scope">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">scope</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#fireman.load.Resource.scope" title="Link to this definition">#</a></dt>
+<dd><p>Short label, such as <code class="docutils literal notranslate"><span class="pre">global</span></code>, <code class="docutils literal notranslate"><span class="pre">edge</span></code> or <code class="docutils literal notranslate"><span class="pre">edge/inbound</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.load.Resource.add_map">
+<span class="sig-name descname"><span class="pre">add_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fn</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.Resource.add_map" title="Link to this definition">#</a></dt>
+<dd><p>Return a new resource with <code class="docutils literal notranslate"><span class="pre">fn</span></code> added after the existing converters.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.load.Resource.scoped">
+<span class="sig-name descname"><span class="pre">scoped</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">firewall</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">policy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.Resource.scoped" title="Link to this definition">#</a></dt>
+<dd><p>Return a new resource with this firewall and policy, for scopes found in the data.</p>
+<p>The result is not checked until <code class="docutils literal notranslate"><span class="pre">Pipeline.load</span></code>.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.load.Resource.reads">
+<span class="sig-name descname"><span class="pre">reads</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">paths</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.Resource.reads" title="Link to this definition">#</a></dt>
+<dd><p>Return a new resource that also lists <code class="docutils literal notranslate"><span class="pre">paths</span></code> as files it reads (repeats are dropped).</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.load.Resource.extract">
+<span class="sig-name descname"><span class="pre">extract</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.Resource.extract" title="Link to this definition">#</a></dt>
+<dd><p>Run every raw item through the schema and converters.</p>
+<p>Bad items are skipped and reported. If the generator itself fails (a missing
+file, say), what it yielded so far is kept and one problem without an index is
+recorded. Other exceptions propagate, since they are bugs.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fireman.load.Source">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.load.</span></span><span class="sig-name descname"><span class="pre">Source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resources</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.Source" title="Link to this definition">#</a></dt>
+<dd><p>Resources that belong together. Several may share a name; all are kept, in order.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.load.Source.resources">
+<span class="sig-name descname"><span class="pre">resources</span></span><a class="headerlink" href="#fireman.load.Source.resources" title="Link to this definition">#</a></dt>
+<dd><p>The resources of this source.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference internal" href="#fireman.load.Resource" title="fireman.load.resource.Resource"><em>Resource</em></a>, …]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fireman.load.Source.paths">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">paths</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#fireman.load.Source.paths" title="Link to this definition">#</a></dt>
+<dd><p>Every file its resources read, each once.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.load.csv_file">
+<span class="sig-prename descclassname"><span class="pre">fireman.load.</span></span><span class="sig-name descname"><span class="pre">csv_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">firewall</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">policy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delimiter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">','</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'utf-8-sig'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.csv_file" title="Link to this definition">#</a></dt>
+<dd><p>Yield the rows of a CSV file as <code class="docutils literal notranslate"><span class="pre">dict[str,</span> <span class="pre">str]</span></code>, read lazily.</p>
+<p>Cells are strings, so a schema or converter is expected. The default
+<code class="docutils literal notranslate"><span class="pre">utf-8-sig</span></code> reads plain UTF-8 and drops the byte order mark Excel adds.
+A missing or unreadable file becomes a problem when the resource is extracted. The file
+is listed in <code class="docutils literal notranslate"><span class="pre">paths</span></code>, so a later change to it is noticed.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.load.file_source">
+<span class="sig-prename descclassname"><span class="pre">fireman.load.</span></span><span class="sig-name descname"><span class="pre">file_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.file_source" title="Link to this definition">#</a></dt>
+<dd><p>Read a YAML or JSON file, chosen by its suffix.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.load.json_file">
+<span class="sig-prename descclassname"><span class="pre">fireman.load.</span></span><span class="sig-name descname"><span class="pre">json_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.json_file" title="Link to this definition">#</a></dt>
+<dd><p>Read a JSON file, laid out like the YAML one.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.load.load_json">
+<span class="sig-prename descclassname"><span class="pre">fireman.load.</span></span><span class="sig-name descname"><span class="pre">load_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.load_json" title="Link to this definition">#</a></dt>
+<dd><p>Parse JSON, rejecting repeated keys (JSON gives no line for them).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#fireman.load.DuplicateKeyError" title="fireman.load.DuplicateKeyError"><strong>DuplicateKeyError</strong></a> – With every repeated key.</p></li>
+<li><p><a class="reference internal" href="#fireman.load.NestingError" title="fireman.load.NestingError"><strong>NestingError</strong></a> – If the text is nested too deeply.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/library/json.html#json.JSONDecodeError" title="(in Python v3.15)"><strong>JSONDecodeError</strong></a> – If the text is not valid JSON.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.load.load_yaml">
+<span class="sig-prename descclassname"><span class="pre">fireman.load.</span></span><span class="sig-name descname"><span class="pre">load_yaml</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.load_yaml" title="Link to this definition">#</a></dt>
+<dd><p>Parse YAML like <code class="docutils literal notranslate"><span class="pre">yaml.safe_load</span></code>, but reject repeated keys.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#fireman.load.DuplicateKeyError" title="fireman.load.DuplicateKeyError"><strong>DuplicateKeyError</strong></a> – With every repeated key and its line.</p></li>
+<li><p><a class="reference internal" href="#fireman.load.NestingError" title="fireman.load.NestingError"><strong>NestingError</strong></a> – If the text is nested too deeply.</p></li>
+<li><p><strong>yaml.YAMLError</strong> – If the text is not valid YAML.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.load.resource">
+<span class="sig-prename descclassname"><span class="pre">fireman.load.</span></span><span class="sig-name descname"><span class="pre">resource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">firewall</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">policy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.resource" title="Link to this definition">#</a></dt>
+<dd><p>Turn a function yielding items into one that returns a <code class="docutils literal notranslate"><span class="pre">Resource</span></code>.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.load.source">
+<span class="sig-prename descclassname"><span class="pre">fireman.load.</span></span><span class="sig-name descname"><span class="pre">source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">f</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.source" title="Link to this definition">#</a></dt>
+<dd><p>Turn a function returning resources into one that returns a <code class="docutils literal notranslate"><span class="pre">Source</span></code>.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.load.yaml_file">
+<span class="sig-prename descclassname"><span class="pre">fireman.load.</span></span><span class="sig-name descname"><span class="pre">yaml_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.yaml_file" title="Link to this definition">#</a></dt>
+<dd><p>Read a YAML file: global objects plus <code class="docutils literal notranslate"><span class="pre">firewalls</span></code> with their own objects and <code class="docutils literal notranslate"><span class="pre">policies</span></code>.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="fireman.load.resource.ResourceNameT">
+<span class="sig-prename descclassname"><span class="pre">fireman.load.resource.</span></span><span class="sig-name descname"><span class="pre">ResourceNameT</span></span><a class="headerlink" href="#fireman.load.resource.ResourceNameT" title="Link to this definition">#</a></dt>
+<dd><p>Type alias.</p>
+<p>Type aliases are created through the type statement:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">type</span> <span class="n">Alias</span> <span class="o">=</span> <span class="nb">int</span>
+</span></pre></div>
+</div>
+<p>In this example, Alias and int will be treated equivalently by static
+type checkers.</p>
+<p>At runtime, Alias is an instance of TypeAliasType. The __name__
+attribute holds the name of the type alias. The value of the type alias
+is stored in the __value__ attribute. It is evaluated lazily, so the
+value is computed only if the attribute is accessed.</p>
+<p>Type aliases can also be generic:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">type</span> <span class="n">ListOrSet</span><span class="p">[</span><span class="n">T</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">[</span><span class="n">T</span><span class="p">]</span> <span class="o">|</span> <span class="nb">set</span><span class="p">[</span><span class="n">T</span><span class="p">]</span>
+</span></pre></div>
+</div>
+<p>In this case, the type parameters of the alias are stored in the
+__type_params__ attribute.</p>
+<p>See PEP 695 for more information.</p>
+</dd></dl>
+
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="fireman.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">fireman</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="model.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">fireman.model</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Jay</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials"></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../_static/documentation_options.js?v=a58bc63e"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=6dbb43f8"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../../_static/shibuya.js?v=50760d75"></script></body>
+</html>
