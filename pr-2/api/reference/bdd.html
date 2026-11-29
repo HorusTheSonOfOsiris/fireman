@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="violet" data-content_root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>fireman.bdd - fireman 0.1.0</title><link rel="index" title="Index" href="../../genindex.html" /><link rel="search" title="Search" href="../../search.html" /><link rel="next" title="fireman.report" href="report.html" /><link rel="prev" title="fireman.core" href="core.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="fireman.bdd"/>
+    <meta name="twitter:card" content="summary"/>
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../index.html">
+      
+      
+      <strong>fireman</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials"></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../concepts.html">Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../input-format.html">Input format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli/index.html">Command line</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/load.html">fireman load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/classify.html">fireman classify</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/place.html">fireman place</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/covered.html">fireman covered</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/usage.html">fireman usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/cache.html">fireman cache</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Python API</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../loading.html">Loading an estate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../compiling.html">Compiling and classifying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../classify-cache.html">Classifying with the cache</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../placement.html">Placing and checking requests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../traffic-sets.html">Traffic sets by hand</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../usage-reports.html">Usage and reports</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Reference</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="fireman.html">fireman</a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html">fireman.load</a></li>
+<li class="toctree-l3"><a class="reference internal" href="model.html">fireman.model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="core.html">fireman.core</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">fireman.bdd</a></li>
+<li class="toctree-l3"><a class="reference internal" href="report.html">fireman.report</a></li>
+<li class="toctree-l3"><a class="reference internal" href="store.html">fireman.store</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../extending/index.html">Extending</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/resources.html">Resources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/sources.html">Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/csv-example.html">Example: CSV exports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/xml-example.html">Example: an XML export</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#fireman.bdd.BDD"><code class="docutils literal notranslate"><span class="pre">BDD</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.bdd.BDD.nodes"><code class="docutils literal notranslate"><span class="pre">BDD.nodes</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.cache"><code class="docutils literal notranslate"><span class="pre">BDD.cache</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.threads"><code class="docutils literal notranslate"><span class="pre">BDD.threads</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.src"><code class="docutils literal notranslate"><span class="pre">BDD.src</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.dst"><code class="docutils literal notranslate"><span class="pre">BDD.dst</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.port"><code class="docutils literal notranslate"><span class="pre">BDD.port</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.protocol"><code class="docutils literal notranslate"><span class="pre">BDD.protocol</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.dd"><code class="docutils literal notranslate"><span class="pre">BDD.dd</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.gc"><code class="docutils literal notranslate"><span class="pre">BDD.gc()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.access_functions"><code class="docutils literal notranslate"><span class="pre">BDD.access_functions</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.axis_bits"><code class="docutils literal notranslate"><span class="pre">BDD.axis_bits</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.range_to_prefixes"><code class="docutils literal notranslate"><span class="pre">BDD.range_to_prefixes()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.cube"><code class="docutils literal notranslate"><span class="pre">BDD.cube()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.range"><code class="docutils literal notranslate"><span class="pre">BDD.range()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.addresses"><code class="docutils literal notranslate"><span class="pre">BDD.addresses()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.full_range"><code class="docutils literal notranslate"><span class="pre">BDD.full_range()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.paths"><code class="docutils literal notranslate"><span class="pre">BDD.paths()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.ranges"><code class="docutils literal notranslate"><span class="pre">BDD.ranges()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fireman.bdd.FormattedTraffic"><code class="docutils literal notranslate"><span class="pre">FormattedTraffic</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.bdd.FormattedTraffic.sources"><code class="docutils literal notranslate"><span class="pre">FormattedTraffic.sources</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.FormattedTraffic.destinations"><code class="docutils literal notranslate"><span class="pre">FormattedTraffic.destinations</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.FormattedTraffic.services"><code class="docutils literal notranslate"><span class="pre">FormattedTraffic.services</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fireman.bdd.IcmpCodec"><code class="docutils literal notranslate"><span class="pre">IcmpCodec</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.bdd.IcmpCodec.CODE_BITS"><code class="docutils literal notranslate"><span class="pre">IcmpCodec.CODE_BITS</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.IcmpCodec.CODE_MASK"><code class="docutils literal notranslate"><span class="pre">IcmpCodec.CODE_MASK</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.IcmpCodec.encode"><code class="docutils literal notranslate"><span class="pre">IcmpCodec.encode()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.IcmpCodec.format"><code class="docutils literal notranslate"><span class="pre">IcmpCodec.format()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fireman.bdd.TrafficFormatter"><code class="docutils literal notranslate"><span class="pre">TrafficFormatter</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.bdd.TrafficFormatter.bdd"><code class="docutils literal notranslate"><span class="pre">TrafficFormatter.bdd</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.TrafficFormatter.addresses"><code class="docutils literal notranslate"><span class="pre">TrafficFormatter.addresses()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.TrafficFormatter.set"><code class="docutils literal notranslate"><span class="pre">TrafficFormatter.set()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../index.html"><span itemprop="name">fireman</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">Python API</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">Reference</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="3" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">fireman.bdd</strong>
+        <meta itemprop="position" content="4" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <section id="module-fireman.bdd">
+<span id="fireman-bdd"></span><span id="firemanbdd"></span><h1>fireman.bdd<a class="headerlink" href="#module-fireman.bdd" title="Link to this heading">#</a></h1>
+<p>Binary decision diagrams (BDDs) for traffic sets.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="fireman.bdd.BDD">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.bdd.</span></span><span class="sig-name descname"><span class="pre">BDD</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">67108864</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1048576</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threads</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.bdd.BDD" title="Link to this definition">#</a></dt>
+<dd><p>An oxidd BDD manager with named variables for each traffic axis.</p>
+<p>Also encodes integer ranges into BDDs and decodes paths back into ranges.</p>
+<p>Each axis gets one variable per bit, named <code class="docutils literal notranslate"><span class="pre">{axis}_{bit}</span></code> with bit 0
+the least significant. The most significant bit is created first so it
+sits at the top of the diagram, which lets ranges with a common prefix
+share nodes. All BDDs that are combined must come from the same
+instance.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.nodes">
+<span class="sig-name descname"><span class="pre">nodes</span></span><a class="headerlink" href="#fireman.bdd.BDD.nodes" title="Link to this definition">#</a></dt>
+<dd><p>Capacity for inner nodes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.cache">
+<span class="sig-name descname"><span class="pre">cache</span></span><a class="headerlink" href="#fireman.bdd.BDD.cache" title="Link to this definition">#</a></dt>
+<dd><p>Capacity of the apply cache.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.threads">
+<span class="sig-name descname"><span class="pre">threads</span></span><a class="headerlink" href="#fireman.bdd.BDD.threads" title="Link to this definition">#</a></dt>
+<dd><p>Number of worker threads.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.src">
+<span class="sig-name descname"><span class="pre">src</span></span><a class="headerlink" href="#fireman.bdd.BDD.src" title="Link to this definition">#</a></dt>
+<dd><p>Source address variables, indexed by bit.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>[oxidd.bdd.BDDFunction]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.dst">
+<span class="sig-name descname"><span class="pre">dst</span></span><a class="headerlink" href="#fireman.bdd.BDD.dst" title="Link to this definition">#</a></dt>
+<dd><p>Destination address variables, indexed by bit.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>[oxidd.bdd.BDDFunction]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.port">
+<span class="sig-name descname"><span class="pre">port</span></span><a class="headerlink" href="#fireman.bdd.BDD.port" title="Link to this definition">#</a></dt>
+<dd><p>Port variables, indexed by bit.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>[oxidd.bdd.BDDFunction]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.protocol">
+<span class="sig-name descname"><span class="pre">protocol</span></span><a class="headerlink" href="#fireman.bdd.BDD.protocol" title="Link to this definition">#</a></dt>
+<dd><p>Protocol variables, indexed by bit.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>[oxidd.bdd.BDDFunction]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.dd">
+<span class="sig-name descname"><span class="pre">dd</span></span><a class="headerlink" href="#fireman.bdd.BDD.dd" title="Link to this definition">#</a></dt>
+<dd><p>The underlying oxidd manager.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>oxidd.bdd.BDDManager</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.gc">
+<span class="sig-name descname"><span class="pre">gc</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#fireman.bdd.BDD.gc" title="Link to this definition">#</a></dt>
+<dd><p>Collect dead nodes and return how many were removed.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.access_functions">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">access_functions</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><span class="pre">BDDFunction</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#fireman.bdd.BDD.access_functions" title="Link to this definition">#</a></dt>
+<dd><p>Variables of each axis, indexed by bit.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.axis_bits">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">axis_bits</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#fireman.bdd.BDD.axis_bits" title="Link to this definition">#</a></dt>
+<dd><p>Width of each axis in bits.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.range_to_prefixes">
+<span class="sig-name descname"><span class="pre">range_to_prefixes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lo</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bits</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.bdd.BDD.range_to_prefixes" title="Link to this definition">#</a></dt>
+<dd><p>Split an inclusive range into aligned prefix blocks.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>lo</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – First value of the range.</p></li>
+<li><p><strong>hi</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Last value of the range.</p></li>
+<li><p><strong>bits</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Width of the axis in bits.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">prefix_len)</span></code> pairs that together cover exactly <code class="docutils literal notranslate"><span class="pre">[lo,</span> <span class="pre">hi]</span></code>.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the range is empty or does not fit in <code class="docutils literal notranslate"><span class="pre">bits</span></code>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.cube">
+<span class="sig-name descname"><span class="pre">cube</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">axes</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.bdd.BDD.cube" title="Link to this definition">#</a></dt>
+<dd><p>Conjunction of every variable of <code class="docutils literal notranslate"><span class="pre">axes</span></code>, as quantifiers expect.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>axes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Axis names, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;src&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;port&quot;</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The variable set as one BDD.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>BDDFunction</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.range">
+<span class="sig-name descname"><span class="pre">range</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">axis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lo</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hi</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.bdd.BDD.range" title="Link to this definition">#</a></dt>
+<dd><p>Build the BDD for an inclusive range on one axis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>axis</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Axis name, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;src&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;port&quot;</span></code>.</p></li>
+<li><p><strong>lo</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – First value of the range.</p></li>
+<li><p><strong>hi</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Last value of the range.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>BDD that is true exactly for values in <code class="docutils literal notranslate"><span class="pre">[lo,</span> <span class="pre">hi]</span></code> on <code class="docutils literal notranslate"><span class="pre">axis</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>BDDFunction</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.addresses">
+<span class="sig-name descname"><span class="pre">addresses</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">axis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.bdd.BDD.addresses" title="Link to this definition">#</a></dt>
+<dd><p>Build the BDD that is true when the <code class="docutils literal notranslate"><span class="pre">axis</span></code> address is any of <code class="docutils literal notranslate"><span class="pre">values</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>axis</strong> (<em>Literal</em><em>[</em><em>'src'</em><em>, </em><em>'dst'</em><em>]</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;src&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;dst&quot;</span></code>.</p></li>
+<li><p><strong>values</strong> (<em>Iterable</em><em>[</em><em>IPv4Address</em><em> | </em><em>IPv4Network</em><em>]</em>) – Addresses and networks.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The union of the address ranges.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>BDDFunction</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.full_range">
+<span class="sig-name descname"><span class="pre">full_range</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">axis</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.bdd.BDD.full_range" title="Link to this definition">#</a></dt>
+<dd><p>Return the range covering every value of an axis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>axis</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Axis name, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;src&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;port&quot;</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">max_value)</span></code> for the axis width.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>RangeT</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.paths">
+<span class="sig-name descname"><span class="pre">paths</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.bdd.BDD.paths" title="Link to this definition">#</a></dt>
+<dd><p>Yield every path from <code class="docutils literal notranslate"><span class="pre">node</span></code> to the true end node.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>node</strong> (<em>BDDFunction</em>) – BDD to walk.</p>
+</dd>
+<dt class="field-even">Yields<span class="colon">:</span></dt>
+<dd class="field-even"><p>One path per route to true. Variables not in a path are free on it.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.ranges">
+<span class="sig-name descname"><span class="pre">ranges</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">axis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.bdd.BDD.ranges" title="Link to this definition">#</a></dt>
+<dd><p>Convert one path into inclusive ranges on one axis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>axis</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Axis name, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;src&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;port&quot;</span></code>.</p></li>
+<li><p><strong>path</strong> (<em>BDDPathT</em>) – One path from <a class="reference internal" href="#fireman.bdd.BDD.paths" title="fireman.bdd.BDD.paths"><code class="xref py py-meth docutils literal notranslate"><span class="pre">paths()</span></code></a>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code> ranges covering every value of <code class="docutils literal notranslate"><span class="pre">axis</span></code> on <code class="docutils literal notranslate"><span class="pre">path</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>[RangeT]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fireman.bdd.FormattedTraffic">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.bdd.</span></span><span class="sig-name descname"><span class="pre">FormattedTraffic</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sources</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">destinations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">services</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.bdd.FormattedTraffic" title="Link to this definition">#</a></dt>
+<dd><p>Traffic as text.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.bdd.FormattedTraffic.sources">
+<span class="sig-name descname"><span class="pre">sources</span></span><a class="headerlink" href="#fireman.bdd.FormattedTraffic.sources" title="Link to this definition">#</a></dt>
+<dd><p>Source networks in CIDR form, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;10.0.0.0/24&quot;</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>, …]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.bdd.FormattedTraffic.destinations">
+<span class="sig-name descname"><span class="pre">destinations</span></span><a class="headerlink" href="#fireman.bdd.FormattedTraffic.destinations" title="Link to this definition">#</a></dt>
+<dd><p>Destination networks in CIDR form, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;192.168.1.0/30&quot;</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>, …]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.bdd.FormattedTraffic.services">
+<span class="sig-name descname"><span class="pre">services</span></span><a class="headerlink" href="#fireman.bdd.FormattedTraffic.services" title="Link to this definition">#</a></dt>
+<dd><p>Protocol names (numbers if unnamed), optionally with ports or ICMP
+types and codes, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;tcp&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;tcp</span> <span class="pre">80&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;icmp</span> <span class="pre">type</span> <span class="pre">3</span> <span class="pre">code</span> <span class="pre">3&quot;</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>, …]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fireman.bdd.IcmpCodec">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.bdd.</span></span><span class="sig-name descname"><span class="pre">IcmpCodec</span></span><a class="headerlink" href="#fireman.bdd.IcmpCodec" title="Link to this definition">#</a></dt>
+<dd><p>Encodes ICMP types and codes into port-bit values and formats them back.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.bdd.IcmpCodec.CODE_BITS">
+<span class="sig-name descname"><span class="pre">CODE_BITS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.ClassVar" title="(in Python v3.15)"><span class="pre">ClassVar</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#fireman.bdd.IcmpCodec.CODE_BITS" title="Link to this definition">#</a></dt>
+<dd><p>ICMP has no ports, so type and code live in the port bits as <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">&lt;&lt;</span> <span class="pre">CODE_BITS</span> <span class="pre">|</span> <span class="pre">code</span></code>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.bdd.IcmpCodec.CODE_MASK">
+<span class="sig-name descname"><span class="pre">CODE_MASK</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.ClassVar" title="(in Python v3.15)"><span class="pre">ClassVar</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#fireman.bdd.IcmpCodec.CODE_MASK" title="Link to this definition">#</a></dt>
+<dd><p>Mask for the code part, 255.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.bdd.IcmpCodec.encode">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">encode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">icmp_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">icmp_code</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.bdd.IcmpCodec.encode" title="Link to this definition">#</a></dt>
+<dd><p>Encode an optional ICMP type and code as a port-bit range.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>icmp_type</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – ICMP type, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for every type.</p></li>
+<li><p><strong>icmp_code</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – ICMP code, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for every code of the type.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Inclusive port-bit range; the whole port axis when there is no type.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a code is given without a type.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>RangeT</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.bdd.IcmpCodec.format">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">format</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ranges</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.bdd.IcmpCodec.format" title="Link to this definition">#</a></dt>
+<dd><p>Format port-bit ranges holding ICMP <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">&lt;&lt;</span> <span class="pre">CODE_BITS</span> <span class="pre">|</span> <span class="pre">code</span></code> as types and codes.</p>
+<p>Each range is split into a partial first type, a run of whole types and
+a partial last type. Whole types read <code class="docutils literal notranslate"><span class="pre">&quot;type</span> <span class="pre">4&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;type</span> <span class="pre">4-8&quot;</span></code>,
+partial ones <code class="docutils literal notranslate"><span class="pre">&quot;type</span> <span class="pre">3</span> <span class="pre">code</span> <span class="pre">3&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;type</span> <span class="pre">3</span> <span class="pre">code</span> <span class="pre">2-255&quot;</span></code>.</p>
+<p class="rubric">Examples</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">[(2048,</span> <span class="pre">2303)]</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">[&quot;type</span> <span class="pre">8&quot;]</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">[(771,</span> <span class="pre">771)]</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">[&quot;type</span> <span class="pre">3</span> <span class="pre">code</span> <span class="pre">3&quot;]</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">[(768,</span> <span class="pre">1023)]</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">[&quot;type</span> <span class="pre">3&quot;]</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">[(770,</span> <span class="pre">1024)]</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">[&quot;type</span> <span class="pre">3</span> <span class="pre">code</span> <span class="pre">2-255&quot;,</span> <span class="pre">&quot;type</span> <span class="pre">4</span> <span class="pre">code</span> <span class="pre">0&quot;]</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">[(0,</span> <span class="pre">65535)]</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">[&quot;type</span> <span class="pre">0-255&quot;]</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">[(770,</span> <span class="pre">2303)]</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">[&quot;type</span> <span class="pre">3</span> <span class="pre">code</span> <span class="pre">2-255&quot;,</span> <span class="pre">&quot;type</span> <span class="pre">4-8&quot;]</span></code></p></li>
+</ul>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ranges</strong> (<em>Iterable</em><em>[</em><em>RangeT</em><em>]</em>) – Inclusive <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code> ranges of port-bit values.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One string per whole-type run or partial type, in order.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fireman.bdd.TrafficFormatter">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.bdd.</span></span><span class="sig-name descname"><span class="pre">TrafficFormatter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bdd</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.bdd.TrafficFormatter" title="Link to this definition">#</a></dt>
+<dd><p>Formats BDD traffic sets as text.</p>
+<p>Services come out in ascending protocol order, named where <code class="docutils literal notranslate"><span class="pre">PROTOCOL_NAMES</span></code>
+knows the number. A protocol that matches every port is shown alone (<code class="docutils literal notranslate"><span class="pre">&quot;tcp&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;gre&quot;</span></code>), and neighbouring ones that are neither ICMP nor port-based collapse
+into numeric ranges like <code class="docutils literal notranslate"><span class="pre">&quot;50-51&quot;</span></code>. Otherwise ICMP reads <code class="docutils literal notranslate"><span class="pre">&quot;icmp</span> <span class="pre">type</span> <span class="pre">8</span> <span class="pre">code</span> <span class="pre">0&quot;</span></code>
+and port protocols <code class="docutils literal notranslate"><span class="pre">&quot;tcp</span> <span class="pre">80&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;tcp</span> <span class="pre">80-443&quot;</span></code>. If everything matches, the
+services are just <code class="docutils literal notranslate"><span class="pre">ANY</span></code>.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.bdd.TrafficFormatter.bdd">
+<span class="sig-name descname"><span class="pre">bdd</span></span><a class="headerlink" href="#fireman.bdd.TrafficFormatter.bdd" title="Link to this definition">#</a></dt>
+<dd><p>Manager the formatted nodes and paths come from.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#fireman.bdd.BDD" title="fireman.bdd.manager.BDD"><em>BDD</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.bdd.TrafficFormatter.addresses">
+<span class="sig-name descname"><span class="pre">addresses</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ranges</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.bdd.TrafficFormatter.addresses" title="Link to this definition">#</a></dt>
+<dd><p>Format IPv4 ranges (<code class="docutils literal notranslate"><span class="pre">src</span></code> or <code class="docutils literal notranslate"><span class="pre">dst</span></code>) as the fewest CIDR networks.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.bdd.TrafficFormatter.set">
+<span class="sig-name descname"><span class="pre">set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.bdd.TrafficFormatter.set" title="Link to this definition">#</a></dt>
+<dd><p>Format a whole BDD set as a short list of rows.</p>
+<p>Shared BDD nodes split one set into many paths, so paths are merged:
+ranges are joined, paths with the same sources and destinations become
+one row, then rows with the same services are merged (see
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">_merge_rows()</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>node</strong> (<em>BDDFunction</em>) – BDD of the traffic set.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One row per distinct source and destination group, sorted. Empty if the set is empty.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>[<a class="reference internal" href="#fireman.bdd.FormattedTraffic" title="fireman.bdd.FormattedTraffic"><em>FormattedTraffic</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="core.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">fireman.core</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="report.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">fireman.report</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Jay</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials"></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=6dbb43f8"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../../_static/shibuya.js?v=50760d75"></script></body>
+</html>
