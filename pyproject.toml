@@ -6,7 +6,7 @@ readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 authors = [
-    { name = "Jay", email = "wigs.garlic-7b@icloud.com" }
+    { name = "Jay", email = "opossum-assists2j@icloud.com" }
 ]
 requires-python = ">=3.12"
 keywords = ["firewall", "firewall-policy", "network-security", "anomaly-detection", "bdd", "fireman"]
