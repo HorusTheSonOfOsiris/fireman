@@ -1,6 +1,8 @@
-"""Render classification findings as a table, JSON or YAML."""
+"""Render findings, usage, placements, coverage and workspace listings as tables, and reports as JSON or YAML."""
 
 from __future__ import annotations
+
+from collections.abc import Iterable
 
 import yaml
 from pydantic import TypeAdapter
@@ -8,8 +10,9 @@ from rich.table import Table
 from rich.text import Text
 
 from fireman import model as m
-from fireman.bdd import FormattedTraffic
-from fireman.util.validators import GLOBAL
+from fireman.bdd import FormattedTraffic, IcmpCodec
+from fireman.bdd.ranges import span
+from fireman.util.validators import GLOBAL, PROTOCOL_NAMES
 
 type ReportT = tuple[m.PolicyFindings, ...] | m.NameUsage | tuple[m.PlacedRequest, ...] | tuple[m.CoveredRequest, ...]
 """What the commands print: findings, one name's usage, placed requests or coverage."""
@@ -27,14 +30,22 @@ def to_yaml(report: ReportT) -> str:
     return yaml.safe_dump(_REPORT.dump_python(report, mode="json"), sort_keys=False)
 
 
-def _text(value: str) -> Text:
-    """User text as a cell rich prints verbatim: names may hold ``[`` or ``:``, never markup or emoji."""
-    return Text(value)
+def _text(value: str, style: str = "") -> Text:
+    """User text as a cell rich prints verbatim: names may hold ``[`` or ``:``, never markup or emoji.
+
+    Args:
+        value: Text to show as written.
+        style: Rich style of the cell, empty for none.
+
+    Returns:
+        A ``Text`` cell with the style applied.
+    """
+    return Text(value, style=style)
 
 
 def to_table(report: tuple[m.PolicyFindings, ...]) -> Table:
     """Findings as a rich table, one row per finding; print it with a rich ``Console``."""
-    table = Table("Firewall", "Policy", "Rule", "Anomaly", "Related", title="Findings")
+    table = Table("Firewall", "Policy", "Rule", "Anomaly", "Related", title="Findings", show_lines=True)
     for entry in report:
         for finding in entry.findings:
             related = ", ".join(map(label, finding.related))
@@ -46,7 +57,7 @@ def to_table(report: tuple[m.PolicyFindings, ...]) -> Table:
 def to_usage_table(usage: m.NameUsage) -> Table:
     """Uses of a name as a rich table, groups first, then rules; empty if nothing uses it."""
     title = Text(f"Uses of {usage.name} ({usage.kind}, {usage.scope or GLOBAL})", style="table.title")
-    table = Table("Kind", "Where", "Name", "Via", title=title)
+    table = Table("Kind", "Where", "Name", "Via", title=title, show_lines=True)
     for group in usage.groups:
         table.add_row(*map(_text, ("group", group.scope or GLOBAL, group.name, group.via or "")))
     for rule in usage.rules:
@@ -57,19 +68,88 @@ def to_usage_table(usage: m.NameUsage) -> Table:
 
 def to_firewalls_table(inventory: m.Inventory) -> Table:
     """Firewalls as a rich table, with how many policies and rules each holds."""
-    table = Table("Firewall", "Policies", "Rules", title="Firewalls")
+    table = Table("Firewall", "Policies", "Rules", title="Firewalls", show_lines=True)
     for firewall in inventory.firewalls:
         rules = sum(len(p.rules) for p in firewall.policies)
-        table.add_row(_text(firewall.name), *map(_text, (str(len(firewall.policies)), str(rules))))
+        table.add_row(_text(firewall.name, "cyan"), _text(str(len(firewall.policies)), "dim"), _text(str(rules), "dim"))
     return table
 
 
 def to_policies_table(inventory: m.Inventory) -> Table:
     """Policies as a rich table, one row per policy, with its rule count."""
-    table = Table("Firewall", "Policy", "Rules", title="Policies")
+    table = Table("Firewall", "Policy", "Rules", title="Policies", show_lines=True)
     for firewall in inventory.firewalls:
         for policy in firewall.policies:
-            table.add_row(*map(_text, (firewall.name, policy.name, str(len(policy.rules)))))
+            table.add_row(
+                _text(firewall.name, "cyan"), _text(policy.name, "blue"), _text(str(len(policy.rules)), "dim")
+            )
+    return table
+
+
+def _service(ref: m.ServiceRefT) -> str:
+    """A service as written: a name, or an entry as ``tcp 443``, ``icmp type 8 code 0`` or a bare protocol ``gre``.
+
+    Args:
+        ref: A service name, or a service entry of a rule.
+
+    Returns:
+        The service as text, e.g. ``tcp 443``.
+    """
+    match ref:
+        case str():
+            return ref
+        case m.PortEntry(protocol=protocol, ports=(low, high)):
+            return f"{PROTOCOL_NAMES.get(protocol, str(protocol))} {span(low, high)}"
+        case m.IcmpEntry(icmp_type=None):
+            return "icmp"
+        case m.IcmpEntry(icmp_type=icmp_type, icmp_code=icmp_code):
+            return " ".join(["icmp", *IcmpCodec.format([IcmpCodec.encode(icmp_type, icmp_code)])])
+        case m.ProtocolEntry(protocol=protocol):
+            return PROTOCOL_NAMES.get(protocol, str(protocol))
+
+
+def _matches(items: Iterable[str], negate: bool) -> Text:
+    """Matched items comma-separated, prefixed with a yellow ``not `` when the list is negated.
+
+    Args:
+        items: Names or literals the rule matches.
+        negate: Whether the rule negates the list.
+
+    Returns:
+        A ``Text`` cell, with a yellow ``not `` prefix when negated.
+    """
+    text = ", ".join(items)
+    return Text.assemble(("not ", "yellow"), text) if negate else Text(text)
+
+
+def to_rules_table(firewall: str, policy: m.Policy, *, expand: bool) -> Table:
+    """Rules of a policy in ``order_id`` order: order and name, or with action and matches when expanded.
+
+    Args:
+        firewall: Name of the owning firewall, shown in the title only.
+        policy: Policy whose rules to list.
+        expand: Add the action, sources, destinations and services columns.
+
+    Returns:
+        The rich table; print it with a rich ``Console``.
+    """
+    title = Text(f"Rules of {firewall}/{policy.name}", style="table.title")
+    rules = sorted(policy.rules, key=lambda r: r.order_id)
+    if not expand:
+        table = Table("Order", "Name", title=title, show_lines=True)
+        for rule in rules:
+            table.add_row(_text(str(rule.order_id), "dim"), _text(rule.name or "", "bold"))
+        return table
+    table = Table("Order", "Name", "Action", "Sources", "Destinations", "Services", title=title, show_lines=True)
+    for rule in rules:
+        table.add_row(
+            _text(str(rule.order_id), "dim"),
+            _text(rule.name or "", "bold"),
+            _text(rule.action, "green" if rule.action == "accept" else "red"),
+            _matches(rule.sources, rule.source_negate),
+            _matches(rule.destinations, rule.destination_negate),
+            _matches((_service(s) for s in rule.services), rule.service_negate),
+        )
     return table
 
 
@@ -105,7 +185,9 @@ def to_place_table(report: tuple[m.PlacedRequest, ...]) -> Table:
 
     Granted and Missing name the deciding rules only; Left shows the traffic an option still leaves out.
     """
-    table = Table("Request", "Action", "Granted", "Missing", "Option", "Overrides", "Left", title="Placement")
+    table = Table(
+        "Request", "Action", "Granted", "Missing", "Option", "Overrides", "Left", title="Placement", show_lines=True
+    )
     for index, entry in enumerate(report, 1):
         placement = entry.placement
         head = (
@@ -135,7 +217,7 @@ def to_place_table(report: tuple[m.PlacedRequest, ...]) -> Table:
 
 def to_covered_table(report: tuple[m.CoveredRequest, ...]) -> Table:
     """Coverage as a rich table, one row per request; Decided by and Missing show each rule over its traffic."""
-    table = Table("Request", "Action", "Covered", "Decided by", "Missing", title="Coverage")
+    table = Table("Request", "Action", "Covered", "Decided by", "Missing", title="Coverage", show_lines=True)
     for index, entry in enumerate(report, 1):
         c = entry.coverage
         cells = (
