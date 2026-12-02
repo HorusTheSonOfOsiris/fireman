@@ -1,9 +1,12 @@
 """Cache module."""
 
 import click
+import structlog
 
 from fireman.command.workspace import check_name
 from fireman.store import Store
+
+logger = structlog.get_logger()
 
 
 @click.group()
@@ -20,6 +23,7 @@ def clear(workspace: str | None) -> None:
     Without --name the whole database goes: cached findings and all workspaces.
     """
     store = Store()
+    logger.info("clearing cache", workspace=workspace or "all")
     if workspace is None:
         store.clear_all()
     elif not store.clear(workspace):

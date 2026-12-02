@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import click
+import structlog
 from rich.console import Console
 
 from fireman import model as m
 from fireman.command.workspace import open_workspace, workspace_option
 from fireman.report import to_json, to_usage_table, to_yaml
 from fireman.store import Store
+
+logger = structlog.get_logger()
 
 
 @click.command()
@@ -22,6 +25,7 @@ def usage(name: str, workspace: str, firewall: str | None, fmt: str) -> None:
     Reads a workspace made by `fireman load`; nothing is compiled.
     """
     index = m.Usage(open_workspace(Store(), workspace))
+    logger.info("usage lookup", workspace=workspace, name=name, firewall=firewall)
     if firewall not in index.defined:
         raise click.BadParameter(f"unknown firewall {firewall!r}", param_hint=["--firewall"])
     try:
