@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v0.3.0 (2026-12-02)
+
+### Features
+
+- **command**: Add list firewalls, policies and rules
+  ([#18](https://github.com/HorusTheSonOfOsiris/fireman/pull/18),
+  [`a1dbf39`](https://github.com/HorusTheSonOfOsiris/fireman/commit/a1dbf395198c4f809926430559a764486c0bd7e6))
+
+
 ## v0.2.0 (2026-12-02)
 
 ### Chores
