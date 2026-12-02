@@ -6,6 +6,7 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING, Any
 
+import structlog
 from pydantic import ConfigDict, TypeAdapter, ValidationError
 from pydantic.dataclasses import dataclass
 from pydantic_core import ErrorDetails
@@ -20,6 +21,8 @@ from fireman.util.validators import GLOBAL
 
 if TYPE_CHECKING:
     from fireman.store import Store
+
+logger = structlog.get_logger()
 
 
 def _real_errors(exc: ValidationError) -> list[ErrorDetails]:
@@ -71,16 +74,21 @@ class Pipeline:
                 cross-checks only run once every item is valid.
         """
         resources = [res for src in sources for res in src.resources]
+        logger.info("loading", sources=len(sources), resources=len(resources))
         checked = [(res, *self._validate(res)) for res in resources]
         problems = [p for _, _, found in checked for p in found]
         if problems:
+            logger.debug("load rejected", problems=len(problems))
             raise LoadError(tuple(problems))
 
         data, names = self._assemble(checked)
         try:
-            return m.Inventory.model_validate(data)
+            inventory = m.Inventory.model_validate(data)
         except ValidationError as exc:
+            logger.debug("inventory cross-checks failed")
             raise LoadError(tuple(self._inventory_problems(exc, names))) from exc
+        logger.info("loaded", firewalls=len(inventory.firewalls))
+        return inventory
 
     def run(self, *sources: Source, bdd: BDD, implicit_deny: bool = True) -> CompiledInventory:
         """Load every source, validate the whole estate and compile it."""
@@ -101,6 +109,7 @@ class Pipeline:
         every firewall and refreshes the cache. Each missed firewall gets a fresh manager from
         ``make_bdd``, collected after compiling, so peak memory is one firewall's.
         """
+        logger.info("classifying", firewalls=len(inventory.firewalls), reuse=reuse, cache=store is not None)
         digests = store.digests(inventory, implicit_deny) if store is not None else {}
         found: dict[str, tuple[m.PolicyFindings, ...]] = {}
         missed = []
@@ -108,6 +117,11 @@ class Pipeline:
             cached = None
             if store is not None:
                 cached = store.findings(digests[firewall.name]) if reuse else None
+                logger.debug(
+                    "cache hit" if cached is not None else "cache miss",
+                    firewall=firewall.name,
+                    digest=digests[firewall.name],
+                )
             if cached is None:
                 missed.append(firewall)
             else:
@@ -116,6 +130,7 @@ class Pipeline:
         for firewall in missed:
             found[firewall.name] = self._classify_firewall(inventory, firewall, make_bdd(), implicit_deny)
         report = tuple(p for firewall in inventory.firewalls for p in found[firewall.name])
+        logger.info("classified", firewalls=len(inventory.firewalls), cached=len(hits), computed=len(missed))
         if store is not None and missed:
             store.save({digests[fw.name]: found[fw.name] for fw in missed})
         return m.Classification(policies=report, cached=hits)
@@ -128,6 +143,7 @@ class Pipeline:
             m.Inventory(objects=inventory.objects, firewalls=(firewall,)), bdd, implicit_deny=implicit_deny
         )
         bdd.gc()
+        logger.debug("compiled firewall", firewall=firewall.name, policies=len(compiled.policies))
         return tuple(
             m.PolicyFindings(firewall=fw, policy=policy, findings=comp.classify())
             for (fw, policy), comp in compiled.policies.items()
