@@ -4,10 +4,14 @@ import functools
 from typing import override
 
 import click
+import structlog
 
 from fireman.bdd import BDD, DEFAULT_CACHE, DEFAULT_NODES, DEFAULT_THREADS
 from fireman.command import cache, classify, covered, load, place, usage
 from fireman.command.errors import cli_errors
+from fireman.logging import LogLevelEnum, configure_logging
+
+logger = structlog.get_logger()
 
 _BANNER_LINES = (
     "███████╗██╗██████╗ ███████╗███╗   ███╗ █████╗ ███╗   ██╗",
@@ -54,6 +58,18 @@ class BannerGroup(click.Group):
             return super().invoke(ctx)
 
 
+def _set_log_level(ctx: click.Context, param: click.Parameter, value: LogLevelEnum) -> None:
+    """Configure logging for the chosen level.
+
+    Args:
+        ctx: Click context, unused.
+        param: The ``--log-level`` option, unused.
+        value: Minimum severity to emit.
+    """
+    del ctx, param
+    configure_logging(value)
+
+
 @click.group(cls=BannerGroup)
 @click.version_option(package_name="fireman")
 @click.option(
@@ -70,6 +86,23 @@ class BannerGroup(click.Group):
     help="Size of the BDD operation cache; a bigger one can speed up large policies but uses more memory.",
     show_default=True,
 )
+@click.option(
+    "--log-level",
+    type=click.Choice(LogLevelEnum, case_sensitive=False),
+    is_eager=True,
+    expose_value=False,
+    default=LogLevelEnum.WARNING,
+    callback=_set_log_level,
+    envvar="FIREMAN_LOG",
+    show_default=True,
+    show_envvar=True,
+    help=(
+        "Enable logging at the specified level. Valid values are "
+        "`DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL`. "
+        "Values are case-insensitive. Logs are written to stderr, so they can be "
+        "redirected to a file or another destination."
+    ),
+)
 @click.pass_context
 def cli(ctx: click.Context, bdd_nodes: int, bdd_cache: int) -> None:
     """Fireman: firewall modelling and analysis.
@@ -80,6 +113,7 @@ def cli(ctx: click.Context, bdd_nodes: int, bdd_cache: int) -> None:
 
     Run 'fireman COMMAND --help' for help on a specific command.
     """
+    logger.debug("starting fireman cli", bdd_nodes=bdd_nodes, bdd_cache=bdd_cache)
     ctx.obj = functools.partial(BDD, nodes=bdd_nodes, cache=bdd_cache, threads=DEFAULT_THREADS)
 
 
