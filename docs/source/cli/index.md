@@ -26,7 +26,7 @@ fireman covered --firewall edge --policy inbound \
 : Validate YAML, JSON or your own sources and store them as a workspace.
 
 {doc}`list`
-: List the firewalls and policies a workspace holds.
+: List the firewalls, policies and rules a workspace holds.
 
 {doc}`classify`
 : Report shadowed, redundant, correlated, generalization and empty rules.
