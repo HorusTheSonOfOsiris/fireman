@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="violet" data-content_root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>fireman - fireman 0.1.1</title><link rel="shortcut icon" href="../../_static/fireman-mark.svg"/><link rel="index" title="Index" href="../../genindex.html" /><link rel="search" title="Search" href="../../search.html" /><link rel="next" title="fireman.load" href="load.html" /><link rel="prev" title="Reference" href="index.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="fireman"/>
+    <meta name="twitter:card" content="summary"/>
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../index.html">
+      <img class="light-logo" src="../../_static/fireman-lockup-light.svg" alt="fireman" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../_static/fireman-lockup-dark.svg" alt="fireman" height="28" loading="lazy" />
+      <strong>fireman</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials"></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../concepts.html">Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../input-format.html">Input format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli/index.html">Command line</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/load.html">fireman load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/classify.html">fireman classify</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/place.html">fireman place</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/covered.html">fireman covered</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/usage.html">fireman usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/cache.html">fireman cache</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Python API</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../loading.html">Loading an estate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../compiling.html">Compiling and classifying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../classify-cache.html">Classifying with the cache</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../placement.html">Placing and checking requests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../traffic-sets.html">Traffic sets by hand</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../usage-reports.html">Usage and reports</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Reference</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">fireman</a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html">fireman.load</a></li>
+<li class="toctree-l3"><a class="reference internal" href="model.html">fireman.model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="core.html">fireman.core</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bdd.html">fireman.bdd</a></li>
+<li class="toctree-l3"><a class="reference internal" href="report.html">fireman.report</a></li>
+<li class="toctree-l3"><a class="reference internal" href="store.html">fireman.store</a></li>
+<li class="toctree-l3"><a class="reference internal" href="logging.html">fireman.logging</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../extending/index.html">Extending</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/resources.html">Resources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/sources.html">Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/csv-example.html">Example: CSV exports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/xml-example.html">Example: an XML export</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#module-fireman.pipeline">fireman.pipeline</a><ul>
+<li><a class="reference internal" href="#fireman.pipeline.Pipeline"><code class="docutils literal notranslate"><span class="pre">Pipeline</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.pipeline.Pipeline.name"><code class="docutils literal notranslate"><span class="pre">Pipeline.name</span></code></a></li>
+<li><a class="reference internal" href="#fireman.pipeline.Pipeline.load"><code class="docutils literal notranslate"><span class="pre">Pipeline.load()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.pipeline.Pipeline.run"><code class="docutils literal notranslate"><span class="pre">Pipeline.run()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.pipeline.Pipeline.classify"><code class="docutils literal notranslate"><span class="pre">Pipeline.classify()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-fireman.build">fireman.build</a><ul>
+<li><a class="reference internal" href="#fireman.build.tcp"><code class="docutils literal notranslate"><span class="pre">tcp()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.build.udp"><code class="docutils literal notranslate"><span class="pre">udp()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.build.icmp"><code class="docutils literal notranslate"><span class="pre">icmp()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.build.ICMP_ANY"><code class="docutils literal notranslate"><span class="pre">ICMP_ANY</span></code></a></li>
+<li><a class="reference internal" href="#fireman.build.TCP_ANY"><code class="docutils literal notranslate"><span class="pre">TCP_ANY</span></code></a></li>
+<li><a class="reference internal" href="#fireman.build.UDP_ANY"><code class="docutils literal notranslate"><span class="pre">UDP_ANY</span></code></a></li>
+<li><a class="reference internal" href="#fireman.build.traffic"><code class="docutils literal notranslate"><span class="pre">traffic()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../index.html"><span itemprop="name">fireman</span></a>
+        <meta itemprop="position" content="1" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <section id="fireman">
+<h1>fireman<a class="headerlink" href="#fireman" title="Link to this heading">#</a></h1>
+<p>The package root re-exports the names most scripts need, so
+<code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">fireman</span> <span class="pre">import</span> <span class="pre">Pipeline</span></code> works. Each one is documented where it is
+defined; the table links there. <code class="docutils literal notranslate"><span class="pre">Pipeline</span></code> and the builders live in
+<code class="docutils literal notranslate"><span class="pre">fireman.pipeline</span></code> and <code class="docutils literal notranslate"><span class="pre">fireman.build</span></code>, documented below.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Export</p></th>
+<th class="head"><p>Documented at</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Pipeline</span></code></p></td>
+<td><p><a class="reference internal" href="#fireman.pipeline.Pipeline" title="fireman.pipeline.Pipeline"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.pipeline.Pipeline</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BDDManager</span></code></p></td>
+<td><p><a class="reference internal" href="bdd.html#fireman.bdd.BDD" title="fireman.bdd.BDD"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.bdd.BDD</span></code></a> (an alias)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compile_inventory</span></code>, <code class="docutils literal notranslate"><span class="pre">CompiledInventory</span></code></p></td>
+<td><p><a class="reference internal" href="core.html#fireman.core.compiler.compile_inventory" title="fireman.core.compiler.compile_inventory"><code class="xref py py-func docutils literal notranslate"><span class="pre">fireman.core.compiler.compile_inventory()</span></code></a>, <a class="reference internal" href="core.html#fireman.core.compiler.CompiledInventory" title="fireman.core.compiler.CompiledInventory"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.core.compiler.CompiledInventory</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CompiledPolicy</span></code>, <code class="docutils literal notranslate"><span class="pre">State</span></code>, <code class="docutils literal notranslate"><span class="pre">TrafficRule</span></code></p></td>
+<td><p><a class="reference internal" href="core.html#fireman.core.compiled.CompiledPolicy" title="fireman.core.compiled.CompiledPolicy"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.core.compiled.CompiledPolicy</span></code></a>, <a class="reference internal" href="core.html#fireman.core.compiled.State" title="fireman.core.compiled.State"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.core.compiled.State</span></code></a>, <a class="reference internal" href="core.html#fireman.core.compiled.TrafficRule" title="fireman.core.compiled.TrafficRule"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.core.compiled.TrafficRule</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Store</span></code></p></td>
+<td><p><a class="reference internal" href="store.html#fireman.store.Store" title="fireman.store.Store"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.store.Store</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">yaml_file</span></code>, <code class="docutils literal notranslate"><span class="pre">json_file</span></code>, <code class="docutils literal notranslate"><span class="pre">file_source</span></code>, <code class="docutils literal notranslate"><span class="pre">csv_file</span></code></p></td>
+<td><p><a class="reference internal" href="load.html#fireman.load.yaml_file" title="fireman.load.yaml_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">fireman.load.yaml_file()</span></code></a>, <a class="reference internal" href="load.html#fireman.load.json_file" title="fireman.load.json_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">fireman.load.json_file()</span></code></a>, <a class="reference internal" href="load.html#fireman.load.file_source" title="fireman.load.file_source"><code class="xref py py-func docutils literal notranslate"><span class="pre">fireman.load.file_source()</span></code></a>, <a class="reference internal" href="load.html#fireman.load.csv_file" title="fireman.load.csv_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">fireman.load.csv_file()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Source</span></code>, <code class="docutils literal notranslate"><span class="pre">source</span></code>, <code class="docutils literal notranslate"><span class="pre">Resource</span></code>, <code class="docutils literal notranslate"><span class="pre">resource</span></code>, <code class="docutils literal notranslate"><span class="pre">LoadError</span></code></p></td>
+<td><p><a class="reference internal" href="load.html#fireman.load.Source" title="fireman.load.Source"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.load.Source</span></code></a>, <a class="reference internal" href="load.html#fireman.load.source" title="fireman.load.source"><code class="xref py py-func docutils literal notranslate"><span class="pre">fireman.load.source()</span></code></a>, <a class="reference internal" href="load.html#fireman.load.Resource" title="fireman.load.Resource"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.load.Resource</span></code></a>, <a class="reference internal" href="load.html#fireman.load.resource" title="fireman.load.resource"><code class="xref py py-func docutils literal notranslate"><span class="pre">fireman.load.resource()</span></code></a>, <a class="reference internal" href="load.html#fireman.load.LoadError" title="fireman.load.LoadError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">fireman.load.LoadError</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">traffic</span></code>, <code class="docutils literal notranslate"><span class="pre">tcp</span></code>, <code class="docutils literal notranslate"><span class="pre">udp</span></code>, <code class="docutils literal notranslate"><span class="pre">icmp</span></code></p></td>
+<td><p><a class="reference internal" href="#fireman.build.traffic" title="fireman.build.traffic"><code class="xref py py-func docutils literal notranslate"><span class="pre">fireman.build.traffic()</span></code></a>, <a class="reference internal" href="#fireman.build.tcp" title="fireman.build.tcp"><code class="xref py py-func docutils literal notranslate"><span class="pre">fireman.build.tcp()</span></code></a>, <a class="reference internal" href="#fireman.build.udp" title="fireman.build.udp"><code class="xref py py-func docutils literal notranslate"><span class="pre">fireman.build.udp()</span></code></a>, <a class="reference internal" href="#fireman.build.icmp" title="fireman.build.icmp"><code class="xref py py-func docutils literal notranslate"><span class="pre">fireman.build.icmp()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TCP_ANY</span></code>, <code class="docutils literal notranslate"><span class="pre">UDP_ANY</span></code>, <code class="docutils literal notranslate"><span class="pre">ICMP_ANY</span></code></p></td>
+<td><p><a class="reference internal" href="#fireman.build.TCP_ANY" title="fireman.build.TCP_ANY"><code class="xref py py-data docutils literal notranslate"><span class="pre">fireman.build.TCP_ANY</span></code></a>, <a class="reference internal" href="#fireman.build.UDP_ANY" title="fireman.build.UDP_ANY"><code class="xref py py-data docutils literal notranslate"><span class="pre">fireman.build.UDP_ANY</span></code></a>, <a class="reference internal" href="#fireman.build.ICMP_ANY" title="fireman.build.ICMP_ANY"><code class="xref py py-data docutils literal notranslate"><span class="pre">fireman.build.ICMP_ANY</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ANY</span></code></p></td>
+<td><p>The string <code class="docutils literal notranslate"><span class="pre">&quot;any&quot;</span></code>, which matches everything wherever a name goes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Inventory</span></code>, <code class="docutils literal notranslate"><span class="pre">Usage</span></code>, <code class="docutils literal notranslate"><span class="pre">NameUsage</span></code>, <code class="docutils literal notranslate"><span class="pre">Problem</span></code></p></td>
+<td><p><a class="reference internal" href="model.html#fireman.model.Inventory" title="fireman.model.Inventory"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.model.Inventory</span></code></a>, <a class="reference internal" href="model.html#fireman.model.Usage" title="fireman.model.Usage"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.model.Usage</span></code></a>, <a class="reference internal" href="model.html#fireman.model.NameUsage" title="fireman.model.NameUsage"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.model.NameUsage</span></code></a>, <a class="reference internal" href="model.html#fireman.model.Problem" title="fireman.model.Problem"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.model.Problem</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Finding</span></code>, <code class="docutils literal notranslate"><span class="pre">Anomaly</span></code>, <code class="docutils literal notranslate"><span class="pre">RuleId</span></code>, <code class="docutils literal notranslate"><span class="pre">PolicyFindings</span></code></p></td>
+<td><p><a class="reference internal" href="model.html#fireman.model.Finding" title="fireman.model.Finding"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.model.Finding</span></code></a>, <a class="reference internal" href="model.html#fireman.model.Anomaly" title="fireman.model.Anomaly"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.model.Anomaly</span></code></a>, <a class="reference internal" href="model.html#fireman.model.RuleId" title="fireman.model.RuleId"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.model.RuleId</span></code></a>, <a class="reference internal" href="model.html#fireman.model.PolicyFindings" title="fireman.model.PolicyFindings"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.model.PolicyFindings</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Placement</span></code>, <code class="docutils literal notranslate"><span class="pre">Insert</span></code>, <code class="docutils literal notranslate"><span class="pre">Widen</span></code>, <code class="docutils literal notranslate"><span class="pre">Decision</span></code>, <code class="docutils literal notranslate"><span class="pre">Coverage</span></code></p></td>
+<td><p><a class="reference internal" href="model.html#fireman.model.Placement" title="fireman.model.Placement"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.model.Placement</span></code></a>, <a class="reference internal" href="model.html#fireman.model.Insert" title="fireman.model.Insert"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.model.Insert</span></code></a>, <a class="reference internal" href="model.html#fireman.model.Widen" title="fireman.model.Widen"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.model.Widen</span></code></a>, <a class="reference internal" href="model.html#fireman.model.Decision" title="fireman.model.Decision"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.model.Decision</span></code></a>, <a class="reference internal" href="model.html#fireman.model.Coverage" title="fireman.model.Coverage"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.model.Coverage</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TrafficSet</span></code>, <code class="docutils literal notranslate"><span class="pre">PortEntry</span></code>, <code class="docutils literal notranslate"><span class="pre">IcmpEntry</span></code>, <code class="docutils literal notranslate"><span class="pre">ProtocolEntry</span></code></p></td>
+<td><p><a class="reference internal" href="model.html#fireman.model.TrafficSet" title="fireman.model.TrafficSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.model.TrafficSet</span></code></a>, <a class="reference internal" href="model.html#fireman.model.PortEntry" title="fireman.model.PortEntry"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.model.PortEntry</span></code></a>, <a class="reference internal" href="model.html#fireman.model.IcmpEntry" title="fireman.model.IcmpEntry"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.model.IcmpEntry</span></code></a>, <a class="reference internal" href="model.html#fireman.model.ProtocolEntry" title="fireman.model.ProtocolEntry"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.model.ProtocolEntry</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FormattedTraffic</span></code></p></td>
+<td><p><a class="reference internal" href="bdd.html#fireman.bdd.FormattedTraffic" title="fireman.bdd.FormattedTraffic"><code class="xref py py-class docutils literal notranslate"><span class="pre">fireman.bdd.FormattedTraffic</span></code></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="module-fireman.pipeline">
+<span id="fireman-pipeline"></span><span id="firemanpipeline"></span><h2>fireman.pipeline<a class="headerlink" href="#module-fireman.pipeline" title="Link to this heading">#</a></h2>
+<p>Run sources through validation and compilation.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="fireman.pipeline.Pipeline">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.pipeline.</span></span><span class="sig-name descname"><span class="pre">Pipeline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'default'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.pipeline.Pipeline" title="Link to this definition">#</a></dt>
+<dd><p>Loads sources, checks them, and compiles the result.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.pipeline.Pipeline.name">
+<span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#fireman.pipeline.Pipeline.name" title="Link to this definition">#</a></dt>
+<dd><p>Names the workspace the commands load into and read from.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="model.html#fireman.model.types.NameT" title="fireman.model.types.NameT"><em>NameT</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.pipeline.Pipeline.load">
+<span class="sig-name descname"><span class="pre">load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">sources</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.pipeline.Pipeline.load" title="Link to this definition">#</a></dt>
+<dd><p>Load every source and validate the whole estate.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="load.html#fireman.load.LoadError" title="fireman.load.LoadError"><strong>LoadError</strong></a> – With every problem found. Bad items are reported first; the
+    cross-checks only run once every item is valid.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.pipeline.Pipeline.run">
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">sources</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bdd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">implicit_deny</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.pipeline.Pipeline.run" title="Link to this definition">#</a></dt>
+<dd><p>Load every source, validate the whole estate and compile it.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.pipeline.Pipeline.classify">
+<span class="sig-name descname"><span class="pre">classify</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inventory</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">make_bdd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">implicit_deny</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">store</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reuse</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.pipeline.Pipeline.classify" title="Link to this definition">#</a></dt>
+<dd><p>Classify every policy, reusing stored findings of unchanged firewalls.</p>
+<p>With a <code class="docutils literal notranslate"><span class="pre">store</span></code>, firewalls that were compiled are cached; <code class="docutils literal notranslate"><span class="pre">reuse=False</span></code> recomputes
+every firewall and refreshes the cache. Each missed firewall gets a fresh manager from
+<code class="docutils literal notranslate"><span class="pre">make_bdd</span></code>, collected after compiling, so peak memory is one firewall’s.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-fireman.build">
+<span id="fireman-build"></span><span id="firemanbuild"></span><h2>fireman.build<a class="headerlink" href="#module-fireman.build" title="Link to this heading">#</a></h2>
+<p>Builders for writing service entries and traffic sets by hand, in scripts, tests and requests.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.build.tcp">
+<span class="sig-prename descclassname"><span class="pre">fireman.build.</span></span><span class="sig-name descname"><span class="pre">tcp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lo</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hi</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.build.tcp" title="Link to this definition">#</a></dt>
+<dd><p>TCP ports <code class="docutils literal notranslate"><span class="pre">lo</span></code> to <code class="docutils literal notranslate"><span class="pre">hi</span></code>, or just <code class="docutils literal notranslate"><span class="pre">lo</span></code> when <code class="docutils literal notranslate"><span class="pre">hi</span></code> is left out.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.build.udp">
+<span class="sig-prename descclassname"><span class="pre">fireman.build.</span></span><span class="sig-name descname"><span class="pre">udp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lo</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hi</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.build.udp" title="Link to this definition">#</a></dt>
+<dd><p>UDP ports <code class="docutils literal notranslate"><span class="pre">lo</span></code> to <code class="docutils literal notranslate"><span class="pre">hi</span></code>, or just <code class="docutils literal notranslate"><span class="pre">lo</span></code> when <code class="docutils literal notranslate"><span class="pre">hi</span></code> is left out.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.build.icmp">
+<span class="sig-prename descclassname"><span class="pre">fireman.build.</span></span><span class="sig-name descname"><span class="pre">icmp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">icmp_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">icmp_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.build.icmp" title="Link to this definition">#</a></dt>
+<dd><p>ICMP of one type and optional code, or all of ICMP when called with no type.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="fireman.build.ICMP_ANY">
+<span class="sig-prename descclassname"><span class="pre">fireman.build.</span></span><span class="sig-name descname"><span class="pre">ICMP_ANY</span></span><a class="headerlink" href="#fireman.build.ICMP_ANY" title="Link to this definition">#</a></dt>
+<dd><p>Every ICMP type and code, for use with <code class="docutils literal notranslate"><span class="pre">traffic</span></code>.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="fireman.build.TCP_ANY">
+<span class="sig-prename descclassname"><span class="pre">fireman.build.</span></span><span class="sig-name descname"><span class="pre">TCP_ANY</span></span><a class="headerlink" href="#fireman.build.TCP_ANY" title="Link to this definition">#</a></dt>
+<dd><p>Every TCP port.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="fireman.build.UDP_ANY">
+<span class="sig-prename descclassname"><span class="pre">fireman.build.</span></span><span class="sig-name descname"><span class="pre">UDP_ANY</span></span><a class="headerlink" href="#fireman.build.UDP_ANY" title="Link to this definition">#</a></dt>
+<dd><p>Every UDP port.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.build.traffic">
+<span class="sig-prename descclassname"><span class="pre">fireman.build.</span></span><span class="sig-name descname"><span class="pre">traffic</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bdd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sources</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">destinations</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">services</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.build.traffic" title="Link to this definition">#</a></dt>
+<dd><p>Build a traffic set from address strings and service entries.</p>
+<p>Bind <code class="docutils literal notranslate"><span class="pre">bdd</span></code> once with <code class="docutils literal notranslate"><span class="pre">functools.partial(traffic,</span> <span class="pre">bdd)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>bdd</strong> (<a class="reference internal" href="bdd.html#fireman.bdd.BDD" title="fireman.bdd.BDD"><em>BDD</em></a>) – Manager the set is built in.</p></li>
+<li><p><strong>sources</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – Network strings, e.g. <code class="docutils literal notranslate"><span class="pre">[&quot;10.0.0.0/8&quot;]</span></code>. A bare address means a /32, <code class="docutils literal notranslate"><span class="pre">ANY</span></code> any address.</p></li>
+<li><p><strong>destinations</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – Same as <code class="docutils literal notranslate"><span class="pre">sources</span></code>.</p></li>
+<li><p><strong>*services</strong> (<a class="reference internal" href="model.html#fireman.model.service_object.ServiceEntryT" title="fireman.model.service_object.ServiceEntryT"><em>ServiceEntryT</em></a><em> | </em><em>AnyT</em>) – Service entries, e.g. <code class="docutils literal notranslate"><span class="pre">tcp(80)</span></code> or <code class="docutils literal notranslate"><span class="pre">icmp(8)</span></code>, or <code class="docutils literal notranslate"><span class="pre">ANY</span></code> for any service.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The traffic from any source to any destination on any of the services.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If an address is not valid IPv4 or a network has host bits set.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="model.html#fireman.model.TrafficSet" title="fireman.model.TrafficSet"><em>TrafficSet</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="index.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Reference</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="load.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">fireman.load</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Jay</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials"></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../_static/documentation_options.js?v=a58bc63e"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=6dbb43f8"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../../_static/shibuya.js?v=50760d75"></script></body>
+</html>
