@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="violet" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Example: CSV exports - fireman 0.1.1</title><link rel="shortcut icon" href="../_static/fireman-mark.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Example: an XML export" href="xml-example.html" /><link rel="prev" title="Sources" href="sources.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="Example: CSV exports"/>
+    <meta name="twitter:card" content="summary"/>
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/fireman-lockup-light.svg" alt="fireman" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/fireman-lockup-dark.svg" alt="fireman" height="28" loading="lazy" />
+      <strong>fireman</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials"></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../concepts.html">Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../input-format.html">Input format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli/index.html">Command line</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../cli/load.html">fireman load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/list.html">fireman list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/classify.html">fireman classify</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/place.html">fireman place</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/covered.html">fireman covered</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/usage.html">fireman usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/cache.html">fireman cache</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api/index.html">Python API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/loading.html">Loading an estate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/compiling.html">Compiling and classifying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/classify-cache.html">Classifying with the cache</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/placement.html">Placing and checking requests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/traffic-sets.html">Traffic sets by hand</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/usage-reports.html">Usage and reports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/reference/index.html">Reference</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../api/reference/fireman.html">fireman</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/reference/load.html">fireman.load</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/reference/model.html">fireman.model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/reference/core.html">fireman.core</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/reference/bdd.html">fireman.bdd</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/reference/report.html">fireman.report</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/reference/store.html">fireman.store</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/reference/logging.html">fireman.logging</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Extending</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="resources.html">Resources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sources.html">Sources</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Example: CSV exports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="xml-example.html">Example: an XML export</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#the-export">The export</a></li>
+<li><a class="reference internal" href="#the-source">The source</a><ul>
+<li><a class="reference internal" href="#row-schemas">Row schemas</a></li>
+<li><a class="reference internal" href="#converters">Converters</a></li>
+<li><a class="reference internal" href="#the-structure-dc">The structure: <code class="docutils literal notranslate"><span class="pre">dc()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#load-it-from-the-command-line">Load it from the command line</a></li>
+<li><a class="reference internal" href="#load-it-from-python">Load it from Python</a></li>
+<li><a class="reference internal" href="#a-broken-export">A broken export</a></li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">fireman</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">Extending</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Example: CSV exports</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <section id="example-csv-exports">
+<h1>Example: CSV exports<a class="headerlink" href="#example-csv-exports" title="Link to this heading">#</a></h1>
+<p>A data-centre firewall, <code class="docutils literal notranslate"><span class="pre">dc</span></code>, is managed with a tool that exports everything as
+CSV: one file each for hosts, services, groups and the rule base. This page
+reads all four into Fireman with one source, loads it from the command line
+and from Python, and shows what a broken row reports.</p>
+<p>Save these files into one folder: the source <code class="docutils literal notranslate"><span class="pre">csv_source.py</span></code>, the export
+(<code class="docutils literal notranslate"><span class="pre">hosts.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">services.csv</span></code>, <code class="docutils literal notranslate"><span class="pre">groups.csv</span></code> and <code class="docutils literal notranslate"><span class="pre">rules.csv</span></code>), <code class="docutils literal notranslate"><span class="pre">bad-rules.csv</span></code>, a
+copy of the rule base with broken rows, and <code class="docutils literal notranslate"><span class="pre">classify_csv.py</span></code>, the Python
+version.</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">csv_source.py</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="sd">"""Read a data-centre firewall from CSV exports.</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="sd">Four files: hosts, services and groups become global objects, and rules.csv</span>
+</span><span data-line="4"><span class="sd">becomes the `inbound` policy of the firewall `dc`. Load it with</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="sd">    fireman load --source csv_source.dc</span>
+</span><span data-line="7"><span class="sd">"""</span>
+</span><span data-line="8">
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span data-line="10"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span>
+</span><span data-line="11">
+</span><span data-line="12"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">BeforeValidator</span><span class="p">,</span> <span class="n">Field</span>
+</span><span data-line="13">
+</span><span data-line="14"><span class="kn">from</span><span class="w"> </span><span class="nn">fireman</span><span class="w"> </span><span class="kn">import</span> <span class="n">Source</span><span class="p">,</span> <span class="n">csv_file</span><span class="p">,</span> <span class="n">source</span>
+</span><span data-line="15">
+</span><span data-line="16"><span class="n">PROTOCOLS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"icmp"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"tcp"</span><span class="p">:</span> <span class="mi">6</span><span class="p">,</span> <span class="s2">"udp"</span><span class="p">:</span> <span class="mi">17</span><span class="p">,</span> <span class="s2">"gre"</span><span class="p">:</span> <span class="mi">47</span><span class="p">,</span> <span class="s2">"esp"</span><span class="p">:</span> <span class="mi">50</span><span class="p">}</span>
+</span><span data-line="17"><span class="n">ACTIONS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"permit"</span><span class="p">:</span> <span class="s2">"accept"</span><span class="p">,</span> <span class="s2">"deny"</span><span class="p">:</span> <span class="s2">"deny"</span><span class="p">}</span>
+</span><span data-line="18">
+</span><span data-line="19">
+</span><span data-line="20"><span class="k">def</span><span class="w"> </span><span class="nf">split</span><span class="p">(</span><span class="n">cell</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span data-line="21"><span class="w">    </span><span class="sd">"""Split a semicolon-separated cell: "a; b;" gives ["a", "b"]."""</span>
+</span><span data-line="22">    <span class="k">return</span> <span class="p">[</span><span class="n">part</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">cell</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">";"</span><span class="p">)</span> <span class="k">if</span> <span class="n">part</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
+</span><span data-line="23">
+</span><span data-line="24">
+</span><span data-line="25"><span class="nb">type</span> <span class="n">CellListT</span> <span class="o">=</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">BeforeValidator</span><span class="p">(</span><span class="n">split</span><span class="p">)]</span>
+</span><span data-line="26">
+</span><span data-line="27">
+</span><span data-line="28"><span class="c1"># Row schemas: the export's own columns, not Fireman's fields.</span>
+</span><span data-line="29">
+</span><span data-line="30">
+</span><span data-line="31"><span class="k">class</span><span class="w"> </span><span class="nc">HostRow</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</span><span data-line="32">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Name"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="33">    <span class="n">addresses</span><span class="p">:</span> <span class="n">CellListT</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Addresses"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="34">
+</span><span data-line="35">
+</span><span data-line="36"><span class="k">class</span><span class="w"> </span><span class="nc">ServiceRow</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</span><span data-line="37">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Name"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="38">    <span class="n">ports</span><span class="p">:</span> <span class="n">CellListT</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Ports"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="39">
+</span><span data-line="40">
+</span><span data-line="41"><span class="k">class</span><span class="w"> </span><span class="nc">GroupRow</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</span><span data-line="42">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Name"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="43">    <span class="n">kind</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"address"</span><span class="p">,</span> <span class="s2">"service"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Type"</span><span class="p">)</span>
+</span><span data-line="44">    <span class="n">members</span><span class="p">:</span> <span class="n">CellListT</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Members"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="45">    <span class="n">excluded</span><span class="p">:</span> <span class="n">CellListT</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Except"</span><span class="p">)</span>
+</span><span data-line="46">
+</span><span data-line="47">
+</span><span data-line="48"><span class="k">class</span><span class="w"> </span><span class="nc">RuleRow</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</span><span data-line="49">    <span class="n">seq</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Seq"</span><span class="p">)</span>
+</span><span data-line="50">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Rule Name"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="51">    <span class="n">action</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"permit"</span><span class="p">,</span> <span class="s2">"deny"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Action"</span><span class="p">)</span>
+</span><span data-line="52">    <span class="n">sources</span><span class="p">:</span> <span class="n">CellListT</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Source"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="53">    <span class="n">destinations</span><span class="p">:</span> <span class="n">CellListT</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Destination"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="54">    <span class="n">services</span><span class="p">:</span> <span class="n">CellListT</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Service"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="55">    <span class="n">comment</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Comment"</span><span class="p">)</span>
+</span><span data-line="56">
+</span><span data-line="57">
+</span><span data-line="58"><span class="c1"># Converters: one row in, one item in Fireman's input format out.</span>
+</span><span data-line="59">
+</span><span data-line="60">
+</span><span data-line="61"><span class="k">def</span><span class="w"> </span><span class="nf">number</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span data-line="62">    <span class="k">if</span> <span class="ow">not</span> <span class="n">text</span><span class="o">.</span><span class="n">isdecimal</span><span class="p">():</span>
+</span><span data-line="63">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">text</span><span class="si">!r}</span><span class="s2"> is not a number"</span><span class="p">)</span>
+</span><span data-line="64">    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</span><span data-line="65">
+</span><span data-line="66">
+</span><span data-line="67"><span class="k">def</span><span class="w"> </span><span class="nf">entry</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="68"><span class="w">    </span><span class="sd">"""Turn "tcp/443", "tcp/8000-8080", "udp", "icmp/8" or "gre" into a service entry."""</span>
+</span><span data-line="69">    <span class="n">name</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">port</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+</span><span data-line="70">    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">PROTOCOLS</span><span class="p">:</span>
+</span><span data-line="71">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown protocol </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> in </span><span class="si">{</span><span class="n">text</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="72">    <span class="n">protocol</span> <span class="o">=</span> <span class="n">PROTOCOLS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+</span><span data-line="73">    <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"tcp"</span><span class="p">,</span> <span class="s2">"udp"</span><span class="p">):</span>
+</span><span data-line="74">        <span class="n">low</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="p">(</span><span class="n">port</span> <span class="ow">or</span> <span class="s2">"0-65535"</span><span class="p">)</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"-"</span><span class="p">)</span>
+</span><span data-line="75">        <span class="k">return</span> <span class="p">{</span><span class="s2">"protocol"</span><span class="p">:</span> <span class="n">protocol</span><span class="p">,</span> <span class="s2">"ports"</span><span class="p">:</span> <span class="p">[</span><span class="n">number</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="s2">"port"</span><span class="p">),</span> <span class="n">number</span><span class="p">(</span><span class="n">high</span> <span class="ow">or</span> <span class="n">low</span><span class="p">,</span> <span class="s2">"port"</span><span class="p">)]}</span>
+</span><span data-line="76">    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"icmp"</span><span class="p">:</span>
+</span><span data-line="77">        <span class="k">return</span> <span class="p">{</span><span class="s2">"protocol"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"icmp_type"</span><span class="p">:</span> <span class="n">number</span><span class="p">(</span><span class="n">port</span><span class="p">,</span> <span class="s2">"ICMP type"</span><span class="p">)}</span> <span class="k">if</span> <span class="n">port</span> <span class="k">else</span> <span class="p">{</span><span class="s2">"protocol"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}</span>
+</span><span data-line="78">    <span class="k">if</span> <span class="n">port</span><span class="p">:</span>
+</span><span data-line="79">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> has no ports: </span><span class="si">{</span><span class="n">text</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="80">    <span class="k">return</span> <span class="p">{</span><span class="s2">"protocol"</span><span class="p">:</span> <span class="n">protocol</span><span class="p">}</span>
+</span><span data-line="81">
+</span><span data-line="82">
+</span><span data-line="83"><span class="k">def</span><span class="w"> </span><span class="nf">to_address</span><span class="p">(</span><span class="n">row</span><span class="p">:</span> <span class="n">HostRow</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="84">    <span class="k">return</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"values"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">addresses</span><span class="p">}</span>
+</span><span data-line="85">
+</span><span data-line="86">
+</span><span data-line="87"><span class="k">def</span><span class="w"> </span><span class="nf">to_service</span><span class="p">(</span><span class="n">row</span><span class="p">:</span> <span class="n">ServiceRow</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="88">    <span class="k">return</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"entries"</span><span class="p">:</span> <span class="p">[</span><span class="n">entry</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">ports</span><span class="p">]}</span>
+</span><span data-line="89">
+</span><span data-line="90">
+</span><span data-line="91"><span class="k">def</span><span class="w"> </span><span class="nf">to_group</span><span class="p">(</span><span class="n">row</span><span class="p">:</span> <span class="n">GroupRow</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="92">    <span class="k">return</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"kind"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">kind</span><span class="p">,</span> <span class="s2">"include"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">members</span><span class="p">,</span> <span class="s2">"exclude"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">excluded</span><span class="p">}</span>
+</span><span data-line="93">
+</span><span data-line="94">
+</span><span data-line="95"><span class="k">def</span><span class="w"> </span><span class="nf">to_rule</span><span class="p">(</span><span class="n">row</span><span class="p">:</span> <span class="n">RuleRow</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="96"><span class="w">    </span><span class="sd">"""A Service cell with a slash is an inline entry, anything else is a name."""</span>
+</span><span data-line="97">    <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="98">        <span class="s2">"order_id"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">seq</span><span class="p">,</span>
+</span><span data-line="99">        <span class="s2">"name"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+</span><span data-line="100">        <span class="s2">"action"</span><span class="p">:</span> <span class="n">ACTIONS</span><span class="p">[</span><span class="n">row</span><span class="o">.</span><span class="n">action</span><span class="p">],</span>
+</span><span data-line="101">        <span class="s2">"description"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">comment</span><span class="p">,</span>
+</span><span data-line="102">        <span class="s2">"sources"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">sources</span><span class="p">,</span>
+</span><span data-line="103">        <span class="s2">"destinations"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">destinations</span><span class="p">,</span>
+</span><span data-line="104">        <span class="s2">"services"</span><span class="p">:</span> <span class="p">[</span><span class="n">entry</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="k">if</span> <span class="s2">"/"</span> <span class="ow">in</span> <span class="n">text</span> <span class="k">else</span> <span class="n">text</span> <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">services</span><span class="p">],</span>
+</span><span data-line="105">    <span class="p">}</span>
+</span><span data-line="106">
+</span><span data-line="107">
+</span><span data-line="108"><span class="k">def</span><span class="w"> </span><span class="nf">here</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span data-line="109">    <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+</span><span data-line="110">
+</span><span data-line="111">
+</span><span data-line="112"><span class="nd">@source</span>
+</span><span data-line="113"><span class="k">def</span><span class="w"> </span><span class="nf">dc</span><span class="p">(</span><span class="n">rules</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"rules.csv"</span><span class="p">):</span>
+</span><span data-line="114">    <span class="k">yield</span> <span class="n">csv_file</span><span class="p">(</span><span class="n">here</span><span class="p">(</span><span class="s2">"hosts.csv"</span><span class="p">),</span> <span class="s2">"addresses"</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">HostRow</span><span class="p">)</span><span class="o">.</span><span class="n">add_map</span><span class="p">(</span><span class="n">to_address</span><span class="p">)</span>
+</span><span data-line="115">    <span class="k">yield</span> <span class="n">csv_file</span><span class="p">(</span><span class="n">here</span><span class="p">(</span><span class="s2">"services.csv"</span><span class="p">),</span> <span class="s2">"services"</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">ServiceRow</span><span class="p">)</span><span class="o">.</span><span class="n">add_map</span><span class="p">(</span><span class="n">to_service</span><span class="p">)</span>
+</span><span data-line="116">    <span class="k">yield</span> <span class="n">csv_file</span><span class="p">(</span><span class="n">here</span><span class="p">(</span><span class="s2">"groups.csv"</span><span class="p">),</span> <span class="s2">"groups"</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">GroupRow</span><span class="p">)</span><span class="o">.</span><span class="n">add_map</span><span class="p">(</span><span class="n">to_group</span><span class="p">)</span>
+</span><span data-line="117">    <span class="k">yield</span> <span class="n">csv_file</span><span class="p">(</span><span class="n">here</span><span class="p">(</span><span class="n">rules</span><span class="p">),</span> <span class="s2">"rules"</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">RuleRow</span><span class="p">,</span> <span class="n">firewall</span><span class="o">=</span><span class="s2">"dc"</span><span class="p">,</span> <span class="n">policy</span><span class="o">=</span><span class="s2">"inbound"</span><span class="p">)</span><span class="o">.</span><span class="n">add_map</span><span class="p">(</span><span class="n">to_rule</span><span class="p">)</span>
+</span><span data-line="118">
+</span><span data-line="119">
+</span><span data-line="120"><span class="k">def</span><span class="w"> </span><span class="nf">dc_bad</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Source</span><span class="p">:</span>
+</span><span data-line="121"><span class="w">    </span><span class="sd">"""The same estate with bad-rules.csv, which has three broken rows."""</span>
+</span><span data-line="122">    <span class="k">return</span> <span class="n">dc</span><span class="p">(</span><span class="s2">"bad-rules.csv"</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">hosts.csv</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Name,Addresses,Comment
+</span><span data-line="2">dc-web,10.20.1.10;10.20.1.11,Public web servers
+</span><span data-line="3">dc-app,10.20.3.0/24,Application tier
+</span><span data-line="4">dc-db,10.20.2.0/24,Database subnet
+</span><span data-line="5">mgmt,10.99.0.0/24,Jump hosts
+</span><span data-line="6">partners,203.0.113.0/24;198.51.100.0/24,Partner networks
+</span></pre></div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">services.csv</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Name,Ports,Comment
+</span><span data-line="2">http,tcp/80,
+</span><span data-line="3">https,tcp/443,
+</span><span data-line="4">ssh,tcp/22,
+</span><span data-line="5">postgres,tcp/5432,
+</span><span data-line="6">dns,udp/53;tcp/53,
+</span><span data-line="7">admin-ui,tcp/8000-8080,Appliance consoles
+</span><span data-line="8">ping,icmp/8,Echo request
+</span><span data-line="9">tunnels,gre;esp,Site-to-site VPN
+</span></pre></div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">groups.csv</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Name,Type,Members,Except
+</span><span data-line="2">web,service,http;https,
+</span><span data-line="3">servers,address,dc-web;dc-app;dc-db,
+</span><span data-line="4">backend,address,servers,dc-web
+</span></pre></div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">rules.csv</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Seq,Rule Name,Action,Source,Destination,Service,Comment
+</span><span data-line="2">10,allow-web,permit,any,dc-web,web,Public website
+</span><span data-line="3">20,allow-partner-https,permit,partners,dc-web,https,Partner portal
+</span><span data-line="4">30,block-partner-backend,deny,partners,backend,any,Partners never reach the backend
+</span><span data-line="5">40,allow-app-db,permit,dc-app,dc-db,postgres,
+</span><span data-line="6">50,allow-mgmt,permit,mgmt,servers,ssh;admin-ui;ping,Jump hosts manage every server
+</span><span data-line="7">60,block-ssh,deny,any,servers,ssh,
+</span><span data-line="8">70,block-telnet,deny,any,dc-web,tcp/23,Legacy scanner noise
+</span><span data-line="9">80,allow-partner-db,permit,partners,dc-db,postgres,Reporting feed
+</span></pre></div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">bad-rules.csv</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Seq,Rule Name,Action,Source,Destination,Service,Comment
+</span><span data-line="2">10,allow-web,permit,any,dc-web,web,Public website
+</span><span data-line="3">20,allow-partner-https,allow,partners,dc-web,https,Partner portal
+</span><span data-line="4">30,allow-app-db,permit,dc-app,dc-db,tcp/postgres,
+</span><span data-line="5">40,allow-admin,permit,mgmt,servers,tcp/70000,Typo in the port
+</span></pre></div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">classify_csv.py</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="sd">"""Load the CSV export with the API, classify it, then load the broken variant.</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="sd">Keep this file next to csv_source.py and its CSV files, and run: python classify_csv.py</span>
+</span><span data-line="4"><span class="sd">"""</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="kn">import</span><span class="w"> </span><span class="nn">click</span>
+</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">csv_source</span><span class="w"> </span><span class="kn">import</span> <span class="n">dc</span><span class="p">,</span> <span class="n">dc_bad</span>
+</span><span data-line="8">
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">fireman</span><span class="w"> </span><span class="kn">import</span> <span class="n">BDDManager</span><span class="p">,</span> <span class="n">LoadError</span><span class="p">,</span> <span class="n">Pipeline</span>
+</span><span data-line="10">
+</span><span data-line="11"><span class="n">pipeline</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">()</span>
+</span><span data-line="12"><span class="n">inventory</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">dc</span><span class="p">())</span>
+</span><span data-line="13"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"global objects: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">inventory</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">kinds</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="14"><span class="k">for</span> <span class="n">firewall</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">firewalls</span><span class="p">:</span>
+</span><span data-line="15">    <span class="k">for</span> <span class="n">policy</span> <span class="ow">in</span> <span class="n">firewall</span><span class="o">.</span><span class="n">policies</span><span class="p">:</span>
+</span><span data-line="16">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">firewall</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">policy</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">policy</span><span class="o">.</span><span class="n">rules</span><span class="p">)</span><span class="si">}</span><span class="s2"> rules"</span><span class="p">)</span>
+</span><span data-line="17">
+</span><span data-line="18"><span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">classify</span><span class="p">(</span><span class="n">inventory</span><span class="p">,</span> <span class="n">make_bdd</span><span class="o">=</span><span class="n">BDDManager</span><span class="p">)</span><span class="o">.</span><span class="n">policies</span><span class="p">:</span>
+</span><span data-line="19">    <span class="k">for</span> <span class="n">finding</span> <span class="ow">in</span> <span class="n">entry</span><span class="o">.</span><span class="n">findings</span><span class="p">:</span>
+</span><span data-line="20">        <span class="n">related</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">rule</span><span class="o">.</span><span class="n">name</span> <span class="ow">or</span> <span class="nb">str</span><span class="p">(</span><span class="n">rule</span><span class="o">.</span><span class="n">order_id</span><span class="p">)</span> <span class="k">for</span> <span class="n">rule</span> <span class="ow">in</span> <span class="n">finding</span><span class="o">.</span><span class="n">related</span><span class="p">)</span>
+</span><span data-line="21">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">firewall</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">policy</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">finding</span><span class="o">.</span><span class="n">rule</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">finding</span><span class="o">.</span><span class="n">anomaly</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">related</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+</span><span data-line="22">
+</span><span data-line="23"><span class="k">try</span><span class="p">:</span>
+</span><span data-line="24">    <span class="n">pipeline</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">dc_bad</span><span class="p">())</span>
+</span><span data-line="25"><span class="k">except</span> <span class="n">LoadError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+</span><span data-line="26">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"bad-rules.csv: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">exc</span><span class="o">.</span><span class="n">problems</span><span class="p">)</span><span class="si">}</span><span class="s2"> problems"</span><span class="p">)</span>
+</span><span data-line="27">    <span class="k">for</span> <span class="n">problem</span> <span class="ow">in</span> <span class="n">exc</span><span class="o">.</span><span class="n">problems</span><span class="p">:</span>
+</span><span data-line="28">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">problem</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+</details><section id="the-export">
+<h2>The export<a class="headerlink" href="#the-export" title="Link to this heading">#</a></h2>
+<p>The tool has its own conventions, and none of them is Fireman’s:</p>
+<ul class="simple">
+<li><p>Columns have their own names, some with spaces (<code class="docutils literal notranslate"><span class="pre">Rule</span> <span class="pre">Name</span></code>).</p></li>
+<li><p>A cell holding several values separates them with semicolons.</p></li>
+<li><p>Ports are written <code class="docutils literal notranslate"><span class="pre">proto/port</span></code>: <code class="docutils literal notranslate"><span class="pre">tcp/443</span></code>, <code class="docutils literal notranslate"><span class="pre">tcp/8000-8080</span></code>, <code class="docutils literal notranslate"><span class="pre">udp/53</span></code>,
+<code class="docutils literal notranslate"><span class="pre">icmp/8</span></code> (an ICMP type) or a bare protocol name such as <code class="docutils literal notranslate"><span class="pre">gre</span></code>.</p></li>
+<li><p>Actions are <code class="docutils literal notranslate"><span class="pre">permit</span></code> and <code class="docutils literal notranslate"><span class="pre">deny</span></code>.</p></li>
+<li><p>In the rule base, a service with a slash is an inline port; anything else is
+a service name. <code class="docutils literal notranslate"><span class="pre">any</span></code> means anything, as in Fireman.</p></li>
+</ul>
+<p>Hosts become address objects. A host may have several addresses:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Name,Addresses,Comment
+</span><span data-line="2">dc-web,10.20.1.10;10.20.1.11,Public web servers
+</span><span data-line="3">dc-app,10.20.3.0/24,Application tier
+</span><span data-line="4">dc-db,10.20.2.0/24,Database subnet
+</span><span data-line="5">mgmt,10.99.0.0/24,Jump hosts
+</span><span data-line="6">partners,203.0.113.0/24;198.51.100.0/24,Partner networks
+</span></pre></div>
+</div>
+<p>Services:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Name,Ports,Comment
+</span><span data-line="2">http,tcp/80,
+</span><span data-line="3">https,tcp/443,
+</span><span data-line="4">ssh,tcp/22,
+</span><span data-line="5">postgres,tcp/5432,
+</span><span data-line="6">dns,udp/53;tcp/53,
+</span><span data-line="7">admin-ui,tcp/8000-8080,Appliance consoles
+</span><span data-line="8">ping,icmp/8,Echo request
+</span><span data-line="9">tunnels,gre;esp,Site-to-site VPN
+</span></pre></div>
+</div>
+<p>Groups have a type, members and exceptions. <code class="docutils literal notranslate"><span class="pre">backend</span></code> is every server except
+the web servers:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Name,Type,Members,Except
+</span><span data-line="2">web,service,http;https,
+</span><span data-line="3">servers,address,dc-web;dc-app;dc-db,
+</span><span data-line="4">backend,address,servers,dc-web
+</span></pre></div>
+</div>
+<p>The rule base, matched top to bottom by <code class="docutils literal notranslate"><span class="pre">Seq</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Seq,Rule Name,Action,Source,Destination,Service,Comment
+</span><span data-line="2">10,allow-web,permit,any,dc-web,web,Public website
+</span><span data-line="3">20,allow-partner-https,permit,partners,dc-web,https,Partner portal
+</span><span data-line="4">30,block-partner-backend,deny,partners,backend,any,Partners never reach the backend
+</span><span data-line="5">40,allow-app-db,permit,dc-app,dc-db,postgres,
+</span><span data-line="6">50,allow-mgmt,permit,mgmt,servers,ssh;admin-ui;ping,Jump hosts manage every server
+</span><span data-line="7">60,block-ssh,deny,any,servers,ssh,
+</span><span data-line="8">70,block-telnet,deny,any,dc-web,tcp/23,Legacy scanner noise
+</span><span data-line="9">80,allow-partner-db,permit,partners,dc-db,postgres,Reporting feed
+</span></pre></div>
+</div>
+<p>Three of these rules are mistakes, as <code class="docutils literal notranslate"><span class="pre">classify</span></code> will show.</p>
+</section>
+<section id="the-source">
+<h2>The source<a class="headerlink" href="#the-source" title="Link to this heading">#</a></h2>
+<p>Here is the whole module. It has three parts: schemas that describe the
+export’s rows, converters that turn a row into Fireman’s
+<a class="reference internal" href="../input-format.html"><span class="doc">input format</span></a>, and the source that ties each file to a
+section and a scope.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="sd">"""Read a data-centre firewall from CSV exports.</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="sd">Four files: hosts, services and groups become global objects, and rules.csv</span>
+</span><span data-line="4"><span class="sd">becomes the `inbound` policy of the firewall `dc`. Load it with</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="sd">    fireman load --source csv_source.dc</span>
+</span><span data-line="7"><span class="sd">"""</span>
+</span><span data-line="8">
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span data-line="10"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span>
+</span><span data-line="11">
+</span><span data-line="12"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">BeforeValidator</span><span class="p">,</span> <span class="n">Field</span>
+</span><span data-line="13">
+</span><span data-line="14"><span class="kn">from</span><span class="w"> </span><span class="nn">fireman</span><span class="w"> </span><span class="kn">import</span> <span class="n">Source</span><span class="p">,</span> <span class="n">csv_file</span><span class="p">,</span> <span class="n">source</span>
+</span><span data-line="15">
+</span><span data-line="16"><span class="n">PROTOCOLS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"icmp"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"tcp"</span><span class="p">:</span> <span class="mi">6</span><span class="p">,</span> <span class="s2">"udp"</span><span class="p">:</span> <span class="mi">17</span><span class="p">,</span> <span class="s2">"gre"</span><span class="p">:</span> <span class="mi">47</span><span class="p">,</span> <span class="s2">"esp"</span><span class="p">:</span> <span class="mi">50</span><span class="p">}</span>
+</span><span data-line="17"><span class="n">ACTIONS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"permit"</span><span class="p">:</span> <span class="s2">"accept"</span><span class="p">,</span> <span class="s2">"deny"</span><span class="p">:</span> <span class="s2">"deny"</span><span class="p">}</span>
+</span><span data-line="18">
+</span><span data-line="19">
+</span><span data-line="20"><span class="k">def</span><span class="w"> </span><span class="nf">split</span><span class="p">(</span><span class="n">cell</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span data-line="21"><span class="w">    </span><span class="sd">"""Split a semicolon-separated cell: "a; b;" gives ["a", "b"]."""</span>
+</span><span data-line="22">    <span class="k">return</span> <span class="p">[</span><span class="n">part</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">cell</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">";"</span><span class="p">)</span> <span class="k">if</span> <span class="n">part</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
+</span><span data-line="23">
+</span><span data-line="24">
+</span><span data-line="25"><span class="nb">type</span> <span class="n">CellListT</span> <span class="o">=</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">BeforeValidator</span><span class="p">(</span><span class="n">split</span><span class="p">)]</span>
+</span><span data-line="26">
+</span><span data-line="27">
+</span><span data-line="28"><span class="c1"># Row schemas: the export's own columns, not Fireman's fields.</span>
+</span><span data-line="29">
+</span><span data-line="30">
+</span><span data-line="31"><span class="k">class</span><span class="w"> </span><span class="nc">HostRow</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</span><span data-line="32">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Name"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="33">    <span class="n">addresses</span><span class="p">:</span> <span class="n">CellListT</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Addresses"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="34">
+</span><span data-line="35">
+</span><span data-line="36"><span class="k">class</span><span class="w"> </span><span class="nc">ServiceRow</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</span><span data-line="37">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Name"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="38">    <span class="n">ports</span><span class="p">:</span> <span class="n">CellListT</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Ports"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="39">
+</span><span data-line="40">
+</span><span data-line="41"><span class="k">class</span><span class="w"> </span><span class="nc">GroupRow</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</span><span data-line="42">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Name"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="43">    <span class="n">kind</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"address"</span><span class="p">,</span> <span class="s2">"service"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Type"</span><span class="p">)</span>
+</span><span data-line="44">    <span class="n">members</span><span class="p">:</span> <span class="n">CellListT</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Members"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="45">    <span class="n">excluded</span><span class="p">:</span> <span class="n">CellListT</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Except"</span><span class="p">)</span>
+</span><span data-line="46">
+</span><span data-line="47">
+</span><span data-line="48"><span class="k">class</span><span class="w"> </span><span class="nc">RuleRow</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</span><span data-line="49">    <span class="n">seq</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Seq"</span><span class="p">)</span>
+</span><span data-line="50">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Rule Name"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="51">    <span class="n">action</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"permit"</span><span class="p">,</span> <span class="s2">"deny"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Action"</span><span class="p">)</span>
+</span><span data-line="52">    <span class="n">sources</span><span class="p">:</span> <span class="n">CellListT</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Source"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="53">    <span class="n">destinations</span><span class="p">:</span> <span class="n">CellListT</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Destination"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="54">    <span class="n">services</span><span class="p">:</span> <span class="n">CellListT</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Service"</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="55">    <span class="n">comment</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">alias</span><span class="o">=</span><span class="s2">"Comment"</span><span class="p">)</span>
+</span><span data-line="56">
+</span><span data-line="57">
+</span><span data-line="58"><span class="c1"># Converters: one row in, one item in Fireman's input format out.</span>
+</span><span data-line="59">
+</span><span data-line="60">
+</span><span data-line="61"><span class="k">def</span><span class="w"> </span><span class="nf">number</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span data-line="62">    <span class="k">if</span> <span class="ow">not</span> <span class="n">text</span><span class="o">.</span><span class="n">isdecimal</span><span class="p">():</span>
+</span><span data-line="63">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">text</span><span class="si">!r}</span><span class="s2"> is not a number"</span><span class="p">)</span>
+</span><span data-line="64">    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</span><span data-line="65">
+</span><span data-line="66">
+</span><span data-line="67"><span class="k">def</span><span class="w"> </span><span class="nf">entry</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="68"><span class="w">    </span><span class="sd">"""Turn "tcp/443", "tcp/8000-8080", "udp", "icmp/8" or "gre" into a service entry."""</span>
+</span><span data-line="69">    <span class="n">name</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">port</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+</span><span data-line="70">    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">PROTOCOLS</span><span class="p">:</span>
+</span><span data-line="71">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown protocol </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> in </span><span class="si">{</span><span class="n">text</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="72">    <span class="n">protocol</span> <span class="o">=</span> <span class="n">PROTOCOLS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+</span><span data-line="73">    <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"tcp"</span><span class="p">,</span> <span class="s2">"udp"</span><span class="p">):</span>
+</span><span data-line="74">        <span class="n">low</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="p">(</span><span class="n">port</span> <span class="ow">or</span> <span class="s2">"0-65535"</span><span class="p">)</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"-"</span><span class="p">)</span>
+</span><span data-line="75">        <span class="k">return</span> <span class="p">{</span><span class="s2">"protocol"</span><span class="p">:</span> <span class="n">protocol</span><span class="p">,</span> <span class="s2">"ports"</span><span class="p">:</span> <span class="p">[</span><span class="n">number</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="s2">"port"</span><span class="p">),</span> <span class="n">number</span><span class="p">(</span><span class="n">high</span> <span class="ow">or</span> <span class="n">low</span><span class="p">,</span> <span class="s2">"port"</span><span class="p">)]}</span>
+</span><span data-line="76">    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"icmp"</span><span class="p">:</span>
+</span><span data-line="77">        <span class="k">return</span> <span class="p">{</span><span class="s2">"protocol"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"icmp_type"</span><span class="p">:</span> <span class="n">number</span><span class="p">(</span><span class="n">port</span><span class="p">,</span> <span class="s2">"ICMP type"</span><span class="p">)}</span> <span class="k">if</span> <span class="n">port</span> <span class="k">else</span> <span class="p">{</span><span class="s2">"protocol"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}</span>
+</span><span data-line="78">    <span class="k">if</span> <span class="n">port</span><span class="p">:</span>
+</span><span data-line="79">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> has no ports: </span><span class="si">{</span><span class="n">text</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="80">    <span class="k">return</span> <span class="p">{</span><span class="s2">"protocol"</span><span class="p">:</span> <span class="n">protocol</span><span class="p">}</span>
+</span><span data-line="81">
+</span><span data-line="82">
+</span><span data-line="83"><span class="k">def</span><span class="w"> </span><span class="nf">to_address</span><span class="p">(</span><span class="n">row</span><span class="p">:</span> <span class="n">HostRow</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="84">    <span class="k">return</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"values"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">addresses</span><span class="p">}</span>
+</span><span data-line="85">
+</span><span data-line="86">
+</span><span data-line="87"><span class="k">def</span><span class="w"> </span><span class="nf">to_service</span><span class="p">(</span><span class="n">row</span><span class="p">:</span> <span class="n">ServiceRow</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="88">    <span class="k">return</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"entries"</span><span class="p">:</span> <span class="p">[</span><span class="n">entry</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">ports</span><span class="p">]}</span>
+</span><span data-line="89">
+</span><span data-line="90">
+</span><span data-line="91"><span class="k">def</span><span class="w"> </span><span class="nf">to_group</span><span class="p">(</span><span class="n">row</span><span class="p">:</span> <span class="n">GroupRow</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="92">    <span class="k">return</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"kind"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">kind</span><span class="p">,</span> <span class="s2">"include"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">members</span><span class="p">,</span> <span class="s2">"exclude"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">excluded</span><span class="p">}</span>
+</span><span data-line="93">
+</span><span data-line="94">
+</span><span data-line="95"><span class="k">def</span><span class="w"> </span><span class="nf">to_rule</span><span class="p">(</span><span class="n">row</span><span class="p">:</span> <span class="n">RuleRow</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="96"><span class="w">    </span><span class="sd">"""A Service cell with a slash is an inline entry, anything else is a name."""</span>
+</span><span data-line="97">    <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="98">        <span class="s2">"order_id"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">seq</span><span class="p">,</span>
+</span><span data-line="99">        <span class="s2">"name"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+</span><span data-line="100">        <span class="s2">"action"</span><span class="p">:</span> <span class="n">ACTIONS</span><span class="p">[</span><span class="n">row</span><span class="o">.</span><span class="n">action</span><span class="p">],</span>
+</span><span data-line="101">        <span class="s2">"description"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">comment</span><span class="p">,</span>
+</span><span data-line="102">        <span class="s2">"sources"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">sources</span><span class="p">,</span>
+</span><span data-line="103">        <span class="s2">"destinations"</span><span class="p">:</span> <span class="n">row</span><span class="o">.</span><span class="n">destinations</span><span class="p">,</span>
+</span><span data-line="104">        <span class="s2">"services"</span><span class="p">:</span> <span class="p">[</span><span class="n">entry</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="k">if</span> <span class="s2">"/"</span> <span class="ow">in</span> <span class="n">text</span> <span class="k">else</span> <span class="n">text</span> <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">services</span><span class="p">],</span>
+</span><span data-line="105">    <span class="p">}</span>
+</span><span data-line="106">
+</span><span data-line="107">
+</span><span data-line="108"><span class="k">def</span><span class="w"> </span><span class="nf">here</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span data-line="109">    <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+</span><span data-line="110">
+</span><span data-line="111">
+</span><span data-line="112"><span class="nd">@source</span>
+</span><span data-line="113"><span class="k">def</span><span class="w"> </span><span class="nf">dc</span><span class="p">(</span><span class="n">rules</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"rules.csv"</span><span class="p">):</span>
+</span><span data-line="114">    <span class="k">yield</span> <span class="n">csv_file</span><span class="p">(</span><span class="n">here</span><span class="p">(</span><span class="s2">"hosts.csv"</span><span class="p">),</span> <span class="s2">"addresses"</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">HostRow</span><span class="p">)</span><span class="o">.</span><span class="n">add_map</span><span class="p">(</span><span class="n">to_address</span><span class="p">)</span>
+</span><span data-line="115">    <span class="k">yield</span> <span class="n">csv_file</span><span class="p">(</span><span class="n">here</span><span class="p">(</span><span class="s2">"services.csv"</span><span class="p">),</span> <span class="s2">"services"</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">ServiceRow</span><span class="p">)</span><span class="o">.</span><span class="n">add_map</span><span class="p">(</span><span class="n">to_service</span><span class="p">)</span>
+</span><span data-line="116">    <span class="k">yield</span> <span class="n">csv_file</span><span class="p">(</span><span class="n">here</span><span class="p">(</span><span class="s2">"groups.csv"</span><span class="p">),</span> <span class="s2">"groups"</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">GroupRow</span><span class="p">)</span><span class="o">.</span><span class="n">add_map</span><span class="p">(</span><span class="n">to_group</span><span class="p">)</span>
+</span><span data-line="117">    <span class="k">yield</span> <span class="n">csv_file</span><span class="p">(</span><span class="n">here</span><span class="p">(</span><span class="n">rules</span><span class="p">),</span> <span class="s2">"rules"</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">RuleRow</span><span class="p">,</span> <span class="n">firewall</span><span class="o">=</span><span class="s2">"dc"</span><span class="p">,</span> <span class="n">policy</span><span class="o">=</span><span class="s2">"inbound"</span><span class="p">)</span><span class="o">.</span><span class="n">add_map</span><span class="p">(</span><span class="n">to_rule</span><span class="p">)</span>
+</span><span data-line="118">
+</span><span data-line="119">
+</span><span data-line="120"><span class="k">def</span><span class="w"> </span><span class="nf">dc_bad</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Source</span><span class="p">:</span>
+</span><span data-line="121"><span class="w">    </span><span class="sd">"""The same estate with bad-rules.csv, which has three broken rows."""</span>
+</span><span data-line="122">    <span class="k">return</span> <span class="n">dc</span><span class="p">(</span><span class="s2">"bad-rules.csv"</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<section id="row-schemas">
+<h3>Row schemas<a class="headerlink" href="#row-schemas" title="Link to this heading">#</a></h3>
+<p>Each schema is a pydantic model of one row, with <code class="docutils literal notranslate"><span class="pre">Field(alias=...)</span></code> mapping the
+export’s column names to Python names. Pydantic does the routine checks, so
+the converters don’t have to:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">CellListT</span></code> splits a semicolon-separated cell into a list before validation,
+and <code class="docutils literal notranslate"><span class="pre">min_length=1</span></code> rejects an empty one.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Literal[&quot;permit&quot;,</span> <span class="pre">&quot;deny&quot;]</span></code> rejects any other action, naming the column.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">seq:</span> <span class="pre">int</span></code> accepts the text <code class="docutils literal notranslate"><span class="pre">&quot;10&quot;</span></code>, since your schema can be lenient even
+though Fireman’s models are not.</p></li>
+<li><p>Columns the schema doesn’t name, such as <code class="docutils literal notranslate"><span class="pre">Comment</span></code> in <code class="docutils literal notranslate"><span class="pre">hosts.csv</span></code>, are
+ignored.</p></li>
+</ul>
+</section>
+<section id="converters">
+<h3>Converters<a class="headerlink" href="#converters" title="Link to this heading">#</a></h3>
+<p>Each <code class="docutils literal notranslate"><span class="pre">to_*</span></code> function takes a validated row and returns a dictionary laid out
+exactly like an item in a YAML file. <code class="docutils literal notranslate"><span class="pre">entry</span></code> does the real parsing: it turns
+<code class="docutils literal notranslate"><span class="pre">tcp/8000-8080</span></code> into <code class="docutils literal notranslate"><span class="pre">{&quot;protocol&quot;:</span> <span class="pre">6,</span> <span class="pre">&quot;ports&quot;:</span> <span class="pre">[8000,</span> <span class="pre">8080]}</span></code>, <code class="docutils literal notranslate"><span class="pre">icmp/8</span></code> into
+<code class="docutils literal notranslate"><span class="pre">{&quot;protocol&quot;:</span> <span class="pre">1,</span> <span class="pre">&quot;icmp_type&quot;:</span> <span class="pre">8}</span></code> and <code class="docutils literal notranslate"><span class="pre">gre</span></code> into <code class="docutils literal notranslate"><span class="pre">{&quot;protocol&quot;:</span> <span class="pre">47}</span></code>. A bare
+<code class="docutils literal notranslate"><span class="pre">tcp</span></code> or <code class="docutils literal notranslate"><span class="pre">udp</span></code> means every port.</p>
+<p>Anything it can’t read raises a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> with a message for a person, which
+becomes a problem for that row. It leaves range checks, such as whether a port
+is at most 65535, to Fireman.</p>
+</section>
+<section id="the-structure-dc">
+<h3>The structure: <code class="docutils literal notranslate"><span class="pre">dc()</span></code><a class="headerlink" href="#the-structure-dc" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">dc()</span></code> yields one <code class="docutils literal notranslate"><span class="pre">csv_file</span></code> resource per file. The three object files have no
+firewall, so they become global objects. The rule base is scoped to
+<code class="docutils literal notranslate"><span class="pre">firewall=&quot;dc&quot;,</span> <span class="pre">policy=&quot;inbound&quot;</span></code>. Each file is found next to the module with
+<code class="docutils literal notranslate"><span class="pre">Path(__file__).with_name(...)</span></code>, so the source works from any directory.
+<code class="docutils literal notranslate"><span class="pre">csv_file</span></code> records each file it reads, so editing a CSV after <code class="docutils literal notranslate"><span class="pre">fireman</span> <span class="pre">load</span></code>
+gives the stale-workspace warning.</p>
+<p><code class="docutils literal notranslate"><span class="pre">dc</span></code> takes the rule file as an argument with a default, so <code class="docutils literal notranslate"><span class="pre">dc()</span></code> reads the
+real export and <code class="docutils literal notranslate"><span class="pre">dc_bad()</span></code> the broken copy. <code class="docutils literal notranslate"><span class="pre">fireman</span> <span class="pre">load</span> <span class="pre">--source</span></code> needs a
+function it can call without arguments, and both qualify.</p>
+</section>
+</section>
+<section id="load-it-from-the-command-line">
+<h2>Load it from the command line<a class="headerlink" href="#load-it-from-the-command-line" title="Link to this heading">#</a></h2>
+<p>From the folder holding the files:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman<span class="w"> </span>load<span class="w"> </span>--source<span class="w"> </span>csv_source.dc
+</span><span data-line="2">fireman<span class="w"> </span>classify
+</span></pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Loaded workspace 'default': 1 firewalls, 1 policies, 8 rules, 16 objects.
+</span><span data-line="2">                                                  Findings
+</span><span data-line="3">┏━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+</span><span data-line="4">┃ Firewall ┃ Policy  ┃ Rule                              ┃ Anomaly    ┃ Related                             ┃
+</span><span data-line="5">┡━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+</span><span data-line="6">│ dc       │ inbound │ allow-partner-https (order_id 20) │ redundant  │ allow-web (order_id 10)             │
+</span><span data-line="7">├──────────┼─────────┼───────────────────────────────────┼────────────┼─────────────────────────────────────┤
+</span><span data-line="8">│ dc       │ inbound │ block-ssh (order_id 60)           │ correlated │ allow-mgmt (order_id 50)            │
+</span><span data-line="9">├──────────┼─────────┼───────────────────────────────────┼────────────┼─────────────────────────────────────┤
+</span><span data-line="10">│ dc       │ inbound │ allow-partner-db (order_id 80)    │ shadowed   │ block-partner-backend (order_id 30) │
+</span><span data-line="11">└──────────┴─────────┴───────────────────────────────────┴────────────┴─────────────────────────────────────┘
+</span><span data-line="12">0 of 1 firewall from cache
+</span></pre></div>
+</div>
+<p>The 16 objects are the 5 hosts, 8 services and 3 groups. What the findings
+mean:</p>
+<dl class="simple myst">
+<dt><strong>Redundant</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">allow-partner-https</span></code> lets partners reach the web servers on HTTPS, but
+<code class="docutils literal notranslate"><span class="pre">allow-web</span></code> already lets anyone do that. Deleting it changes nothing.</p>
+</dd>
+<dt><strong>Correlated</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">block-ssh</span></code> denies SSH to every server, but <code class="docutils literal notranslate"><span class="pre">allow-mgmt</span></code> comes first and
+accepts SSH from the jump hosts. If the intent was “SSH only from <code class="docutils literal notranslate"><span class="pre">mgmt</span></code>”,
+the order is right; if it was “no SSH at all”, it isn’t.</p>
+</dd>
+<dt><strong>Shadowed</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">allow-partner-db</span></code> is meant to let partners reach the database, but
+<code class="docutils literal notranslate"><span class="pre">block-partner-backend</span></code> already denies partners everything on the backend,
+which includes <code class="docutils literal notranslate"><span class="pre">dc-db</span></code>. The rule never fires.</p>
+</dd>
+</dl>
+<p><code class="docutils literal notranslate"><span class="pre">block-telnet</span></code> uses an inline <code class="docutils literal notranslate"><span class="pre">tcp/23</span></code>, and the converter turned it into an
+entry, so it needs no service object.</p>
+</section>
+<section id="load-it-from-python">
+<h2>Load it from Python<a class="headerlink" href="#load-it-from-python" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">classify_csv.py</span></code> imports the source module, loads it, classifies it, then
+tries the broken variant:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="sd">"""Load the CSV export with the API, classify it, then load the broken variant.</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="sd">Keep this file next to csv_source.py and its CSV files, and run: python classify_csv.py</span>
+</span><span data-line="4"><span class="sd">"""</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="kn">import</span><span class="w"> </span><span class="nn">click</span>
+</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">csv_source</span><span class="w"> </span><span class="kn">import</span> <span class="n">dc</span><span class="p">,</span> <span class="n">dc_bad</span>
+</span><span data-line="8">
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">fireman</span><span class="w"> </span><span class="kn">import</span> <span class="n">BDDManager</span><span class="p">,</span> <span class="n">LoadError</span><span class="p">,</span> <span class="n">Pipeline</span>
+</span><span data-line="10">
+</span><span data-line="11"><span class="n">pipeline</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">()</span>
+</span><span data-line="12"><span class="n">inventory</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">dc</span><span class="p">())</span>
+</span><span data-line="13"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"global objects: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">inventory</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">kinds</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="14"><span class="k">for</span> <span class="n">firewall</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">firewalls</span><span class="p">:</span>
+</span><span data-line="15">    <span class="k">for</span> <span class="n">policy</span> <span class="ow">in</span> <span class="n">firewall</span><span class="o">.</span><span class="n">policies</span><span class="p">:</span>
+</span><span data-line="16">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">firewall</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">policy</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">policy</span><span class="o">.</span><span class="n">rules</span><span class="p">)</span><span class="si">}</span><span class="s2"> rules"</span><span class="p">)</span>
+</span><span data-line="17">
+</span><span data-line="18"><span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">classify</span><span class="p">(</span><span class="n">inventory</span><span class="p">,</span> <span class="n">make_bdd</span><span class="o">=</span><span class="n">BDDManager</span><span class="p">)</span><span class="o">.</span><span class="n">policies</span><span class="p">:</span>
+</span><span data-line="19">    <span class="k">for</span> <span class="n">finding</span> <span class="ow">in</span> <span class="n">entry</span><span class="o">.</span><span class="n">findings</span><span class="p">:</span>
+</span><span data-line="20">        <span class="n">related</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">rule</span><span class="o">.</span><span class="n">name</span> <span class="ow">or</span> <span class="nb">str</span><span class="p">(</span><span class="n">rule</span><span class="o">.</span><span class="n">order_id</span><span class="p">)</span> <span class="k">for</span> <span class="n">rule</span> <span class="ow">in</span> <span class="n">finding</span><span class="o">.</span><span class="n">related</span><span class="p">)</span>
+</span><span data-line="21">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">firewall</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">entry</span><span class="o">.</span><span class="n">policy</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">finding</span><span class="o">.</span><span class="n">rule</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">finding</span><span class="o">.</span><span class="n">anomaly</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">related</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+</span><span data-line="22">
+</span><span data-line="23"><span class="k">try</span><span class="p">:</span>
+</span><span data-line="24">    <span class="n">pipeline</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">dc_bad</span><span class="p">())</span>
+</span><span data-line="25"><span class="k">except</span> <span class="n">LoadError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+</span><span data-line="26">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"bad-rules.csv: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">exc</span><span class="o">.</span><span class="n">problems</span><span class="p">)</span><span class="si">}</span><span class="s2"> problems"</span><span class="p">)</span>
+</span><span data-line="27">    <span class="k">for</span> <span class="n">problem</span> <span class="ow">in</span> <span class="n">exc</span><span class="o">.</span><span class="n">problems</span><span class="p">:</span>
+</span><span data-line="28">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">problem</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>Run it from the same folder with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">classify_csv.py</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">global objects: 16
+</span><span data-line="2">dc/inbound: 8 rules
+</span><span data-line="3">dc/inbound allow-partner-https: redundant (allow-web)
+</span><span data-line="4">dc/inbound block-ssh: correlated (allow-mgmt)
+</span><span data-line="5">dc/inbound allow-partner-db: shadowed (block-partner-backend)
+</span><span data-line="6">bad-rules.csv: 3 problems
+</span><span data-line="7">  dc/inbound/rules[1].Action: Input should be 'permit' or 'deny'
+</span><span data-line="8">  dc/inbound/rules[2]: port 'postgres' is not a number
+</span><span data-line="9">  dc/inbound/rules[3].services.0.entry.port.ports: port 70000 is outside 0-65535
+</span></pre></div>
+</div>
+</section>
+<section id="a-broken-export">
+<h2>A broken export<a class="headerlink" href="#a-broken-export" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">bad-rules.csv</span></code> has a mistake in each of its last three rows, one for each
+layer that checks it:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Seq,Rule Name,Action,Source,Destination,Service,Comment
+</span><span data-line="2">10,allow-web,permit,any,dc-web,web,Public website
+</span><span data-line="3">20,allow-partner-https,allow,partners,dc-web,https,Partner portal
+</span><span data-line="4">30,allow-app-db,permit,dc-app,dc-db,tcp/postgres,
+</span><span data-line="5">40,allow-admin,permit,mgmt,servers,tcp/70000,Typo in the port
+</span></pre></div>
+</div>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman<span class="w"> </span>load<span class="w"> </span>--source<span class="w"> </span>csv_source.dc_bad
+</span></pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">dc/inbound/rules[1].Action: Input should be 'permit' or 'deny'
+</span><span data-line="2">dc/inbound/rules[2]: port 'postgres' is not a number
+</span><span data-line="3">dc/inbound/rules[3].services.0.entry.port.ports: port 70000 is outside 0-65535
+</span></pre></div>
+</div>
+<p>The command exits 1 and stores nothing. Every line starts with the scope and
+the row’s index (from 0, so <code class="docutils literal notranslate"><span class="pre">rules[1]</span></code> is line 3 of the file):</p>
+<dl class="simple myst">
+<dt><strong>The schema</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">rules[1]</span></code> says <code class="docutils literal notranslate"><span class="pre">allow</span></code>. The path ends in <code class="docutils literal notranslate"><span class="pre">Action</span></code>, the export’s own column
+name, because the schema found it.</p>
+</dd>
+<dt><strong>The converter</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">rules[2]</span></code> has <code class="docutils literal notranslate"><span class="pre">tcp/postgres</span></code>. <code class="docutils literal notranslate"><span class="pre">entry</span></code> raised a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, so the
+message is the converter’s own, with no field path.</p>
+</dd>
+<dt><strong>Fireman’s models</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">rules[3]</span></code> has <code class="docutils literal notranslate"><span class="pre">tcp/70000</span></code>. The converter passed it on, and Fireman’s
+<code class="docutils literal notranslate"><span class="pre">Rule</span></code> rejected it. The path is in Fireman’s format: the first service,
+read as a port entry.</p>
+</dd>
+</dl>
+<p>The first row is fine, and the names in the rows are not checked yet: that
+happens only once every row is valid.</p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="sources.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Sources</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="xml-example.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Example: an XML export</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Jay</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials"></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=a58bc63e"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=6dbb43f8"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script></body>
+</html>

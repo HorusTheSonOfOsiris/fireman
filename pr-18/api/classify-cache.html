@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="violet" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Classifying with the cache - fireman 0.1.1</title><link rel="shortcut icon" href="../_static/fireman-mark.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Placing and checking requests" href="placement.html" /><link rel="prev" title="Compiling and classifying" href="compiling.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="Classifying with the cache"/>
+    <meta name="twitter:card" content="summary"/>
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/fireman-lockup-light.svg" alt="fireman" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/fireman-lockup-dark.svg" alt="fireman" height="28" loading="lazy" />
+      <strong>fireman</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials"></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../concepts.html">Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../input-format.html">Input format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli/index.html">Command line</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../cli/load.html">fireman load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/list.html">fireman list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/classify.html">fireman classify</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/place.html">fireman place</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/covered.html">fireman covered</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/usage.html">fireman usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/cache.html">fireman cache</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Python API</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="loading.html">Loading an estate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compiling.html">Compiling and classifying</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Classifying with the cache</a></li>
+<li class="toctree-l2"><a class="reference internal" href="placement.html">Placing and checking requests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="traffic-sets.html">Traffic sets by hand</a></li>
+<li class="toctree-l2"><a class="reference internal" href="usage-reports.html">Usage and reports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/index.html">Reference</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/fireman.html">fireman</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/load.html">fireman.load</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/model.html">fireman.model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/core.html">fireman.core</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/bdd.html">fireman.bdd</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/report.html">fireman.report</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/store.html">fireman.store</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/logging.html">fireman.logging</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../extending/index.html">Extending</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../extending/resources.html">Resources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../extending/sources.html">Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../extending/csv-example.html">Example: CSV exports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../extending/xml-example.html">Example: an XML export</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#one-manager-per-firewall">One manager per firewall</a></li>
+<li><a class="reference internal" href="#the-store">The store</a></li>
+<li><a class="reference internal" href="#a-changed-firewall-and-forcing-a-rerun">A changed firewall, and forcing a rerun</a></li>
+<li><a class="reference internal" href="#output">Output</a></li>
+<li><a class="reference internal" href="#what-classify-does">What <code class="docutils literal notranslate"><span class="pre">classify</span></code> does</a></li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">fireman</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">Python API</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Classifying with the cache</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <section id="classifying-with-the-cache">
+<h1>Classifying with the cache<a class="headerlink" href="#classifying-with-the-cache" title="Link to this heading">#</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">Pipeline.classify</span></code> is what <code class="docutils literal notranslate"><span class="pre">fireman</span> <span class="pre">classify</span></code> runs: it classifies every policy
+of a loaded inventory and returns a <code class="docutils literal notranslate"><span class="pre">Classification</span></code> with <code class="docutils literal notranslate"><span class="pre">policies</span></code> (one
+<code class="docutils literal notranslate"><span class="pre">PolicyFindings(firewall,</span> <span class="pre">policy,</span> <span class="pre">findings)</span></code> per policy, in inventory order,
+clean policies included) and <code class="docutils literal notranslate"><span class="pre">cached</span></code> (the firewalls reused from the cache). The
+report functions take <code class="docutils literal notranslate"><span class="pre">result.policies</span></code>. Unlike
+<a class="reference internal" href="compiling.html"><span class="doc">Compiling and classifying</span></a> by hand, it compiles one firewall at a time and can skip
+firewalls whose findings are already cached.</p>
+<p>The full script is below; it reads <code class="docutils literal notranslate"><span class="pre">estate.yaml</span></code> and <code class="docutils literal notranslate"><span class="pre">branch.json</span></code> from the
+current directory, so the estate has two firewalls, <code class="docutils literal notranslate"><span class="pre">edge</span></code> and <code class="docutils literal notranslate"><span class="pre">branch</span></code>.</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">classify_cache.py</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="sd">"""Classify with the findings cache: a miss, a hit, a changed firewall and a forced rerun."""</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="kn">import</span><span class="w"> </span><span class="nn">click</span>
+</span><span data-line="7">
+</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">fireman</span><span class="w"> </span><span class="kn">import</span> <span class="n">BDDManager</span><span class="p">,</span> <span class="n">Pipeline</span><span class="p">,</span> <span class="n">Store</span><span class="p">,</span> <span class="n">file_source</span>
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">fireman.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Firewall</span><span class="p">,</span> <span class="n">Inventory</span><span class="p">,</span> <span class="n">Policy</span>
+</span><span data-line="10">
+</span><span data-line="11">
+</span><span data-line="12"><span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">inventory</span><span class="p">:</span> <span class="n">Inventory</span><span class="p">,</span> <span class="n">store</span><span class="p">:</span> <span class="n">Store</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">reuse</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="13"><span class="w">    </span><span class="sd">"""Classify, then print which policies came from the cache and the findings per policy."""</span>
+</span><span data-line="14">    <span class="n">report</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">classify</span><span class="p">(</span><span class="n">inventory</span><span class="p">,</span> <span class="n">make_bdd</span><span class="o">=</span><span class="n">BDDManager</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">,</span> <span class="n">reuse</span><span class="o">=</span><span class="n">reuse</span><span class="p">)</span><span class="o">.</span><span class="n">policies</span>
+</span><span data-line="15">    <span class="n">cached</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">firewall</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">policy</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">report</span> <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">cached</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"none"</span>
+</span><span data-line="16">    <span class="n">counts</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">firewall</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">policy</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">findings</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">report</span><span class="p">)</span>
+</span><span data-line="17">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">: cached </span><span class="si">{</span><span class="n">cached</span><span class="si">}</span><span class="s2">; findings: </span><span class="si">{</span><span class="n">counts</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="18">
+</span><span data-line="19">
+</span><span data-line="20"><span class="n">pipeline</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">()</span>
+</span><span data-line="21"><span class="n">inventory</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">file_source</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"estate.yaml"</span><span class="p">)),</span> <span class="n">file_source</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"branch.json"</span><span class="p">)))</span>
+</span><span data-line="22">
+</span><span data-line="23"><span class="c1"># A throwaway folder keeps the demo repeatable; the CLI uses Store(), i.e. ./.fireman.</span>
+</span><span data-line="24"><span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">folder</span><span class="p">:</span>
+</span><span data-line="25">    <span class="n">store</span> <span class="o">=</span> <span class="n">Store</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">))</span>
+</span><span data-line="26">
+</span><span data-line="27">    <span class="k">for</span> <span class="n">firewall</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">firewalls</span><span class="p">:</span>
+</span><span data-line="28">        <span class="n">digest</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">digest</span><span class="p">(</span><span class="n">inventory</span><span class="p">,</span> <span class="n">firewall</span><span class="p">,</span> <span class="n">implicit_deny</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="29">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">firewall</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: cached findings </span><span class="si">{</span><span class="n">store</span><span class="o">.</span><span class="n">findings</span><span class="p">(</span><span class="n">digest</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="30">
+</span><span data-line="31">    <span class="n">run</span><span class="p">(</span><span class="s2">"first run"</span><span class="p">,</span> <span class="n">inventory</span><span class="p">,</span> <span class="n">store</span><span class="p">)</span>
+</span><span data-line="32">    <span class="n">run</span><span class="p">(</span><span class="s2">"second run"</span><span class="p">,</span> <span class="n">inventory</span><span class="p">,</span> <span class="n">store</span><span class="p">)</span>
+</span><span data-line="33">
+</span><span data-line="34">    <span class="c1"># The cache is readable directly: findings() returns what classify stored.</span>
+</span><span data-line="35">    <span class="n">branch</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">fw</span> <span class="k">for</span> <span class="n">fw</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">firewalls</span> <span class="k">if</span> <span class="n">fw</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"branch"</span><span class="p">)</span>
+</span><span data-line="36">    <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">store</span><span class="o">.</span><span class="n">findings</span><span class="p">(</span><span class="n">store</span><span class="o">.</span><span class="n">digest</span><span class="p">(</span><span class="n">inventory</span><span class="p">,</span> <span class="n">branch</span><span class="p">,</span> <span class="n">implicit_deny</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span> <span class="ow">or</span> <span class="p">():</span>
+</span><span data-line="37">        <span class="k">for</span> <span class="n">finding</span> <span class="ow">in</span> <span class="n">entry</span><span class="o">.</span><span class="n">findings</span><span class="p">:</span>
+</span><span data-line="38">            <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  cached for branch: </span><span class="si">{</span><span class="n">finding</span><span class="o">.</span><span class="n">rule</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">finding</span><span class="o">.</span><span class="n">anomaly</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="39">
+</span><span data-line="40">    <span class="c1"># Drop the shadowed rule from branch. Only branch's digest changes, so edge stays cached.</span>
+</span><span data-line="41">    <span class="n">outbound</span> <span class="o">=</span> <span class="n">branch</span><span class="o">.</span><span class="n">policies</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="42">    <span class="n">fixed</span> <span class="o">=</span> <span class="n">Policy</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">outbound</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">rules</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">outbound</span><span class="o">.</span><span class="n">rules</span> <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s2">"block-test-net"</span><span class="p">))</span>
+</span><span data-line="43">    <span class="n">edited</span> <span class="o">=</span> <span class="n">Inventory</span><span class="p">(</span>
+</span><span data-line="44">        <span class="n">objects</span><span class="o">=</span><span class="n">inventory</span><span class="o">.</span><span class="n">objects</span><span class="p">,</span>
+</span><span data-line="45">        <span class="n">firewalls</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span>
+</span><span data-line="46">            <span class="n">Firewall</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">fw</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">objects</span><span class="o">=</span><span class="n">fw</span><span class="o">.</span><span class="n">objects</span><span class="p">,</span> <span class="n">policies</span><span class="o">=</span><span class="p">(</span><span class="n">fixed</span><span class="p">,))</span> <span class="k">if</span> <span class="n">fw</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"branch"</span> <span class="k">else</span> <span class="n">fw</span>
+</span><span data-line="47">            <span class="k">for</span> <span class="n">fw</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">firewalls</span>
+</span><span data-line="48">        <span class="p">),</span>
+</span><span data-line="49">    <span class="p">)</span>
+</span><span data-line="50">    <span class="n">run</span><span class="p">(</span><span class="s2">"branch edited"</span><span class="p">,</span> <span class="n">edited</span><span class="p">,</span> <span class="n">store</span><span class="p">)</span>
+</span><span data-line="51">
+</span><span data-line="52">    <span class="c1"># reuse=False recomputes everything and refreshes the cache.</span>
+</span><span data-line="53">    <span class="n">run</span><span class="p">(</span><span class="s2">"reuse=False"</span><span class="p">,</span> <span class="n">edited</span><span class="p">,</span> <span class="n">store</span><span class="p">,</span> <span class="n">reuse</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="54">
+</span><span data-line="55">    <span class="c1"># Without a store nothing is cached or reused.</span>
+</span><span data-line="56">    <span class="n">run</span><span class="p">(</span><span class="s2">"no store"</span><span class="p">,</span> <span class="n">edited</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</span><span data-line="57">
+</span><span data-line="58">    <span class="c1"># clear_all() deletes the database file, workspaces included; clear(name) drops one workspace.</span>
+</span><span data-line="59">    <span class="n">store</span><span class="o">.</span><span class="n">clear_all</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">estate.yaml</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># A small estate: one firewall, `edge`, between the internet, a DMZ and the LAN.</span>
+</span><span data-line="2"><span class="c1"># The docs use it throughout. `inbound` is seeded with anomalies; `outbound` is</span>
+</span><span data-line="3"><span class="c1"># clean.</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="nt">addresses</span><span class="p">:</span>
+</span><span data-line="6"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lan</span>
+</span><span data-line="7"><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">10.1.0.0/16</span><span class="p p-Indicator">]</span>
+</span><span data-line="8"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dmz</span>
+</span><span data-line="9"><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">192.168.10.0/24</span><span class="p p-Indicator">]</span>
+</span><span data-line="10"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web-servers</span>
+</span><span data-line="11"><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">192.168.10.10</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">192.168.10.11</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">192.168.10.12</span><span class="p p-Indicator">]</span>
+</span><span data-line="12">
+</span><span data-line="13"><span class="nt">fqdns</span><span class="p">:</span>
+</span><span data-line="14"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">update-server</span>
+</span><span data-line="15"><span class="w">    </span><span class="nt">fqdn</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">updates.example.com</span>
+</span><span data-line="16"><span class="w">    </span><span class="nt">addresses</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">203.0.113.10</span><span class="p p-Indicator">]</span>
+</span><span data-line="17"><span class="w">    </span><span class="nt">resolved_at</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2026-11-20T08:00:00Z</span>
+</span><span data-line="18"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">partner-api</span>
+</span><span data-line="19"><span class="w">    </span><span class="nt">fqdn</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">api.partner.example</span>
+</span><span data-line="20"><span class="w">    </span><span class="nt">addresses</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">203.0.113.50</span><span class="p p-Indicator">]</span>
+</span><span data-line="21"><span class="w">    </span><span class="nt">resolved_at</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2026-11-20T08:00:00Z</span>
+</span><span data-line="22">
+</span><span data-line="23"><span class="nt">services</span><span class="p">:</span>
+</span><span data-line="24"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span>
+</span><span data-line="25"><span class="w">    </span><span class="nt">entries</span><span class="p">:</span>
+</span><span data-line="26"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">80</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">80</span><span class="p p-Indicator">]}</span>
+</span><span data-line="27"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">443</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">443</span><span class="p p-Indicator">]}</span>
+</span><span data-line="28"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ssh</span>
+</span><span data-line="29"><span class="w">    </span><span class="nt">entries</span><span class="p">:</span>
+</span><span data-line="30"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">22</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">22</span><span class="p p-Indicator">]}</span>
+</span><span data-line="31"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dns</span>
+</span><span data-line="32"><span class="w">    </span><span class="nt">entries</span><span class="p">:</span>
+</span><span data-line="33"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">17</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">53</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">53</span><span class="p p-Indicator">]}</span>
+</span><span data-line="34"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">53</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">53</span><span class="p p-Indicator">]}</span>
+</span><span data-line="35">
+</span><span data-line="36"><span class="nt">groups</span><span class="p">:</span>
+</span><span data-line="37"><span class="w">  </span><span class="c1"># Every DMZ host except the web servers. A global group sees the global</span>
+</span><span data-line="38"><span class="w">  </span><span class="c1"># `web-servers`, even inside `edge`, which has its own.</span>
+</span><span data-line="39"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dmz-hosts</span>
+</span><span data-line="40"><span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">address</span>
+</span><span data-line="41"><span class="w">    </span><span class="nt">include</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dmz</span><span class="p p-Indicator">]</span>
+</span><span data-line="42"><span class="w">    </span><span class="nt">exclude</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="43">
+</span><span data-line="44"><span class="nt">firewalls</span><span class="p">:</span>
+</span><span data-line="45"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">edge</span>
+</span><span data-line="46"><span class="w">    </span><span class="nt">addresses</span><span class="p">:</span>
+</span><span data-line="47"><span class="w">      </span><span class="c1"># edge publishes only two of the three web servers.</span>
+</span><span data-line="48"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web-servers</span>
+</span><span data-line="49"><span class="w">        </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">192.168.10.10</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">192.168.10.11</span><span class="p p-Indicator">]</span>
+</span><span data-line="50"><span class="w">    </span><span class="nt">policies</span><span class="p">:</span>
+</span><span data-line="51"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inbound</span>
+</span><span data-line="52"><span class="w">        </span><span class="nt">rules</span><span class="p">:</span>
+</span><span data-line="53"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+</span><span data-line="54"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">block-abusers</span>
+</span><span data-line="55"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deny</span>
+</span><span data-line="56"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">198.51.100.0/24</span><span class="p p-Indicator">]</span>
+</span><span data-line="57"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="58"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="59"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
+</span><span data-line="60"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-web</span>
+</span><span data-line="61"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="62"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">any</span><span class="p p-Indicator">]</span>
+</span><span data-line="63"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="64"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="65"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span>
+</span><span data-line="66"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-partner-https</span>
+</span><span data-line="67"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="68"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">203.0.113.0/24</span><span class="p p-Indicator">]</span>
+</span><span data-line="69"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="70"><span class="w">            </span><span class="nt">services</span><span class="p">:</span>
+</span><span data-line="71"><span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">443</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">443</span><span class="p p-Indicator">]}</span>
+</span><span data-line="72"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40</span>
+</span><span data-line="73"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">block-scanners</span>
+</span><span data-line="74"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deny</span>
+</span><span data-line="75"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">192.0.2.0/24</span><span class="p p-Indicator">]</span>
+</span><span data-line="76"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="77"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="78"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50</span>
+</span><span data-line="79"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-partner-api</span>
+</span><span data-line="80"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="81"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">partner-api</span><span class="p p-Indicator">]</span>
+</span><span data-line="82"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="83"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="84"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span>
+</span><span data-line="85"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-admin-ssh</span>
+</span><span data-line="86"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="87"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="88"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dmz-hosts</span><span class="p p-Indicator">]</span>
+</span><span data-line="89"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">ssh</span><span class="p p-Indicator">]</span>
+</span><span data-line="90"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">outbound</span>
+</span><span data-line="91"><span class="w">        </span><span class="nt">rules</span><span class="p">:</span>
+</span><span data-line="92"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+</span><span data-line="93"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-dns</span>
+</span><span data-line="94"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="95"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="96"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">any</span><span class="p p-Indicator">]</span>
+</span><span data-line="97"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dns</span><span class="p p-Indicator">]</span>
+</span><span data-line="98"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
+</span><span data-line="99"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-updates</span>
+</span><span data-line="100"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="101"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dmz-hosts</span><span class="p p-Indicator">]</span>
+</span><span data-line="102"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">update-server</span><span class="p p-Indicator">]</span>
+</span><span data-line="103"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="104"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span>
+</span><span data-line="105"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-web-out</span>
+</span><span data-line="106"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="107"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="108"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">dmz</span><span class="p p-Indicator">]</span>
+</span><span data-line="109"><span class="w">            </span><span class="nt">destination_negate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</span><span data-line="110"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="111"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40</span>
+</span><span data-line="112"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-ping</span>
+</span><span data-line="113"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="114"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="115"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">any</span><span class="p p-Indicator">]</span>
+</span><span data-line="116"><span class="w">            </span><span class="nt">services</span><span class="p">:</span>
+</span><span data-line="117"><span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">1</span><span class="p p-Indicator">,</span><span class="nt"> icmp_type</span><span class="p">:</span><span class="w"> </span><span class="nv">8</span><span class="p p-Indicator">}</span>
+</span></pre></div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">branch.json</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">{</span>
+</span><span data-line="2"><span class="w">  </span><span class="nt">"firewalls"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span data-line="3"><span class="w">    </span><span class="p">{</span>
+</span><span data-line="4"><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"branch"</span><span class="p">,</span>
+</span><span data-line="5"><span class="w">      </span><span class="nt">"addresses"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span data-line="6"><span class="w">        </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"branch-lan"</span><span class="p">,</span><span class="w"> </span><span class="nt">"values"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"10.2.0.0/16"</span><span class="p">]}</span>
+</span><span data-line="7"><span class="w">      </span><span class="p">],</span>
+</span><span data-line="8"><span class="w">      </span><span class="nt">"policies"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span data-line="9"><span class="w">        </span><span class="p">{</span>
+</span><span data-line="10"><span class="w">          </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"outbound"</span><span class="p">,</span>
+</span><span data-line="11"><span class="w">          </span><span class="nt">"rules"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span data-line="12"><span class="w">            </span><span class="p">{</span>
+</span><span data-line="13"><span class="w">              </span><span class="nt">"order_id"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+</span><span data-line="14"><span class="w">              </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"allow-dns"</span><span class="p">,</span>
+</span><span data-line="15"><span class="w">              </span><span class="nt">"action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"accept"</span><span class="p">,</span>
+</span><span data-line="16"><span class="w">              </span><span class="nt">"sources"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"branch-lan"</span><span class="p">],</span>
+</span><span data-line="17"><span class="w">              </span><span class="nt">"destinations"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"any"</span><span class="p">],</span>
+</span><span data-line="18"><span class="w">              </span><span class="nt">"services"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"dns"</span><span class="p">]</span>
+</span><span data-line="19"><span class="w">            </span><span class="p">},</span>
+</span><span data-line="20"><span class="w">            </span><span class="p">{</span>
+</span><span data-line="21"><span class="w">              </span><span class="nt">"order_id"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span>
+</span><span data-line="22"><span class="w">              </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"allow-web"</span><span class="p">,</span>
+</span><span data-line="23"><span class="w">              </span><span class="nt">"action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"accept"</span><span class="p">,</span>
+</span><span data-line="24"><span class="w">              </span><span class="nt">"sources"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"branch-lan"</span><span class="p">],</span>
+</span><span data-line="25"><span class="w">              </span><span class="nt">"destinations"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"any"</span><span class="p">],</span>
+</span><span data-line="26"><span class="w">              </span><span class="nt">"services"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"web"</span><span class="p">]</span>
+</span><span data-line="27"><span class="w">            </span><span class="p">},</span>
+</span><span data-line="28"><span class="w">            </span><span class="p">{</span>
+</span><span data-line="29"><span class="w">              </span><span class="nt">"order_id"</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span>
+</span><span data-line="30"><span class="w">              </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"block-test-net"</span><span class="p">,</span>
+</span><span data-line="31"><span class="w">              </span><span class="nt">"action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"deny"</span><span class="p">,</span>
+</span><span data-line="32"><span class="w">              </span><span class="nt">"sources"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"branch-lan"</span><span class="p">],</span>
+</span><span data-line="33"><span class="w">              </span><span class="nt">"destinations"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"192.0.2.0/24"</span><span class="p">],</span>
+</span><span data-line="34"><span class="w">              </span><span class="nt">"services"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"web"</span><span class="p">]</span>
+</span><span data-line="35"><span class="w">            </span><span class="p">}</span>
+</span><span data-line="36"><span class="w">          </span><span class="p">]</span>
+</span><span data-line="37"><span class="w">        </span><span class="p">}</span>
+</span><span data-line="38"><span class="w">      </span><span class="p">]</span>
+</span><span data-line="39"><span class="w">    </span><span class="p">}</span>
+</span><span data-line="40"><span class="w">  </span><span class="p">]</span>
+</span><span data-line="41"><span class="p">}</span>
+</span></pre></div>
+</div>
+</div>
+</details><section id="one-manager-per-firewall">
+<h2>One manager per firewall<a class="headerlink" href="#one-manager-per-firewall" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">pipeline</span><span class="o">.</span><span class="n">classify</span><span class="p">(</span><span class="n">inventory</span><span class="p">,</span> <span class="n">make_bdd</span><span class="o">=</span><span class="n">make_bdd</span><span class="p">,</span> <span class="n">implicit_deny</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">reuse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">make_bdd</span></code> is a factory, not a manager: any callable that returns a fresh
+<code class="docutils literal notranslate"><span class="pre">BDDManager</span></code>: the class itself, or <code class="docutils literal notranslate"><span class="pre">functools.partial(BDDManager,</span> <span class="pre">nodes=1</span> <span class="pre">&lt;&lt;</span> <span class="pre">28)</span></code>
+to size it. Each firewall that has to be compiled gets its own
+manager, built from an inventory of just the global objects and that firewall.
+Dead nodes are collected after compiling, the policies are classified, and the
+manager is dropped before the next firewall starts. Firewalls never share rules
+or objects with each other, so nothing is lost, and peak memory is that of the
+largest firewall rather than the whole estate.</p>
+<p>Each <code class="docutils literal notranslate"><span class="pre">PolicyFindings</span></code> has a <code class="docutils literal notranslate"><span class="pre">cached</span></code> flag: <code class="docutils literal notranslate"><span class="pre">True</span></code> when its firewall’s findings
+were read from the store, <code class="docutils literal notranslate"><span class="pre">False</span></code> when they were just computed. The script
+prints it per policy:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">inventory</span><span class="p">:</span> <span class="n">Inventory</span><span class="p">,</span> <span class="n">store</span><span class="p">:</span> <span class="n">Store</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">reuse</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="2"><span class="w">    </span><span class="sd">"""Classify, then print which policies came from the cache and the findings per policy."""</span>
+</span><span data-line="3">    <span class="n">report</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">classify</span><span class="p">(</span><span class="n">inventory</span><span class="p">,</span> <span class="n">make_bdd</span><span class="o">=</span><span class="n">BDDManager</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">,</span> <span class="n">reuse</span><span class="o">=</span><span class="n">reuse</span><span class="p">)</span><span class="o">.</span><span class="n">policies</span>
+</span><span data-line="4">    <span class="n">cached</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">firewall</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">policy</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">report</span> <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">cached</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"none"</span>
+</span><span data-line="5">    <span class="n">counts</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">firewall</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">policy</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">findings</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">report</span><span class="p">)</span>
+</span><span data-line="6">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">: cached </span><span class="si">{</span><span class="n">cached</span><span class="si">}</span><span class="s2">; findings: </span><span class="si">{</span><span class="n">counts</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="7">
+</span><span data-line="8">
+</span></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">classify</span></code> returns a <code class="docutils literal notranslate"><span class="pre">Classification</span></code> model: <code class="docutils literal notranslate"><span class="pre">policies</span></code> holds the
+<code class="docutils literal notranslate"><span class="pre">PolicyFindings</span></code> in inventory order, and <code class="docutils literal notranslate"><span class="pre">cached</span></code> names the firewalls read from
+the store, also in inventory order. A firewall without policies has no
+<code class="docutils literal notranslate"><span class="pre">PolicyFindings</span></code> to carry the flag, but it still shows up in <code class="docutils literal notranslate"><span class="pre">cached</span></code>.
+<code class="docutils literal notranslate"><span class="pre">fireman</span> <span class="pre">classify</span></code> uses it for its <code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">of</span> <span class="pre">M</span> <span class="pre">firewalls</span> <span class="pre">from</span> <span class="pre">cache</span></code> line.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">result</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">classify</span><span class="p">(</span><span class="n">inventory</span><span class="p">,</span> <span class="n">make_bdd</span><span class="o">=</span><span class="n">make_bdd</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">)</span>
+</span><span data-line="2"><span class="n">result</span><span class="o">.</span><span class="n">policies</span>  <span class="c1"># one PolicyFindings per policy</span>
+</span><span data-line="3"><span class="n">result</span><span class="o">.</span><span class="n">cached</span>  <span class="c1"># ("edge", "branch") on a second run</span>
+</span></pre></div>
+</div>
+</section>
+<section id="the-store">
+<h2>The store<a class="headerlink" href="#the-store" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">Store(root)</span></code> is the SQLite findings cache, in <code class="docutils literal notranslate"><span class="pre">root</span> <span class="pre">/</span> <span class="pre">&quot;fireman.db&quot;</span></code>. The
+default root is <code class="docutils literal notranslate"><span class="pre">.fireman</span></code> relative to the current directory, which is where
+the CLI keeps it; the database is created on first use. Like <code class="docutils literal notranslate"><span class="pre">.venv</span></code>, it
+belongs to the folder you work in, so each project folder has its own. The same
+database also holds the CLI’s workspaces.</p>
+<p>The pipeline asks <code class="docutils literal notranslate"><span class="pre">store.digests(inventory,</span> <span class="pre">implicit_deny)</span></code> once for every
+firewall (<code class="docutils literal notranslate"><span class="pre">store.digest(inventory,</span> <span class="pre">firewall,</span> <span class="pre">implicit_deny)</span></code> gives one), each a
+SHA-256 over:</p>
+<ul class="simple">
+<li><p>the Fireman version,</p></li>
+<li><p>the <code class="docutils literal notranslate"><span class="pre">implicit_deny</span></code> setting,</p></li>
+<li><p>the global objects,</p></li>
+<li><p>that firewall: its own objects and every policy and rule.</p></li>
+</ul>
+<p>Other firewalls are not part of it, so changing one firewall leaves the others
+cached. A digest already in the store is a hit and its findings are reused, marked
+<code class="docutils literal notranslate"><span class="pre">cached=True</span></code>; the rest are compiled, and only those are saved (never with
+<code class="docutils literal notranslate"><span class="pre">cached=True</span></code>, so the flag only says how a result reached you). A stored row that no longer
+fits the current models counts as a miss and is overwritten. Since the digest
+covers every input, the cache can’t go stale; deleting it is only housekeeping.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">pipeline</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">()</span>
+</span><span data-line="2"><span class="n">inventory</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">file_source</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"estate.yaml"</span><span class="p">)),</span> <span class="n">file_source</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"branch.json"</span><span class="p">)))</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="c1"># A throwaway folder keeps the demo repeatable; the CLI uses Store(), i.e. ./.fireman.</span>
+</span><span data-line="5"><span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">folder</span><span class="p">:</span>
+</span><span data-line="6">    <span class="n">store</span> <span class="o">=</span> <span class="n">Store</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">))</span>
+</span><span data-line="7">
+</span><span data-line="8">    <span class="k">for</span> <span class="n">firewall</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">firewalls</span><span class="p">:</span>
+</span><span data-line="9">        <span class="n">digest</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">digest</span><span class="p">(</span><span class="n">inventory</span><span class="p">,</span> <span class="n">firewall</span><span class="p">,</span> <span class="n">implicit_deny</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="10">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">firewall</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: cached findings </span><span class="si">{</span><span class="n">store</span><span class="o">.</span><span class="n">findings</span><span class="p">(</span><span class="n">digest</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="11">
+</span><span data-line="12">    <span class="n">run</span><span class="p">(</span><span class="s2">"first run"</span><span class="p">,</span> <span class="n">inventory</span><span class="p">,</span> <span class="n">store</span><span class="p">)</span>
+</span><span data-line="13">    <span class="n">run</span><span class="p">(</span><span class="s2">"second run"</span><span class="p">,</span> <span class="n">inventory</span><span class="p">,</span> <span class="n">store</span><span class="p">)</span>
+</span><span data-line="14">
+</span><span data-line="15">    <span class="c1"># The cache is readable directly: findings() returns what classify stored.</span>
+</span><span data-line="16">    <span class="n">branch</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">fw</span> <span class="k">for</span> <span class="n">fw</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">firewalls</span> <span class="k">if</span> <span class="n">fw</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"branch"</span><span class="p">)</span>
+</span><span data-line="17">    <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">store</span><span class="o">.</span><span class="n">findings</span><span class="p">(</span><span class="n">store</span><span class="o">.</span><span class="n">digest</span><span class="p">(</span><span class="n">inventory</span><span class="p">,</span> <span class="n">branch</span><span class="p">,</span> <span class="n">implicit_deny</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span> <span class="ow">or</span> <span class="p">():</span>
+</span><span data-line="18">        <span class="k">for</span> <span class="n">finding</span> <span class="ow">in</span> <span class="n">entry</span><span class="o">.</span><span class="n">findings</span><span class="p">:</span>
+</span><span data-line="19">            <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  cached for branch: </span><span class="si">{</span><span class="n">finding</span><span class="o">.</span><span class="n">rule</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">finding</span><span class="o">.</span><span class="n">anomaly</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="20">
+</span></pre></div>
+</div>
+<p>The script keeps its store in a temporary folder, so every run starts empty.
+<code class="docutils literal notranslate"><span class="pre">store.findings(digest)</span></code> reads one firewall’s cached findings back, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</section>
+<section id="a-changed-firewall-and-forcing-a-rerun">
+<h2>A changed firewall, and forcing a rerun<a class="headerlink" href="#a-changed-firewall-and-forcing-a-rerun" title="Link to this heading">#</a></h2>
+<p>The script then removes <code class="docutils literal notranslate"><span class="pre">block-test-net</span></code> from <code class="docutils literal notranslate"><span class="pre">branch</span></code> by building a new
+inventory from the models (constructing the <code class="docutils literal notranslate"><span class="pre">Policy</span></code> and <code class="docutils literal notranslate"><span class="pre">Inventory</span></code> models
+validates them again), and classifies that:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1">    <span class="c1"># Drop the shadowed rule from branch. Only branch's digest changes, so edge stays cached.</span>
+</span><span data-line="2">    <span class="n">outbound</span> <span class="o">=</span> <span class="n">branch</span><span class="o">.</span><span class="n">policies</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="3">    <span class="n">fixed</span> <span class="o">=</span> <span class="n">Policy</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">outbound</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">rules</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">outbound</span><span class="o">.</span><span class="n">rules</span> <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s2">"block-test-net"</span><span class="p">))</span>
+</span><span data-line="4">    <span class="n">edited</span> <span class="o">=</span> <span class="n">Inventory</span><span class="p">(</span>
+</span><span data-line="5">        <span class="n">objects</span><span class="o">=</span><span class="n">inventory</span><span class="o">.</span><span class="n">objects</span><span class="p">,</span>
+</span><span data-line="6">        <span class="n">firewalls</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span>
+</span><span data-line="7">            <span class="n">Firewall</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">fw</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">objects</span><span class="o">=</span><span class="n">fw</span><span class="o">.</span><span class="n">objects</span><span class="p">,</span> <span class="n">policies</span><span class="o">=</span><span class="p">(</span><span class="n">fixed</span><span class="p">,))</span> <span class="k">if</span> <span class="n">fw</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"branch"</span> <span class="k">else</span> <span class="n">fw</span>
+</span><span data-line="8">            <span class="k">for</span> <span class="n">fw</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">firewalls</span>
+</span><span data-line="9">        <span class="p">),</span>
+</span><span data-line="10">    <span class="p">)</span>
+</span><span data-line="11">    <span class="n">run</span><span class="p">(</span><span class="s2">"branch edited"</span><span class="p">,</span> <span class="n">edited</span><span class="p">,</span> <span class="n">store</span><span class="p">)</span>
+</span><span data-line="12">
+</span><span data-line="13">    <span class="c1"># reuse=False recomputes everything and refreshes the cache.</span>
+</span><span data-line="14">    <span class="n">run</span><span class="p">(</span><span class="s2">"reuse=False"</span><span class="p">,</span> <span class="n">edited</span><span class="p">,</span> <span class="n">store</span><span class="p">,</span> <span class="n">reuse</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="15">
+</span><span data-line="16">    <span class="c1"># Without a store nothing is cached or reused.</span>
+</span><span data-line="17">    <span class="n">run</span><span class="p">(</span><span class="s2">"no store"</span><span class="p">,</span> <span class="n">edited</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</span><span data-line="18">
+</span><span data-line="19">    <span class="c1"># clear_all() deletes the database file, workspaces included; clear(name) drops one workspace.</span>
+</span><span data-line="20">    <span class="n">store</span><span class="o">.</span><span class="n">clear_all</span><span class="p">()</span>
+</span></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">reuse=False</span></code> skips the lookups, compiles every firewall and saves them all,
+refreshing the cache, as <code class="docutils literal notranslate"><span class="pre">fireman</span> <span class="pre">classify</span> <span class="pre">--no-cache</span></code> does. With
+<code class="docutils literal notranslate"><span class="pre">store=None</span></code> nothing is read or written. <code class="docutils literal notranslate"><span class="pre">store.clear(name)</span></code> deletes one
+workspace only and returns whether it existed; <code class="docutils literal notranslate"><span class="pre">store.clear_all()</span></code> deletes the
+database file, cached findings and every workspace.</p>
+</section>
+<section id="output">
+<h2>Output<a class="headerlink" href="#output" title="Link to this heading">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">edge: cached findings None
+</span><span data-line="2">branch: cached findings None
+</span><span data-line="3">first run: cached none; findings: edge/inbound 5, edge/outbound 0, branch/outbound 1
+</span><span data-line="4">second run: cached edge/inbound, edge/outbound, branch/outbound; findings: edge/inbound 5, edge/outbound 0, branch/outbound 1
+</span><span data-line="5">  cached for branch: block-test-net shadowed
+</span><span data-line="6">branch edited: cached edge/inbound, edge/outbound; findings: edge/inbound 5, edge/outbound 0, branch/outbound 0
+</span><span data-line="7">reuse=False: cached none; findings: edge/inbound 5, edge/outbound 0, branch/outbound 0
+</span><span data-line="8">no store: cached none; findings: edge/inbound 5, edge/outbound 0, branch/outbound 0
+</span></pre></div>
+</div>
+<p>The second run compiles nothing: every policy is cached. After the edit only <code class="docutils literal notranslate"><span class="pre">branch</span></code> is compiled, and
+its shadowed rule is gone.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The digest includes the Fireman version, not the analysis code. If you change
+Fireman itself, use <code class="docutils literal notranslate"><span class="pre">reuse=False</span></code> or clear the store.</p>
+</div>
+</section>
+<section id="what-classify-does">
+<h2>What <code class="docutils literal notranslate"><span class="pre">classify</span></code> does<a class="headerlink" href="#what-classify-does" title="Link to this heading">#</a></h2>
+<pre  class="mermaid">
+        sequenceDiagram
+    participant You
+    participant Pipeline
+    participant Store
+    participant Factory as make_bdd
+    participant Core as compile_inventory
+
+    You-&gt;&gt;Pipeline: classify(inventory, make_bdd, store)
+    Pipeline-&gt;&gt;Store: digests(inventory, implicit_deny)
+    loop each firewall
+        Pipeline-&gt;&gt;Store: findings(digest)
+        alt hit
+            Store--&gt;&gt;Pipeline: cached PolicyFindings
+        else miss
+            Store--&gt;&gt;Pipeline: None
+            Note over Pipeline: firewall marked to compile
+        end
+    end
+    loop each missed firewall, one at a time
+        Pipeline-&gt;&gt;Factory: make_bdd()
+        Factory--&gt;&gt;Pipeline: fresh BDDManager
+        Pipeline-&gt;&gt;Core: compile_inventory(global objects + this firewall, bdd)
+        Core--&gt;&gt;Pipeline: CompiledInventory
+        Pipeline-&gt;&gt;Pipeline: bdd.gc(), classify() each policy
+        Note over Pipeline: manager dropped
+    end
+    Pipeline-&gt;&gt;Store: save(missed digests → findings)
+    Pipeline--&gt;&gt;You: Classification(policies, cached)
+    </pre><p>To print the findings as a table, JSON or YAML, see <a class="reference internal" href="usage-reports.html"><span class="doc">Usage and reports</span></a>.</p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="compiling.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Compiling and classifying</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="placement.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Placing and checking requests</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Jay</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials"></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=a58bc63e"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=6dbb43f8"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script></body>
+</html>

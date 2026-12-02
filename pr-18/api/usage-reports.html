@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="violet" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Usage and reports - fireman 0.1.1</title><link rel="shortcut icon" href="../_static/fireman-mark.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Reference" href="reference/index.html" /><link rel="prev" title="Traffic sets by hand" href="traffic-sets.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="Usage and reports"/>
+    <meta name="twitter:card" content="summary"/>
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/fireman-lockup-light.svg" alt="fireman" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/fireman-lockup-dark.svg" alt="fireman" height="28" loading="lazy" />
+      <strong>fireman</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials"></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../concepts.html">Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../input-format.html">Input format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli/index.html">Command line</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../cli/load.html">fireman load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/list.html">fireman list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/classify.html">fireman classify</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/place.html">fireman place</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/covered.html">fireman covered</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/usage.html">fireman usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/cache.html">fireman cache</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Python API</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="loading.html">Loading an estate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compiling.html">Compiling and classifying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="classify-cache.html">Classifying with the cache</a></li>
+<li class="toctree-l2"><a class="reference internal" href="placement.html">Placing and checking requests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="traffic-sets.html">Traffic sets by hand</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Usage and reports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/index.html">Reference</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/fireman.html">fireman</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/load.html">fireman.load</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/model.html">fireman.model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/core.html">fireman.core</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/bdd.html">fireman.bdd</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/report.html">fireman.report</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/store.html">fireman.store</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/logging.html">fireman.logging</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../extending/index.html">Extending</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../extending/resources.html">Resources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../extending/sources.html">Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../extending/csv-example.html">Example: CSV exports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../extending/xml-example.html">Example: an XML export</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#who-uses-a-name">Who uses a name</a></li>
+<li><a class="reference internal" href="#rendering">Rendering</a></li>
+<li><a class="reference internal" href="#output">Output</a></li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">fireman</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">Python API</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Usage and reports</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <section id="usage-and-reports">
+<h1>Usage and reports<a class="headerlink" href="#usage-and-reports" title="Link to this heading">#</a></h1>
+<p>Two things that need no BDD work of their own: finding everything that uses a
+name, and rendering results the way the CLI does.</p>
+<p>The full script is below; it reads <code class="docutils literal notranslate"><span class="pre">estate.yaml</span></code> from the current directory.</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">usage_reports.py</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="sd">"""Find what uses a name, then render findings and usage as JSON, YAML and tables."""</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="kn">import</span><span class="w"> </span><span class="nn">click</span>
+</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">rich.console</span><span class="w"> </span><span class="kn">import</span> <span class="n">Console</span>
+</span><span data-line="7">
+</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">fireman</span><span class="w"> </span><span class="kn">import</span> <span class="n">BDDManager</span><span class="p">,</span> <span class="n">Pipeline</span><span class="p">,</span> <span class="n">file_source</span><span class="p">,</span> <span class="n">report</span>
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">fireman.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Anomaly</span><span class="p">,</span> <span class="n">NameUsage</span><span class="p">,</span> <span class="n">PolicyFindings</span><span class="p">,</span> <span class="n">Usage</span>
+</span><span data-line="10">
+</span><span data-line="11"><span class="n">inventory</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">()</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">file_source</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"estate.yaml"</span><span class="p">)))</span>
+</span><span data-line="12">
+</span><span data-line="13"><span class="c1"># Usage needs no BDD: it only follows names through groups and rules.</span>
+</span><span data-line="14"><span class="n">usage</span> <span class="o">=</span> <span class="n">Usage</span><span class="p">(</span><span class="n">inventory</span><span class="p">)</span>
+</span><span data-line="15"><span class="k">for</span> <span class="n">scope</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">"edge"</span><span class="p">):</span>
+</span><span data-line="16">    <span class="n">found</span><span class="p">:</span> <span class="n">NameUsage</span> <span class="o">=</span> <span class="n">usage</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="n">scope</span><span class="p">,</span> <span class="s2">"web-servers"</span><span class="p">)</span>
+</span><span data-line="17">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"web-servers seen from </span><span class="si">{</span><span class="n">scope</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'global'</span><span class="si">}</span><span class="s2">: defined in </span><span class="si">{</span><span class="n">found</span><span class="o">.</span><span class="n">scope</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'global'</span><span class="si">}</span><span class="s2">, kind </span><span class="si">{</span><span class="n">found</span><span class="o">.</span><span class="n">kind</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="18">    <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">found</span><span class="o">.</span><span class="n">groups</span><span class="p">:</span>
+</span><span data-line="19">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  group </span><span class="si">{</span><span class="n">group</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">group</span><span class="o">.</span><span class="n">scope</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'global'</span><span class="si">}</span><span class="s2">)"</span> <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">" via </span><span class="si">{</span><span class="n">group</span><span class="o">.</span><span class="n">via</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">group</span><span class="o">.</span><span class="n">via</span> <span class="k">else</span> <span class="s2">""</span><span class="p">))</span>
+</span><span data-line="20">    <span class="k">for</span> <span class="n">rule</span> <span class="ow">in</span> <span class="n">found</span><span class="o">.</span><span class="n">rules</span><span class="p">:</span>
+</span><span data-line="21">        <span class="n">where</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">firewall</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">policy</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">name</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">rule</span><span class="o">.</span><span class="n">order_id</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="22">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  rule </span><span class="si">{</span><span class="n">where</span><span class="si">}</span><span class="s2">"</span> <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">" via </span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">via</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">rule</span><span class="o">.</span><span class="n">via</span> <span class="k">else</span> <span class="s2">""</span><span class="p">))</span>
+</span><span data-line="23">
+</span><span data-line="24"><span class="k">for</span> <span class="n">scope</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">((</span><span class="kc">None</span><span class="p">,</span> <span class="s2">"ntp"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"core"</span><span class="p">,</span> <span class="s2">"lan"</span><span class="p">)):</span>
+</span><span data-line="25">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="26">        <span class="n">usage</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="n">scope</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+</span><span data-line="27">    <span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+</span><span data-line="28">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"KeyError: </span><span class="si">{</span><span class="n">exc</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="29">
+</span><span data-line="30"><span class="n">findings</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">()</span><span class="o">.</span><span class="n">classify</span><span class="p">(</span><span class="n">inventory</span><span class="p">,</span> <span class="n">make_bdd</span><span class="o">=</span><span class="n">BDDManager</span><span class="p">)</span><span class="o">.</span><span class="n">policies</span>
+</span><span data-line="31">
+</span><span data-line="32"><span class="c1"># Reports are plain models, so they can be filtered or rebuilt before rendering.</span>
+</span><span data-line="33"><span class="n">shadowed</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+</span><span data-line="34">    <span class="n">PolicyFindings</span><span class="p">(</span>
+</span><span data-line="35">        <span class="n">firewall</span><span class="o">=</span><span class="n">entry</span><span class="o">.</span><span class="n">firewall</span><span class="p">,</span>
+</span><span data-line="36">        <span class="n">policy</span><span class="o">=</span><span class="n">entry</span><span class="o">.</span><span class="n">policy</span><span class="p">,</span>
+</span><span data-line="37">        <span class="n">findings</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">entry</span><span class="o">.</span><span class="n">findings</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">anomaly</span> <span class="ow">is</span> <span class="n">Anomaly</span><span class="o">.</span><span class="n">SHADOWED</span><span class="p">),</span>
+</span><span data-line="38">    <span class="p">)</span>
+</span><span data-line="39">    <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">findings</span>
+</span><span data-line="40">    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">anomaly</span> <span class="ow">is</span> <span class="n">Anomaly</span><span class="o">.</span><span class="n">SHADOWED</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">entry</span><span class="o">.</span><span class="n">findings</span><span class="p">)</span>
+</span><span data-line="41"><span class="p">)</span>
+</span><span data-line="42"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"== JSON, shadowed rules only"</span><span class="p">)</span>
+</span><span data-line="43"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">to_json</span><span class="p">(</span><span class="n">shadowed</span><span class="p">))</span>
+</span><span data-line="44"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"== YAML, uses of dmz"</span><span class="p">)</span>
+</span><span data-line="45"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">to_yaml</span><span class="p">(</span><span class="n">usage</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">"dmz"</span><span class="p">)),</span> <span class="n">nl</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="46">
+</span><span data-line="47"><span class="n">console</span> <span class="o">=</span> <span class="n">Console</span><span class="p">()</span>
+</span><span data-line="48"><span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">to_table</span><span class="p">(</span><span class="n">findings</span><span class="p">))</span>
+</span><span data-line="49"><span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">to_usage_table</span><span class="p">(</span><span class="n">usage</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="s2">"edge"</span><span class="p">,</span> <span class="s2">"web-servers"</span><span class="p">)))</span>
+</span></pre></div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">estate.yaml</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># A small estate: one firewall, `edge`, between the internet, a DMZ and the LAN.</span>
+</span><span data-line="2"><span class="c1"># The docs use it throughout. `inbound` is seeded with anomalies; `outbound` is</span>
+</span><span data-line="3"><span class="c1"># clean.</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="nt">addresses</span><span class="p">:</span>
+</span><span data-line="6"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lan</span>
+</span><span data-line="7"><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">10.1.0.0/16</span><span class="p p-Indicator">]</span>
+</span><span data-line="8"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dmz</span>
+</span><span data-line="9"><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">192.168.10.0/24</span><span class="p p-Indicator">]</span>
+</span><span data-line="10"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web-servers</span>
+</span><span data-line="11"><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">192.168.10.10</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">192.168.10.11</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">192.168.10.12</span><span class="p p-Indicator">]</span>
+</span><span data-line="12">
+</span><span data-line="13"><span class="nt">fqdns</span><span class="p">:</span>
+</span><span data-line="14"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">update-server</span>
+</span><span data-line="15"><span class="w">    </span><span class="nt">fqdn</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">updates.example.com</span>
+</span><span data-line="16"><span class="w">    </span><span class="nt">addresses</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">203.0.113.10</span><span class="p p-Indicator">]</span>
+</span><span data-line="17"><span class="w">    </span><span class="nt">resolved_at</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2026-11-20T08:00:00Z</span>
+</span><span data-line="18"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">partner-api</span>
+</span><span data-line="19"><span class="w">    </span><span class="nt">fqdn</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">api.partner.example</span>
+</span><span data-line="20"><span class="w">    </span><span class="nt">addresses</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">203.0.113.50</span><span class="p p-Indicator">]</span>
+</span><span data-line="21"><span class="w">    </span><span class="nt">resolved_at</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2026-11-20T08:00:00Z</span>
+</span><span data-line="22">
+</span><span data-line="23"><span class="nt">services</span><span class="p">:</span>
+</span><span data-line="24"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span>
+</span><span data-line="25"><span class="w">    </span><span class="nt">entries</span><span class="p">:</span>
+</span><span data-line="26"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">80</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">80</span><span class="p p-Indicator">]}</span>
+</span><span data-line="27"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">443</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">443</span><span class="p p-Indicator">]}</span>
+</span><span data-line="28"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ssh</span>
+</span><span data-line="29"><span class="w">    </span><span class="nt">entries</span><span class="p">:</span>
+</span><span data-line="30"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">22</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">22</span><span class="p p-Indicator">]}</span>
+</span><span data-line="31"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dns</span>
+</span><span data-line="32"><span class="w">    </span><span class="nt">entries</span><span class="p">:</span>
+</span><span data-line="33"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">17</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">53</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">53</span><span class="p p-Indicator">]}</span>
+</span><span data-line="34"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">53</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">53</span><span class="p p-Indicator">]}</span>
+</span><span data-line="35">
+</span><span data-line="36"><span class="nt">groups</span><span class="p">:</span>
+</span><span data-line="37"><span class="w">  </span><span class="c1"># Every DMZ host except the web servers. A global group sees the global</span>
+</span><span data-line="38"><span class="w">  </span><span class="c1"># `web-servers`, even inside `edge`, which has its own.</span>
+</span><span data-line="39"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dmz-hosts</span>
+</span><span data-line="40"><span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">address</span>
+</span><span data-line="41"><span class="w">    </span><span class="nt">include</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dmz</span><span class="p p-Indicator">]</span>
+</span><span data-line="42"><span class="w">    </span><span class="nt">exclude</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="43">
+</span><span data-line="44"><span class="nt">firewalls</span><span class="p">:</span>
+</span><span data-line="45"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">edge</span>
+</span><span data-line="46"><span class="w">    </span><span class="nt">addresses</span><span class="p">:</span>
+</span><span data-line="47"><span class="w">      </span><span class="c1"># edge publishes only two of the three web servers.</span>
+</span><span data-line="48"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web-servers</span>
+</span><span data-line="49"><span class="w">        </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">192.168.10.10</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">192.168.10.11</span><span class="p p-Indicator">]</span>
+</span><span data-line="50"><span class="w">    </span><span class="nt">policies</span><span class="p">:</span>
+</span><span data-line="51"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inbound</span>
+</span><span data-line="52"><span class="w">        </span><span class="nt">rules</span><span class="p">:</span>
+</span><span data-line="53"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+</span><span data-line="54"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">block-abusers</span>
+</span><span data-line="55"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deny</span>
+</span><span data-line="56"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">198.51.100.0/24</span><span class="p p-Indicator">]</span>
+</span><span data-line="57"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="58"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="59"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
+</span><span data-line="60"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-web</span>
+</span><span data-line="61"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="62"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">any</span><span class="p p-Indicator">]</span>
+</span><span data-line="63"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="64"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="65"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span>
+</span><span data-line="66"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-partner-https</span>
+</span><span data-line="67"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="68"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">203.0.113.0/24</span><span class="p p-Indicator">]</span>
+</span><span data-line="69"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="70"><span class="w">            </span><span class="nt">services</span><span class="p">:</span>
+</span><span data-line="71"><span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">443</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">443</span><span class="p p-Indicator">]}</span>
+</span><span data-line="72"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40</span>
+</span><span data-line="73"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">block-scanners</span>
+</span><span data-line="74"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deny</span>
+</span><span data-line="75"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">192.0.2.0/24</span><span class="p p-Indicator">]</span>
+</span><span data-line="76"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="77"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="78"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50</span>
+</span><span data-line="79"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-partner-api</span>
+</span><span data-line="80"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="81"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">partner-api</span><span class="p p-Indicator">]</span>
+</span><span data-line="82"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web-servers</span><span class="p p-Indicator">]</span>
+</span><span data-line="83"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="84"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span>
+</span><span data-line="85"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-admin-ssh</span>
+</span><span data-line="86"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="87"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="88"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dmz-hosts</span><span class="p p-Indicator">]</span>
+</span><span data-line="89"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">ssh</span><span class="p p-Indicator">]</span>
+</span><span data-line="90"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">outbound</span>
+</span><span data-line="91"><span class="w">        </span><span class="nt">rules</span><span class="p">:</span>
+</span><span data-line="92"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+</span><span data-line="93"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-dns</span>
+</span><span data-line="94"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="95"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="96"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">any</span><span class="p p-Indicator">]</span>
+</span><span data-line="97"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dns</span><span class="p p-Indicator">]</span>
+</span><span data-line="98"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
+</span><span data-line="99"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-updates</span>
+</span><span data-line="100"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="101"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dmz-hosts</span><span class="p p-Indicator">]</span>
+</span><span data-line="102"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">update-server</span><span class="p p-Indicator">]</span>
+</span><span data-line="103"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="104"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span>
+</span><span data-line="105"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-web-out</span>
+</span><span data-line="106"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="107"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="108"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">dmz</span><span class="p p-Indicator">]</span>
+</span><span data-line="109"><span class="w">            </span><span class="nt">destination_negate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</span><span data-line="110"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">web</span><span class="p p-Indicator">]</span>
+</span><span data-line="111"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40</span>
+</span><span data-line="112"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-ping</span>
+</span><span data-line="113"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="114"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="115"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">any</span><span class="p p-Indicator">]</span>
+</span><span data-line="116"><span class="w">            </span><span class="nt">services</span><span class="p">:</span>
+</span><span data-line="117"><span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">1</span><span class="p p-Indicator">,</span><span class="nt"> icmp_type</span><span class="p">:</span><span class="w"> </span><span class="nv">8</span><span class="p p-Indicator">}</span>
+</span></pre></div>
+</div>
+</div>
+</details><section id="who-uses-a-name">
+<h2>Who uses a name<a class="headerlink" href="#who-uses-a-name" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">Usage(inventory)</span></code> indexes a validated inventory once; nothing is compiled,
+so it is quick on any estate. <code class="docutils literal notranslate"><span class="pre">usage.of(scope,</span> <span class="pre">name)</span></code> follows the name through
+groups (includes and excludes, at any depth) to every rule that ends up using
+it, and returns a <code class="docutils literal notranslate"><span class="pre">NameUsage</span></code> model:</p>
+<dl class="simple myst">
+<dt><strong>Scope</strong></dt><dd><p>The scope that defines the name: the firewall if it has its own object of
+that name, else <code class="docutils literal notranslate"><span class="pre">None</span></code> for global. Lookup works as in rules (see
+<a class="reference internal" href="../concepts.html"><span class="doc">Concepts</span></a>): <code class="docutils literal notranslate"><span class="pre">of(None,</span> <span class="pre">name)</span></code> looks globally, <code class="docutils literal notranslate"><span class="pre">of(&quot;edge&quot;,</span> <span class="pre">name)</span></code>
+looks from <code class="docutils literal notranslate"><span class="pre">edge</span></code>.</p>
+</dd>
+<dt><strong>Kind</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">address</span></code> or <code class="docutils literal notranslate"><span class="pre">service</span></code>. FQDNs and address groups are addresses.</p>
+</dd>
+<dt><strong>Groups</strong></dt><dd><p>Each group using the name, as <code class="docutils literal notranslate"><span class="pre">GroupUse(scope,</span> <span class="pre">name,</span> <span class="pre">via)</span></code>.</p>
+</dd>
+<dt><strong>Rules</strong></dt><dd><p>Each rule using the name, as <code class="docutils literal notranslate"><span class="pre">RuleUse(firewall,</span> <span class="pre">policy,</span> <span class="pre">order_id,</span> <span class="pre">name,</span> <span class="pre">via)</span></code>.</p>
+</dd>
+</dl>
+<p><code class="docutils literal notranslate"><span class="pre">via</span></code> is the nearest group the use goes through, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for a direct use.
+Literals and service entries in rules are not names, so they never show up.
+An unknown firewall or name raises <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">inventory</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">()</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">file_source</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"estate.yaml"</span><span class="p">)))</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="c1"># Usage needs no BDD: it only follows names through groups and rules.</span>
+</span><span data-line="4"><span class="n">usage</span> <span class="o">=</span> <span class="n">Usage</span><span class="p">(</span><span class="n">inventory</span><span class="p">)</span>
+</span><span data-line="5"><span class="k">for</span> <span class="n">scope</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">"edge"</span><span class="p">):</span>
+</span><span data-line="6">    <span class="n">found</span><span class="p">:</span> <span class="n">NameUsage</span> <span class="o">=</span> <span class="n">usage</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="n">scope</span><span class="p">,</span> <span class="s2">"web-servers"</span><span class="p">)</span>
+</span><span data-line="7">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"web-servers seen from </span><span class="si">{</span><span class="n">scope</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'global'</span><span class="si">}</span><span class="s2">: defined in </span><span class="si">{</span><span class="n">found</span><span class="o">.</span><span class="n">scope</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'global'</span><span class="si">}</span><span class="s2">, kind </span><span class="si">{</span><span class="n">found</span><span class="o">.</span><span class="n">kind</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="8">    <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">found</span><span class="o">.</span><span class="n">groups</span><span class="p">:</span>
+</span><span data-line="9">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  group </span><span class="si">{</span><span class="n">group</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">group</span><span class="o">.</span><span class="n">scope</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'global'</span><span class="si">}</span><span class="s2">)"</span> <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">" via </span><span class="si">{</span><span class="n">group</span><span class="o">.</span><span class="n">via</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">group</span><span class="o">.</span><span class="n">via</span> <span class="k">else</span> <span class="s2">""</span><span class="p">))</span>
+</span><span data-line="10">    <span class="k">for</span> <span class="n">rule</span> <span class="ow">in</span> <span class="n">found</span><span class="o">.</span><span class="n">rules</span><span class="p">:</span>
+</span><span data-line="11">        <span class="n">where</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">firewall</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">policy</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">name</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">rule</span><span class="o">.</span><span class="n">order_id</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="12">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  rule </span><span class="si">{</span><span class="n">where</span><span class="si">}</span><span class="s2">"</span> <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">" via </span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">via</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">rule</span><span class="o">.</span><span class="n">via</span> <span class="k">else</span> <span class="s2">""</span><span class="p">))</span>
+</span><span data-line="13">
+</span><span data-line="14"><span class="k">for</span> <span class="n">scope</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">((</span><span class="kc">None</span><span class="p">,</span> <span class="s2">"ntp"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"core"</span><span class="p">,</span> <span class="s2">"lan"</span><span class="p">)):</span>
+</span><span data-line="15">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="16">        <span class="n">usage</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="n">scope</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+</span><span data-line="17">    <span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+</span><span data-line="18">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"KeyError: </span><span class="si">{</span><span class="n">exc</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="19">
+</span></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">edge</span></code> has its own <code class="docutils literal notranslate"><span class="pre">web-servers</span></code>, so its rules use that object and not the
+global one. The global one is still used, through the global group
+<code class="docutils literal notranslate"><span class="pre">dmz-hosts</span></code>.</p>
+</section>
+<section id="rendering">
+<h2>Rendering<a class="headerlink" href="#rendering" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">fireman.report</span></code> renders what the commands print. Every result is a pydantic
+model, so the JSON and YAML carry all of it; the tables are
+<a class="reference external" href="https://rich.readthedocs.io">rich</a> <code class="docutils literal notranslate"><span class="pre">Table</span></code> objects to print with a <code class="docutils literal notranslate"><span class="pre">Console</span></code>,
+or to put in your own layout. <code class="docutils literal notranslate"><span class="pre">report.label(rule_id)</span></code> is the one-line name the
+tables use for a rule: <code class="docutils literal notranslate"><span class="pre">order_id</span> <span class="pre">20</span></code>, or <code class="docutils literal notranslate"><span class="pre">web-in</span> <span class="pre">(order_id</span> <span class="pre">20)</span></code> when it has a name.</p>
+<dl class="simple myst">
+<dt><strong><code class="docutils literal notranslate"><span class="pre">to_json(report)</span></code>, <code class="docutils literal notranslate"><span class="pre">to_yaml(report)</span></code></strong></dt><dd><p>Any report model: a tuple of <code class="docutils literal notranslate"><span class="pre">PolicyFindings</span></code>, a <code class="docutils literal notranslate"><span class="pre">NameUsage</span></code>, or a tuple of
+<code class="docutils literal notranslate"><span class="pre">PlacedRequest</span></code> or <code class="docutils literal notranslate"><span class="pre">CoveredRequest</span></code>. Fields keep model order.</p>
+</dd>
+<dt><strong><code class="docutils literal notranslate"><span class="pre">to_table(findings)</span></code></strong></dt><dd><p>One row per finding.</p>
+</dd>
+<dt><strong><code class="docutils literal notranslate"><span class="pre">to_usage_table(usage)</span></code></strong></dt><dd><p>Groups first, then rules.</p>
+</dd>
+<dt><strong><code class="docutils literal notranslate"><span class="pre">to_place_table(placed)</span></code>, <code class="docutils literal notranslate"><span class="pre">to_covered_table(covered)</span></code></strong></dt><dd><p>See <a class="reference internal" href="placement.html"><span class="doc">Placing and checking requests</span></a>.</p>
+</dd>
+</dl>
+<p>Reports are plain data, so you can filter or rebuild them before rendering.
+The script keeps only the shadowed rules for the JSON:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">findings</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">()</span><span class="o">.</span><span class="n">classify</span><span class="p">(</span><span class="n">inventory</span><span class="p">,</span> <span class="n">make_bdd</span><span class="o">=</span><span class="n">BDDManager</span><span class="p">)</span><span class="o">.</span><span class="n">policies</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="c1"># Reports are plain models, so they can be filtered or rebuilt before rendering.</span>
+</span><span data-line="4"><span class="n">shadowed</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+</span><span data-line="5">    <span class="n">PolicyFindings</span><span class="p">(</span>
+</span><span data-line="6">        <span class="n">firewall</span><span class="o">=</span><span class="n">entry</span><span class="o">.</span><span class="n">firewall</span><span class="p">,</span>
+</span><span data-line="7">        <span class="n">policy</span><span class="o">=</span><span class="n">entry</span><span class="o">.</span><span class="n">policy</span><span class="p">,</span>
+</span><span data-line="8">        <span class="n">findings</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">entry</span><span class="o">.</span><span class="n">findings</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">anomaly</span> <span class="ow">is</span> <span class="n">Anomaly</span><span class="o">.</span><span class="n">SHADOWED</span><span class="p">),</span>
+</span><span data-line="9">    <span class="p">)</span>
+</span><span data-line="10">    <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">findings</span>
+</span><span data-line="11">    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">anomaly</span> <span class="ow">is</span> <span class="n">Anomaly</span><span class="o">.</span><span class="n">SHADOWED</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">entry</span><span class="o">.</span><span class="n">findings</span><span class="p">)</span>
+</span><span data-line="12"><span class="p">)</span>
+</span><span data-line="13"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"== JSON, shadowed rules only"</span><span class="p">)</span>
+</span><span data-line="14"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">to_json</span><span class="p">(</span><span class="n">shadowed</span><span class="p">))</span>
+</span><span data-line="15"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"== YAML, uses of dmz"</span><span class="p">)</span>
+</span><span data-line="16"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">to_yaml</span><span class="p">(</span><span class="n">usage</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">"dmz"</span><span class="p">)),</span> <span class="n">nl</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="17">
+</span><span data-line="18"><span class="n">console</span> <span class="o">=</span> <span class="n">Console</span><span class="p">()</span>
+</span><span data-line="19"><span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">to_table</span><span class="p">(</span><span class="n">findings</span><span class="p">))</span>
+</span><span data-line="20"><span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">to_usage_table</span><span class="p">(</span><span class="n">usage</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="s2">"edge"</span><span class="p">,</span> <span class="s2">"web-servers"</span><span class="p">)))</span>
+</span></pre></div>
+</div>
+<p>The width of a table follows the terminal, as with the CLI; pass
+<code class="docutils literal notranslate"><span class="pre">Console(width=...)</span></code> for a fixed width.</p>
+</section>
+<section id="output">
+<h2>Output<a class="headerlink" href="#output" title="Link to this heading">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">web-servers seen from global: defined in global, kind address
+</span><span data-line="2">  group dmz-hosts (global)
+</span><span data-line="3">  rule edge/inbound/allow-admin-ssh via dmz-hosts
+</span><span data-line="4">  rule edge/outbound/allow-updates via dmz-hosts
+</span><span data-line="5">web-servers seen from edge: defined in edge, kind address
+</span><span data-line="6">  rule edge/inbound/block-abusers
+</span><span data-line="7">  rule edge/inbound/allow-web
+</span><span data-line="8">  rule edge/inbound/allow-partner-https
+</span><span data-line="9">  rule edge/inbound/block-scanners
+</span><span data-line="10">  rule edge/inbound/allow-partner-api
+</span><span data-line="11">KeyError: unknown name 'ntp'
+</span><span data-line="12">KeyError: unknown firewall 'core'
+</span><span data-line="13">== JSON, shadowed rules only
+</span><span data-line="14">[
+</span><span data-line="15">  {
+</span><span data-line="16">    "firewall": "edge",
+</span><span data-line="17">    "policy": "inbound",
+</span><span data-line="18">    "findings": [
+</span><span data-line="19">      {
+</span><span data-line="20">        "rule": {
+</span><span data-line="21">          "order_id": 40,
+</span><span data-line="22">          "name": "block-scanners"
+</span><span data-line="23">        },
+</span><span data-line="24">        "anomaly": "shadowed",
+</span><span data-line="25">        "related": [
+</span><span data-line="26">          {
+</span><span data-line="27">            "order_id": 20,
+</span><span data-line="28">            "name": "allow-web"
+</span><span data-line="29">          }
+</span><span data-line="30">        ]
+</span><span data-line="31">      }
+</span><span data-line="32">    ],
+</span><span data-line="33">    "cached": false
+</span><span data-line="34">  }
+</span><span data-line="35">]
+</span><span data-line="36">== YAML, uses of dmz
+</span><span data-line="37">scope: null
+</span><span data-line="38">name: dmz
+</span><span data-line="39">kind: address
+</span><span data-line="40">groups:
+</span><span data-line="41">- scope: null
+</span><span data-line="42">  name: dmz-hosts
+</span><span data-line="43">  via: null
+</span><span data-line="44">rules:
+</span><span data-line="45">- firewall: edge
+</span><span data-line="46">  policy: inbound
+</span><span data-line="47">  order_id: 60
+</span><span data-line="48">  name: allow-admin-ssh
+</span><span data-line="49">  via: dmz-hosts
+</span><span data-line="50">- firewall: edge
+</span><span data-line="51">  policy: outbound
+</span><span data-line="52">  order_id: 20
+</span><span data-line="53">  name: allow-updates
+</span><span data-line="54">  via: dmz-hosts
+</span><span data-line="55">- firewall: edge
+</span><span data-line="56">  policy: outbound
+</span><span data-line="57">  order_id: 30
+</span><span data-line="58">  name: allow-web-out
+</span><span data-line="59">  via: null
+</span><span data-line="60">                                                Findings
+</span><span data-line="61">┏━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+</span><span data-line="62">┃ Firewall ┃ Policy  ┃ Rule                              ┃ Anomaly        ┃ Related                     ┃
+</span><span data-line="63">┡━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+</span><span data-line="64">│ edge     │ inbound │ allow-web (order_id 20)           │ generalization │ block-abusers (order_id 10) │
+</span><span data-line="65">├──────────┼─────────┼───────────────────────────────────┼────────────────┼─────────────────────────────┤
+</span><span data-line="66">│ edge     │ inbound │ allow-web (order_id 20)           │ correlated     │ block-abusers (order_id 10) │
+</span><span data-line="67">├──────────┼─────────┼───────────────────────────────────┼────────────────┼─────────────────────────────┤
+</span><span data-line="68">│ edge     │ inbound │ allow-partner-https (order_id 30) │ redundant      │ allow-web (order_id 20)     │
+</span><span data-line="69">├──────────┼─────────┼───────────────────────────────────┼────────────────┼─────────────────────────────┤
+</span><span data-line="70">│ edge     │ inbound │ block-scanners (order_id 40)      │ shadowed       │ allow-web (order_id 20)     │
+</span><span data-line="71">├──────────┼─────────┼───────────────────────────────────┼────────────────┼─────────────────────────────┤
+</span><span data-line="72">│ edge     │ inbound │ allow-partner-api (order_id 50)   │ redundant      │ allow-web (order_id 20)     │
+</span><span data-line="73">└──────────┴─────────┴───────────────────────────────────┴────────────────┴─────────────────────────────┘
+</span><span data-line="74">               Uses of web-servers (address, edge)
+</span><span data-line="75">┏━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━┓
+</span><span data-line="76">┃ Kind ┃ Where        ┃ Name                              ┃ Via ┃
+</span><span data-line="77">┡━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━┩
+</span><span data-line="78">│ rule │ edge/inbound │ block-abusers (order_id 10)       │     │
+</span><span data-line="79">├──────┼──────────────┼───────────────────────────────────┼─────┤
+</span><span data-line="80">│ rule │ edge/inbound │ allow-web (order_id 20)           │     │
+</span><span data-line="81">├──────┼──────────────┼───────────────────────────────────┼─────┤
+</span><span data-line="82">│ rule │ edge/inbound │ allow-partner-https (order_id 30) │     │
+</span><span data-line="83">├──────┼──────────────┼───────────────────────────────────┼─────┤
+</span><span data-line="84">│ rule │ edge/inbound │ block-scanners (order_id 40)      │     │
+</span><span data-line="85">├──────┼──────────────┼───────────────────────────────────┼─────┤
+</span><span data-line="86">│ rule │ edge/inbound │ allow-partner-api (order_id 50)   │     │
+</span><span data-line="87">└──────┴──────────────┴───────────────────────────────────┴─────┘
+</span></pre></div>
+</div>
+<p>In the YAML, <code class="docutils literal notranslate"><span class="pre">scope:</span> <span class="pre">null</span></code> means global, and <code class="docutils literal notranslate"><span class="pre">allow-web-out</span></code> uses <code class="docutils literal notranslate"><span class="pre">dmz</span></code>
+directly: it is in its negated destinations.</p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="traffic-sets.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Traffic sets by hand</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="reference/index.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Reference</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Jay</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials"></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=a58bc63e"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=6dbb43f8"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script></body>
+</html>
