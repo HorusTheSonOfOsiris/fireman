@@ -55,6 +55,24 @@ def to_usage_table(usage: m.NameUsage) -> Table:
     return table
 
 
+def to_firewalls_table(inventory: m.Inventory) -> Table:
+    """Firewalls as a rich table, with how many policies and rules each holds."""
+    table = Table("Firewall", "Policies", "Rules", title="Firewalls")
+    for firewall in inventory.firewalls:
+        rules = sum(len(p.rules) for p in firewall.policies)
+        table.add_row(_text(firewall.name), *map(_text, (str(len(firewall.policies)), str(rules))))
+    return table
+
+
+def to_policies_table(inventory: m.Inventory) -> Table:
+    """Policies as a rich table, one row per policy, with its rule count."""
+    table = Table("Firewall", "Policy", "Rules", title="Policies")
+    for firewall in inventory.firewalls:
+        for policy in firewall.policies:
+            table.add_row(*map(_text, (firewall.name, policy.name, str(len(policy.rules)))))
+    return table
+
+
 def _traffic(rows: tuple[FormattedTraffic, ...]) -> str:
     """Traffic rows as lines of ``sources > destinations : services``."""
     return "\n".join(f"{', '.join(r.sources)} > {', '.join(r.destinations)} : {', '.join(r.services)}" for r in rows)

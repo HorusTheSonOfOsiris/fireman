@@ -7,7 +7,7 @@ import click
 import structlog
 
 from fireman.bdd import BDD, DEFAULT_CACHE, DEFAULT_NODES, DEFAULT_THREADS
-from fireman.command import cache, classify, covered, load, place, usage
+from fireman.command import cache, classify, covered, list_, load, place, usage
 from fireman.command.errors import cli_errors
 from fireman.logging import LogLevelEnum, configure_logging
 
@@ -120,6 +120,7 @@ def cli(ctx: click.Context, bdd_nodes: int, bdd_cache: int) -> None:
 cli.add_command(cache)
 cli.add_command(classify)
 cli.add_command(covered)
+cli.add_command(list_)
 cli.add_command(load)
 cli.add_command(place)
 cli.add_command(usage)
