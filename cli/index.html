@@ -84,6 +84,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../api/reference/bdd.html">fireman.bdd</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/reference/report.html">fireman.report</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/reference/store.html">fireman.store</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/reference/logging.html">fireman.logging</a></li>
 </ul>
 </li>
 </ul>
@@ -372,11 +373,15 @@ cached are compiled, one at a time, each in a fresh BDD manager.</p>
 <td><p>Size of the BDD operation cache</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1048576</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--version</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--log-level</span></code></p></td>
+<td><p>Log verbosity, written to stderr</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">WARNING</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--version</span></code></p></td>
 <td><p>Print the version and exit</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--help</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--help</span></code></p></td>
 <td><p>Show help; works on every command too</p></td>
 <td><p></p></td>
 </tr>
@@ -390,6 +395,12 @@ command stops with a hint and exits 1:</p>
 </span></pre></div>
 </div>
 <p>A bigger <code class="docutils literal notranslate"><span class="pre">--bdd-cache</span></code> can speed up large runs at the cost of memory.</p>
+<p><code class="docutils literal notranslate"><span class="pre">--log-level</span></code> takes <code class="docutils literal notranslate"><span class="pre">DEBUG</span></code>, <code class="docutils literal notranslate"><span class="pre">INFO</span></code>, <code class="docutils literal notranslate"><span class="pre">WARNING</span></code>, <code class="docutils literal notranslate"><span class="pre">ERROR</span></code> or <code class="docutils literal notranslate"><span class="pre">CRITICAL</span></code>, in any
+case. Logs go to stderr, so command output on stdout stays clean for scripts.
+On a terminal they are human-readable; when stderr is redirected they are one
+JSON object per line. Problems Fireman already reports, such as bad input
+files, add nothing at the default level; use <code class="docutils literal notranslate"><span class="pre">--log-level</span> <span class="pre">debug</span></code> to see the
+full traceback behind them.</p>
 </section>
 <section id="output-formats">
 <h2>Output formats<a class="headerlink" href="#output-formats" title="Link to this heading">#</a></h2>
