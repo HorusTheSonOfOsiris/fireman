@@ -6,6 +6,7 @@ from dataclasses import KW_ONLY, field
 from ipaddress import IPv4Address, IPv4Network
 from typing import TYPE_CHECKING, Annotated, ClassVar, Literal
 
+import structlog
 from oxidd.bdd import BDDFunction, BDDManager
 from pydantic import ConfigDict, Field, StrictInt
 from pydantic.dataclasses import dataclass
@@ -14,6 +15,8 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
 
     from fireman.bdd.ranges import RangeT
+
+logger = structlog.get_logger()
 
 type BDDPathT = dict[str, bool]
 """One BDD path as ``{var_name: value}``; variables missing from it are free."""
@@ -64,15 +67,19 @@ class BDD:
 
     def __post_init__(self) -> None:
         """Create the manager and one variable per bit of each axis."""
+        logger.debug("creating bdd manager", nodes=self.nodes, cache=self.cache, threads=self.threads)
         object.__setattr__(self, "dd", BDDManager(self.nodes, self.cache, self.threads))
 
         for key, bits in self.axis_bits.items():
             ids = self.dd.add_named_vars(f"{key}_{i}" for i in reversed(range(bits)))
             object.__setattr__(self, key, [self.dd.var(x) for x in ids][::-1])
+        logger.debug("bdd manager ready", variables=sum(self.axis_bits.values()))
 
     def gc(self) -> int:
         """Collect dead nodes and return how many were removed."""
-        return self.dd.gc()
+        removed = self.dd.gc()
+        logger.debug("collected bdd nodes", removed=removed)
+        return removed
 
     @property
     def access_functions(self) -> dict[str, list[BDDFunction]]:

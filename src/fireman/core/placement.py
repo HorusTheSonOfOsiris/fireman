@@ -4,12 +4,16 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import structlog
+
 from fireman import model as m
 from fireman.core.base import PolicyBase
 from fireman.model.types import ActionT
 
 if TYPE_CHECKING:
     from fireman.core.compiled import TrafficRule
+
+logger = structlog.get_logger()
 
 
 class PlacementMixin(PolicyBase):
@@ -45,6 +49,14 @@ class PlacementMixin(PolicyBase):
             options = [*self._inserts(want, request, missing), *self._widens(want, rule.traffic, missing)]
             options.sort(key=_rank)
         granted, blocked = self._decisions(want, request)
+        logger.info(
+            "placed",
+            action=want,
+            covered=not blocked,
+            granted=len(granted),
+            missing=len(blocked),
+            options=len(options),
+        )
         return m.Placement(action=want, granted=granted, missing=blocked, options=tuple(o for _, o in options))
 
     def _decisions(self, want: ActionT, request: m.TrafficSet) -> tuple[tuple[m.Decision, ...], tuple[m.Decision, ...]]:

@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import structlog
+
 from fireman import model as m
 from fireman.core.base import PolicyBase
 from fireman.model.types import ActionT
+
+logger = structlog.get_logger()
 
 
 class ClassifyMixin(PolicyBase):
@@ -18,7 +22,15 @@ class ClassifyMixin(PolicyBase):
         Returns:
             The findings, several per rule at most; a clean policy gives none.
         """
-        return tuple(finding for index in range(len(self._explicit)) for finding in self._findings(index))
+        logger.info("classify start", rules=len(self._explicit))
+        findings = tuple(finding for index in range(len(self._explicit)) for finding in self._findings(index))
+        logger.info(
+            "classify end",
+            rules=len(self._explicit),
+            findings=len(findings),
+            **{kind.value: sum(f.anomaly == kind for f in findings) for kind in m.Anomaly},
+        )
+        return findings
 
     def _findings(self, index: int) -> list[m.Finding]:
         """Findings for the rule at ``index``."""
