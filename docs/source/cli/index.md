@@ -111,6 +111,7 @@ These go before the command name, e.g. `fireman --bdd-nodes 268435456 classify`.
 | ------------- | ------------------------------------- | ---------- |
 | `--bdd-nodes` | Most BDD nodes one manager may hold   | `67108864` |
 | `--bdd-cache` | Size of the BDD operation cache       | `1048576`  |
+| `--log-level` | Log verbosity, written to stderr      | `WARNING`  |
 | `--version`   | Print the version and exit            |            |
 | `--help`      | Show help; works on every command too |            |
 
@@ -123,6 +124,13 @@ Error: BDD ran out of nodes (100); raise --bdd-nodes, e.g. fireman --bdd-nodes 4
 ```
 
 A bigger `--bdd-cache` can speed up large runs at the cost of memory.
+
+`--log-level` takes `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`, in any
+case. Logs go to stderr, so command output on stdout stays clean for scripts.
+On a terminal they are human-readable; when stderr is redirected they are one
+JSON object per line. Problems Fireman already reports, such as bad input
+files, add nothing at the default level; use `--log-level debug` to see the
+full traceback behind them.
 
 ## Output formats
 
