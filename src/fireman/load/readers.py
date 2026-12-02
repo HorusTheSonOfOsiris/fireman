@@ -10,6 +10,7 @@ from dataclasses import field
 from pathlib import Path
 from typing import cast
 
+import structlog
 import yaml
 from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
 from pydantic.dataclasses import dataclass
@@ -21,6 +22,8 @@ from fireman.load.resource import Resource, ResourceNameT
 from fireman.load.source import Source
 from fireman.model.types import NameT
 from fireman.util.errors import error_message
+
+logger = structlog.get_logger()
 
 _OBJECTS: tuple[ResourceNameT, ...] = ("addresses", "fqdns", "services", "groups")
 _NAME = TypeAdapter(NameT)
@@ -151,6 +154,7 @@ class _Reader:
 def _source(path: Path, data: object) -> Source:
     """Split a parsed file into one resource per section, scoped by firewall and policy."""
     if data is None:
+        logger.warning("empty file", path=str(path))
         return Source(())
     reader = _Reader(str(path))
     if not isinstance(data, dict):
@@ -158,7 +162,14 @@ def _source(path: Path, data: object) -> Source:
     else:
         reader.top(data)
     if reader.problems:
+        logger.debug(
+            "file has problems",
+            path=str(path),
+            problems=len(reader.problems),
+            messages=[str(p) for p in reader.problems],
+        )
         raise LoadError(tuple(reader.problems))
+    logger.info("loaded file", path=str(path), firewalls=len(reader.firewalls), resources=len(reader.resources))
     return Source(tuple(reader.resources))
 
 
@@ -167,8 +178,10 @@ def _parse(path: Path, parse: Callable[[str], object], errors: tuple[type[Except
     try:
         return parse(path.read_text(encoding="utf-8"))
     except DuplicateKeyError as exc:
+        logger.debug("duplicate keys in file", path=str(path), repeats=len(exc.messages))
         raise LoadError(tuple(m.Problem(resource=str(path), index=None, message=msg) for msg in exc.messages)) from exc
     except (OSError, UnicodeDecodeError, NestingError, *errors) as exc:
+        logger.debug("failed to read or parse file", path=str(path))
         raise LoadError((m.Problem(resource=str(path), index=None, message=str(exc)),)) from exc
 
 
@@ -186,9 +199,12 @@ def file_source(path: Path) -> Source:
     """Read a YAML or JSON file, chosen by its suffix."""
     match path.suffix.lower():
         case ".yaml" | ".yml":
+            logger.info("detected format", path=str(path), format="yaml")
             return yaml_file(path)
         case ".json":
+            logger.info("detected format", path=str(path), format="json")
             return json_file(path)
+    logger.warning("unsupported file type", path=str(path), suffix=path.suffix)
     raise LoadError(
         (m.Problem(resource=str(path), index=None, message="Unsupported file type, use .yaml, .yml or .json"),)
     )
@@ -217,6 +233,7 @@ def csv_file(
     A missing or unreadable file becomes a problem when the resource is extracted. The file
     is listed in ``paths``, so a later change to it is noticed.
     """
+    logger.debug("csv resource", path=str(path), name=name, firewall=firewall, policy=policy)
     return Resource(
         name,
         functools.partial(_rows, path, delimiter, encoding),

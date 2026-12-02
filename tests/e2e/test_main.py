@@ -620,3 +620,26 @@ def test_tables_print_names_verbatim(cli_runner: CliRunner, tmp_path: Path):
         assert result.exit_code == 0, result.output
         assert "req[b]:smile:" in result.output
         assert "allow[web] (order_id 10)" in result.output
+
+
+def test_log_level_info_writes_json_to_stderr(cli_runner: CliRunner):
+    """`--log-level info` logs to stderr only; stdout stays the command's own output."""
+    result = cli_runner.invoke(cli, ["--log-level", "INFO", "cache", "clear"], input="y\n")
+    assert result.exit_code == 0
+    events = [json.loads(line)["event"] for line in result.stderr.splitlines()]
+    assert "clearing cache" in events
+    assert "clearing cache" not in result.stdout
+
+
+def test_log_level_default_is_quiet(cli_runner: CliRunner):
+    """Info and debug records stay hidden unless asked for."""
+    result = cli_runner.invoke(cli, ["cache", "clear"], input="y\n")
+    assert result.exit_code == 0
+    assert result.stderr == ""
+
+
+def test_log_level_bad_value(cli_runner: CliRunner):
+    """An unknown level is a usage error."""
+    result = cli_runner.invoke(cli, ["--log-level", "loud", "cache", "clear"])
+    assert result.exit_code == 2
+    assert "--log-level" in result.stderr

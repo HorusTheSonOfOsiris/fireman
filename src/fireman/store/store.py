@@ -10,6 +10,7 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import structlog
 from alembic import command
 from alembic.config import Config
 from pydantic import ConfigDict, TypeAdapter, ValidationError
@@ -26,6 +27,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
 
+logger = structlog.get_logger()
 _VERSION = version("fireman")
 _POLICIES = TypeAdapter(tuple[m.PolicyFindings, ...])
 DATABASE = "fireman.db"
@@ -77,6 +79,7 @@ class Store:
         try:
             policies = _POLICIES.validate_python(raw)
         except ValidationError:
+            logger.warning("cached findings do not validate, ignored", digest=digest, exc_info=True)
             return None
         return tuple(p.model_copy(update={"cached": True}) for p in policies)
 
@@ -100,6 +103,7 @@ class Store:
         )
         with Session(self._engine) as session, session.begin():
             session.execute(upsert)
+        logger.debug("findings cached", firewalls=len(rows))
 
     def save_workspace(self, name: str, inventory: m.Inventory, files: Iterable[Path]) -> None:
         """Store an inventory under a name with its files' hashes, replacing any earlier load of that name.
@@ -127,6 +131,7 @@ class Store:
                 session.delete(old)
                 session.flush()
             session.add(workspace)
+        logger.info("workspace saved", name=name, files=len(sources))
 
     def workspace(self, name: str) -> tuple[m.Inventory, tuple[Path, ...]] | None:
         """A stored inventory and the recorded files that changed, vanished or can't be read since, or ``None``."""
@@ -137,6 +142,7 @@ class Store:
             raw = found.inventory
             recorded = [(Path(source.path), source.sha256) for source in found.sources]
         stale = tuple(path for path, digest in recorded if _current_sha256(path) != digest)
+        logger.info("workspace read", name=name, stale=len(stale))
         return m.Inventory.model_validate(raw), stale
 
     def clear(self, name: str) -> bool:
@@ -149,6 +155,7 @@ class Store:
             found = session.scalar(select(dbm.Workspace).where(dbm.Workspace.name == name))
             if found is not None:
                 session.delete(found)
+        logger.info("workspace cleared", name=name, existed=found is not None)
         return found is not None
 
     def clear_all(self) -> bool:
@@ -163,6 +170,7 @@ class Store:
         database = self.root / DATABASE
         existed = database.is_file()
         database.unlink(missing_ok=True)
+        logger.info("store cleared", database=str(database), existed=existed)
         return existed
 
     @cached_property
@@ -175,6 +183,7 @@ class Store:
         with engine.begin() as connection:
             config.attributes["connection"] = connection
             command.upgrade(config, "head")
+        logger.info("store opened", database=str(self.root / DATABASE))
         return engine
 
 

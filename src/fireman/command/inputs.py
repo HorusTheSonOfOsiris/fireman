@@ -8,8 +8,11 @@ from collections.abc import Callable
 from pathlib import Path
 
 import click
+import structlog
 
 from fireman.load import LoadError, Source, file_source
+
+logger = structlog.get_logger()
 
 
 def input_options[**P, R](command: Callable[P, R]) -> Callable[P, R]:
@@ -39,6 +42,7 @@ def _load_source(spec: str) -> tuple[Source, Path | None]:
     module_name, _, func = spec.rpartition(".")
     if not module_name or not all(part.isidentifier() for part in spec.split(".")):
         raise click.BadParameter(f"{spec!r} must look like MODULE.FUNC", param_hint=["--source"])
+    logger.info("importing source", spec=spec)
     cwd = str(Path.cwd())
     sys.path.insert(0, cwd)
     try:
@@ -55,6 +59,7 @@ def _load_source(spec: str) -> tuple[Source, Path | None]:
     except (LoadError, click.ClickException):
         raise
     except Exception as exc:
+        logger.debug("source failed", spec=spec, exc_info=True)
         raise click.ClickException(f"--source {spec}: {type(exc).__name__}: {exc}") from exc
     finally:
         sys.path.remove(cwd)
@@ -75,4 +80,6 @@ def build_sources(files: tuple[Path, ...], specs: tuple[str, ...]) -> tuple[list
     loaded = [_load_source(spec) for spec in specs]
     sources = [*(source for source, _ in loaded), *(file_source(f) for f in files)]
     found = [*files, *(file for _, file in loaded if file), *(p for s in sources for p in s.paths)]
-    return sources, list(dict.fromkeys(p.resolve() for p in found))
+    paths = list(dict.fromkeys(p.resolve() for p in found))
+    logger.debug("inputs resolved", sources=len(sources), specs=len(specs), files=len(files), paths=len(paths))
+    return sources, paths

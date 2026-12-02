@@ -6,6 +6,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import click
+import structlog
 from rich.console import Console
 
 from fireman.command.workspace import open_workspace, workspace_option
@@ -15,6 +16,8 @@ from fireman.store import Store
 
 if TYPE_CHECKING:
     from fireman.bdd import BDD
+
+logger = structlog.get_logger()
 
 
 @click.command()
@@ -36,10 +39,12 @@ def classify(
     """
     store = Store()
     inventory = open_workspace(store, workspace)
+    logger.info("classify start", workspace=workspace, firewalls=len(inventory.firewalls), reuse=not no_cache)
     result = Pipeline(name=workspace).classify(
         inventory, make_bdd=make_bdd, implicit_deny=not no_implicit_deny, store=store, reuse=not no_cache
     )
     report = result.policies
+    logger.info("classify done", workspace=workspace, cached=len(result.cached))
     match fmt:
         case "json":
             click.echo(to_json(report))

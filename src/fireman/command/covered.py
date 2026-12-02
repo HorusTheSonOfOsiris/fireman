@@ -6,6 +6,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import click
+import structlog
 
 from fireman import model as m
 from fireman.command.request import emit, load_requests, request_options
@@ -14,6 +15,8 @@ from fireman.report import to_covered_table
 if TYPE_CHECKING:
     from fireman.bdd import BDD
     from fireman.command.request import Query
+
+logger = structlog.get_logger()
 
 
 @click.command()
@@ -27,6 +30,7 @@ def covered(make_bdd: Callable[[], BDD], query: Query, fmt: str) -> None:
     """
     policy, items = load_requests(make_bdd, query)
     report = tuple(m.CoveredRequest(name=item.name, coverage=policy.coverage(item.rule)) for item in items)
+    logger.info("covered checked", requests=len(report), covered=sum(e.coverage.covered for e in report))
     emit(report, fmt, lambda: to_covered_table(report))
     if not all(entry.coverage.covered for entry in report):
         raise click.exceptions.Exit(1)

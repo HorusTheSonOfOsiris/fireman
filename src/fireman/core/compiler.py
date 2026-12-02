@@ -9,6 +9,7 @@ from functools import reduce
 from types import MappingProxyType
 from typing import Literal
 
+import structlog
 from oxidd.bdd import BDDFunction
 from pydantic import ConfigDict, ValidationError
 from pydantic.dataclasses import dataclass
@@ -22,6 +23,8 @@ from fireman.model.usage import ObjectT, ScopeT
 from fireman.util.validators import ANY, AnyT
 
 type AxisT = Literal["src", "dst"]
+
+logger = structlog.get_logger()
 
 
 @dataclass(frozen=True, config=ConfigDict(arbitrary_types_allowed=True, extra="forbid"))
@@ -251,6 +254,7 @@ def compile_inventory(inventory: m.Inventory, bdd: BDD, *, implicit_deny: bool =
     Returns:
         Catalogs, compiled policies and the rules sorted by ``order_id``.
     """
+    logger.info("compile start", firewalls=len(inventory.firewalls), implicit_deny=implicit_deny)
     resolver = _Resolver(inventory=inventory, bdd=bdd)
     policies: dict[tuple[str, str], CompiledPolicy] = {}
     rules: dict[tuple[str, str], tuple[m.Rule, ...]] = {}
@@ -271,7 +275,16 @@ def compile_inventory(inventory: m.Inventory, bdd: BDD, *, implicit_deny: bool =
                 ),
                 implicit_deny=implicit_deny,
             )
-    return CompiledInventory(bdd, _catalogs(resolver), policies, rules, resolver)
+            logger.debug("compiled policy", firewall=firewall.name, policy=policy.name, rules=len(rules[key]))
+    compiled = CompiledInventory(bdd, _catalogs(resolver), policies, rules, resolver)
+    logger.info(
+        "compile end",
+        firewalls=len(inventory.firewalls),
+        policies=len(policies),
+        rules=sum(len(r) for r in rules.values()),
+        objects=sum(len(objects) for objects in resolver.defined.values()),
+    )
+    return compiled
 
 
 def _catalogs(resolver: _Resolver) -> dict[ScopeT, Catalog]:

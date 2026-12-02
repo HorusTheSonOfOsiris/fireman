@@ -6,6 +6,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import click
+import structlog
 from pydantic import TypeAdapter, ValidationError
 
 from fireman import model as m
@@ -16,6 +17,7 @@ if TYPE_CHECKING:
     from fireman.store import Store
 
 _NAME = TypeAdapter(NameT)
+logger = structlog.get_logger()
 
 
 def check_name(_ctx: click.Context, _param: click.Parameter, value: str | None) -> str | None:
@@ -47,6 +49,7 @@ def open_workspace(store: Store, name: str) -> m.Inventory:
     Raises:
         click.UsageError: If there is no such workspace or it no longer validates.
     """
+    logger.debug("opening workspace", workspace=name)
     try:
         found = store.workspace(name)
     except ValidationError as exc:
@@ -57,6 +60,7 @@ def open_workspace(store: Store, name: str) -> m.Inventory:
         raise click.UsageError(f"no workspace {name!r}; run `fireman load` first")
     inventory, stale = found
     if stale:
+        logger.debug("sources changed since load", workspace=name, files=len(stale))
         click.echo("warning: sources changed since load; run `fireman load`", err=True)
         for path in stale:
             click.echo(f"  {path}", err=True)

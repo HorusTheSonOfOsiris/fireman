@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from functools import cached_property
 from typing import Literal
 
+import structlog
 from pydantic import BaseModel, ConfigDict
 from pydantic.dataclasses import dataclass
 
@@ -18,6 +19,8 @@ from fireman.model.inventory import Inventory, Objects
 from fireman.model.rule import Rule
 from fireman.model.service_object import ServiceObject
 from fireman.util.validators import ANY
+
+logger = structlog.get_logger()
 
 type ScopeT = str | None
 type ObjectT = AddressObject | FqdnObject | ServiceObject | GroupT
@@ -178,7 +181,7 @@ class Usage:
                 if child not in seen:
                     seen.add(child)
                     queue.append((child, group_ref.name))
-        return NameUsage(
+        usage = NameUsage(
             scope=owner,
             name=name,
             kind="address" if isinstance(obj, AddressObject | FqdnObject | AddressGroup) else "service",
@@ -197,3 +200,7 @@ class Usage:
                 for ref, via in sorted(rules.items())
             ),
         )
+        logger.debug(
+            "resolved name usage", scope=scope, owner=owner, name=name, groups=len(usage.groups), rules=len(usage.rules)
+        )
+        return usage

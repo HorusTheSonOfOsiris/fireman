@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple, cast
 
 import click
+import structlog
 import yaml
 from pydantic import TypeAdapter, ValidationError
 from rich.console import Console
@@ -30,6 +31,8 @@ if TYPE_CHECKING:
     from fireman.bdd import BDD
     from fireman.core.compiled import CompiledPolicy
     from fireman.model.types import ActionT
+
+logger = structlog.get_logger()
 
 _REQUESTS = TypeAdapter(tuple[m.PlaceRequest, ...])
 
@@ -240,8 +243,10 @@ def load_requests(make_bdd: Callable[[], BDD], query: Query) -> tuple[CompiledPo
     problems.extend(f"{_where(query, i, 'action')}: missing; {hint}" for i, a in enumerate(actions) if a is None)
     if firewall is None or policy is None or (problems and not requests):
         raise click.UsageError("\n".join(problems))
+    logger.debug("requests read", workspace=query.workspace, requests=len(requests), problems=len(problems))
     only = m.Inventory(objects=inventory.objects, firewalls=(firewall.model_copy(update={"policies": (policy,)}),))
     compiled = compile_inventory(only, make_bdd(), implicit_deny=query.implicit_deny)
+    logger.info("request policy compiled", firewall=firewall.name, policy=policy.name, rules=len(policy.rules))
     items: list[Item] = []
     for index, (request, action) in enumerate(zip(requests, actions, strict=True)):
         try:

@@ -9,6 +9,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any, Literal, NamedTuple
 
+import structlog
 from pydantic import BaseModel, ConfigDict, ValidationError
 from pydantic.dataclasses import dataclass
 
@@ -16,6 +17,8 @@ from fireman import model as m
 from fireman.model.types import NameT
 from fireman.util.errors import error_message
 from fireman.util.validators import GLOBAL
+
+logger = structlog.get_logger()
 
 type ResourceNameT = Literal["addresses", "fqdns", "services", "groups", "rules"]
 
@@ -105,7 +108,18 @@ class Resource:
         try:
             self._run(items, problems)
         except (OSError, csv.Error, ValueError, TypeError, KeyError) as exc:
+            logger.debug("resource read failed", resource=self.name, scope=self.scope, kept=len(items), exc_info=True)
             problems.append(m.Problem(resource=self.name, index=None, message=_message(exc), scope=self.scope))
+        logger.debug(
+            "extracted resource", resource=self.name, scope=self.scope, items=len(items), problems=len(problems)
+        )
+        if problems:
+            logger.debug(
+                "resource has rejected items",
+                resource=self.name,
+                scope=self.scope,
+                problems=[p.message for p in problems],
+            )
         return Extracted(tuple(items), tuple(problems))
 
     def _run(self, items: list[tuple[int, object]], problems: list[m.Problem]) -> None:
