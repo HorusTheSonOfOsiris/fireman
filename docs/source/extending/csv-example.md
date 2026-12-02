@@ -171,7 +171,9 @@ Loaded workspace 'default': 1 firewalls, 1 policies, 8 rules, 16 objects.
 ┃ Firewall ┃ Policy  ┃ Rule                              ┃ Anomaly    ┃ Related                             ┃
 ┡━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
 │ dc       │ inbound │ allow-partner-https (order_id 20) │ redundant  │ allow-web (order_id 10)             │
+├──────────┼─────────┼───────────────────────────────────┼────────────┼─────────────────────────────────────┤
 │ dc       │ inbound │ block-ssh (order_id 60)           │ correlated │ allow-mgmt (order_id 50)            │
+├──────────┼─────────┼───────────────────────────────────┼────────────┼─────────────────────────────────────┤
 │ dc       │ inbound │ allow-partner-db (order_id 80)    │ shadowed   │ block-partner-backend (order_id 30) │
 └──────────┴─────────┴───────────────────────────────────┴────────────┴─────────────────────────────────────┘
 0 of 1 firewall from cache

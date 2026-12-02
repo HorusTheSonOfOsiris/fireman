@@ -44,7 +44,9 @@ fireman usage web-servers
 ┃ Kind  ┃ Where         ┃ Name                          ┃ Via       ┃
 ┡━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━┩
 │ group │ global        │ dmz-hosts                     │           │
+├───────┼───────────────┼───────────────────────────────┼───────────┤
 │ rule  │ edge/inbound  │ allow-admin-ssh (order_id 60) │ dmz-hosts │
+├───────┼───────────────┼───────────────────────────────┼───────────┤
 │ rule  │ edge/outbound │ allow-updates (order_id 20)   │ dmz-hosts │
 └───────┴───────────────┴───────────────────────────────┴───────────┘
 ```
@@ -63,9 +65,13 @@ fireman usage web-servers --firewall edge
 ┃ Kind ┃ Where        ┃ Name                              ┃ Via ┃
 ┡━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━┩
 │ rule │ edge/inbound │ block-abusers (order_id 10)       │     │
+├──────┼──────────────┼───────────────────────────────────┼─────┤
 │ rule │ edge/inbound │ allow-web (order_id 20)           │     │
+├──────┼──────────────┼───────────────────────────────────┼─────┤
 │ rule │ edge/inbound │ allow-partner-https (order_id 30) │     │
+├──────┼──────────────┼───────────────────────────────────┼─────┤
 │ rule │ edge/inbound │ block-scanners (order_id 40)      │     │
+├──────┼──────────────┼───────────────────────────────────┼─────┤
 │ rule │ edge/inbound │ allow-partner-api (order_id 50)   │     │
 └──────┴──────────────┴───────────────────────────────────┴─────┘
 ```
