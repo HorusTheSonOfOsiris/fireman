@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>fireman classify - fireman 0.2.0</title><link rel="shortcut icon" href="../_static/fireman-mark.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="fireman place" href="place.html" /><link rel="prev" title="fireman load" href="load.html" /><script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>fireman classify - fireman 0.2.0</title><link rel="shortcut icon" href="../_static/fireman-mark.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="fireman place" href="place.html" /><link rel="prev" title="fireman list" href="list.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
@@ -62,6 +62,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1"><a class="reference internal" href="../input-format.html">Input format</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Command line</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="load.html">fireman load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="list.html">fireman list</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">fireman classify</a></li>
 <li class="toctree-l2"><a class="reference internal" href="place.html">fireman place</a></li>
 <li class="toctree-l2"><a class="reference internal" href="covered.html">fireman covered</a></li>
@@ -321,12 +322,16 @@ an unchanged estate skips the work.</p>
 </span><span data-line="3">┃ Firewall ┃ Policy  ┃ Rule                              ┃ Anomaly        ┃ Related                     ┃
 </span><span data-line="4">┡━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
 </span><span data-line="5">│ edge     │ inbound │ allow-web (order_id 20)           │ generalization │ block-abusers (order_id 10) │
-</span><span data-line="6">│ edge     │ inbound │ allow-web (order_id 20)           │ correlated     │ block-abusers (order_id 10) │
-</span><span data-line="7">│ edge     │ inbound │ allow-partner-https (order_id 30) │ redundant      │ allow-web (order_id 20)     │
-</span><span data-line="8">│ edge     │ inbound │ block-scanners (order_id 40)      │ shadowed       │ allow-web (order_id 20)     │
-</span><span data-line="9">│ edge     │ inbound │ allow-partner-api (order_id 50)   │ redundant      │ allow-web (order_id 20)     │
-</span><span data-line="10">└──────────┴─────────┴───────────────────────────────────┴────────────────┴─────────────────────────────┘
-</span><span data-line="11">0 of 1 firewall from cache
+</span><span data-line="6">├──────────┼─────────┼───────────────────────────────────┼────────────────┼─────────────────────────────┤
+</span><span data-line="7">│ edge     │ inbound │ allow-web (order_id 20)           │ correlated     │ block-abusers (order_id 10) │
+</span><span data-line="8">├──────────┼─────────┼───────────────────────────────────┼────────────────┼─────────────────────────────┤
+</span><span data-line="9">│ edge     │ inbound │ allow-partner-https (order_id 30) │ redundant      │ allow-web (order_id 20)     │
+</span><span data-line="10">├──────────┼─────────┼───────────────────────────────────┼────────────────┼─────────────────────────────┤
+</span><span data-line="11">│ edge     │ inbound │ block-scanners (order_id 40)      │ shadowed       │ allow-web (order_id 20)     │
+</span><span data-line="12">├──────────┼─────────┼───────────────────────────────────┼────────────────┼─────────────────────────────┤
+</span><span data-line="13">│ edge     │ inbound │ allow-partner-api (order_id 50)   │ redundant      │ allow-web (order_id 20)     │
+</span><span data-line="14">└──────────┴─────────┴───────────────────────────────────┴────────────────┴─────────────────────────────┘
+</span><span data-line="15">0 of 1 firewall from cache
 </span></pre></div>
 </div>
 <p>The last line goes to stderr (see <a class="reference internal" href="#the-cache">the cache</a>). One row per finding,
@@ -444,10 +449,10 @@ Stdout stays clean, so JSON and YAML still parse.
   </svg>
   <span>Back to top</span>
 </button><div class="navigation flex print:hidden"><div class="navigation-prev">
-    <a href="load.html">
+    <a href="list.html">
       <i class="i-lucide chevron-left"></i>
       <div class="page-info">
-        <span>Previous</span><div class="title">fireman load</div></div>
+        <span>Previous</span><div class="title">fireman list</div></div>
     </a>
   </div><div class="navigation-next">
     <a href="place.html">

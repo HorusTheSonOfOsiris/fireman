@@ -62,6 +62,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1"><a class="reference internal" href="../input-format.html">Input format</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cli/index.html">Command line</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../cli/load.html">fireman load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/list.html">fireman list</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../cli/classify.html">fireman classify</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../cli/place.html">fireman place</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../cli/covered.html">fireman covered</a></li>
@@ -486,21 +487,29 @@ The script keeps only the shadowed rules for the JSON:</p>
 </span><span data-line="62">┃ Firewall ┃ Policy  ┃ Rule                              ┃ Anomaly        ┃ Related                     ┃
 </span><span data-line="63">┡━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
 </span><span data-line="64">│ edge     │ inbound │ allow-web (order_id 20)           │ generalization │ block-abusers (order_id 10) │
-</span><span data-line="65">│ edge     │ inbound │ allow-web (order_id 20)           │ correlated     │ block-abusers (order_id 10) │
-</span><span data-line="66">│ edge     │ inbound │ allow-partner-https (order_id 30) │ redundant      │ allow-web (order_id 20)     │
-</span><span data-line="67">│ edge     │ inbound │ block-scanners (order_id 40)      │ shadowed       │ allow-web (order_id 20)     │
-</span><span data-line="68">│ edge     │ inbound │ allow-partner-api (order_id 50)   │ redundant      │ allow-web (order_id 20)     │
-</span><span data-line="69">└──────────┴─────────┴───────────────────────────────────┴────────────────┴─────────────────────────────┘
-</span><span data-line="70">               Uses of web-servers (address, edge)
-</span><span data-line="71">┏━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━┓
-</span><span data-line="72">┃ Kind ┃ Where        ┃ Name                              ┃ Via ┃
-</span><span data-line="73">┡━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━┩
-</span><span data-line="74">│ rule │ edge/inbound │ block-abusers (order_id 10)       │     │
-</span><span data-line="75">│ rule │ edge/inbound │ allow-web (order_id 20)           │     │
-</span><span data-line="76">│ rule │ edge/inbound │ allow-partner-https (order_id 30) │     │
-</span><span data-line="77">│ rule │ edge/inbound │ block-scanners (order_id 40)      │     │
-</span><span data-line="78">│ rule │ edge/inbound │ allow-partner-api (order_id 50)   │     │
-</span><span data-line="79">└──────┴──────────────┴───────────────────────────────────┴─────┘
+</span><span data-line="65">├──────────┼─────────┼───────────────────────────────────┼────────────────┼─────────────────────────────┤
+</span><span data-line="66">│ edge     │ inbound │ allow-web (order_id 20)           │ correlated     │ block-abusers (order_id 10) │
+</span><span data-line="67">├──────────┼─────────┼───────────────────────────────────┼────────────────┼─────────────────────────────┤
+</span><span data-line="68">│ edge     │ inbound │ allow-partner-https (order_id 30) │ redundant      │ allow-web (order_id 20)     │
+</span><span data-line="69">├──────────┼─────────┼───────────────────────────────────┼────────────────┼─────────────────────────────┤
+</span><span data-line="70">│ edge     │ inbound │ block-scanners (order_id 40)      │ shadowed       │ allow-web (order_id 20)     │
+</span><span data-line="71">├──────────┼─────────┼───────────────────────────────────┼────────────────┼─────────────────────────────┤
+</span><span data-line="72">│ edge     │ inbound │ allow-partner-api (order_id 50)   │ redundant      │ allow-web (order_id 20)     │
+</span><span data-line="73">└──────────┴─────────┴───────────────────────────────────┴────────────────┴─────────────────────────────┘
+</span><span data-line="74">               Uses of web-servers (address, edge)
+</span><span data-line="75">┏━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━┓
+</span><span data-line="76">┃ Kind ┃ Where        ┃ Name                              ┃ Via ┃
+</span><span data-line="77">┡━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━┩
+</span><span data-line="78">│ rule │ edge/inbound │ block-abusers (order_id 10)       │     │
+</span><span data-line="79">├──────┼──────────────┼───────────────────────────────────┼─────┤
+</span><span data-line="80">│ rule │ edge/inbound │ allow-web (order_id 20)           │     │
+</span><span data-line="81">├──────┼──────────────┼───────────────────────────────────┼─────┤
+</span><span data-line="82">│ rule │ edge/inbound │ allow-partner-https (order_id 30) │     │
+</span><span data-line="83">├──────┼──────────────┼───────────────────────────────────┼─────┤
+</span><span data-line="84">│ rule │ edge/inbound │ block-scanners (order_id 40)      │     │
+</span><span data-line="85">├──────┼──────────────┼───────────────────────────────────┼─────┤
+</span><span data-line="86">│ rule │ edge/inbound │ allow-partner-api (order_id 50)   │     │
+</span><span data-line="87">└──────┴──────────────┴───────────────────────────────────┴─────┘
 </span></pre></div>
 </div>
 <p>In the YAML, <code class="docutils literal notranslate"><span class="pre">scope:</span> <span class="pre">null</span></code> means global, and <code class="docutils literal notranslate"><span class="pre">allow-web-out</span></code> uses <code class="docutils literal notranslate"><span class="pre">dmz</span></code>

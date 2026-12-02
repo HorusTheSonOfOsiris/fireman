@@ -133,7 +133,9 @@ Loaded workspace 'default': 1 firewalls, 2 policies, 9 rules, 15 objects.
 ┃ Firewall ┃ Policy  ┃ Rule                            ┃ Anomaly    ┃ Related                                          ┃
 ┡━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
 │ branch   │ wan-in  │ block-spam-net (order_id 20)    │ shadowed   │ allow-mail (order_id 10)                         │
+├──────────┼─────────┼─────────────────────────────────┼────────────┼──────────────────────────────────────────────────┤
 │ branch   │ lan-out │ allow-hq-print (order_id 30)    │ redundant  │ allow-hq (order_id 20)                           │
+├──────────┼─────────┼─────────────────────────────────┼────────────┼──────────────────────────────────────────────────┤
 │ branch   │ lan-out │ block-devices-out (order_id 50) │ correlated │ allow-dns (order_id 10), allow-hq (order_id 20), │
 │          │         │                                 │            │ allow-web-out (order_id 40)                      │
 └──────────┴─────────┴─────────────────────────────────┴────────────┴──────────────────────────────────────────────────┘

@@ -62,6 +62,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1"><a class="reference internal" href="../../input-format.html">Input format</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../cli/index.html">Command line</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../cli/load.html">fireman load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/list.html">fireman list</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../cli/classify.html">fireman classify</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../cli/place.html">fireman place</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../cli/covered.html">fireman covered</a></li>
@@ -113,6 +114,9 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#fireman.report.to_yaml"><code class="docutils literal notranslate"><span class="pre">to_yaml()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.report.to_table"><code class="docutils literal notranslate"><span class="pre">to_table()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.report.to_usage_table"><code class="docutils literal notranslate"><span class="pre">to_usage_table()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.report.to_firewalls_table"><code class="docutils literal notranslate"><span class="pre">to_firewalls_table()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.report.to_policies_table"><code class="docutils literal notranslate"><span class="pre">to_policies_table()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.report.to_rules_table"><code class="docutils literal notranslate"><span class="pre">to_rules_table()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.report.label"><code class="docutils literal notranslate"><span class="pre">label()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.report.to_place_table"><code class="docutils literal notranslate"><span class="pre">to_place_table()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.report.to_covered_table"><code class="docutils literal notranslate"><span class="pre">to_covered_table()</span></code></a></li>
@@ -156,7 +160,7 @@ data-aria-dark="Switch to auto color mode">
   <article class="yue" role="main">
           <section id="module-fireman.report">
 <span id="fireman-report"></span><span id="firemanreport"></span><h1>fireman.report<a class="headerlink" href="#module-fireman.report" title="Link to this heading">#</a></h1>
-<p>Render classification findings as a table, JSON or YAML.</p>
+<p>Render findings, usage, placements, coverage and workspace listings as tables, and reports as JSON or YAML.</p>
 <dl class="py type">
 <dt class="sig sig-object py" id="fireman.report.ReportT">
 <span class="property"><span class="k"><span class="pre">type</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.report.</span></span><span class="sig-name descname"><span class="pre">ReportT</span></span><a class="headerlink" href="#fireman.report.ReportT" title="Link to this definition">#</a></dt>
@@ -192,6 +196,43 @@ data-aria-dark="Switch to auto color mode">
 <span class="sig-prename descclassname"><span class="pre">fireman.report.</span></span><span class="sig-name descname"><span class="pre">to_usage_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">usage</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.report.to_usage_table" title="Link to this definition">#</a></dt>
 <dd><p>Uses of a name as a rich table, groups first, then rules; empty if nothing uses it.</p>
 <dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.report.to_firewalls_table">
+<span class="sig-prename descclassname"><span class="pre">fireman.report.</span></span><span class="sig-name descname"><span class="pre">to_firewalls_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inventory</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.report.to_firewalls_table" title="Link to this definition">#</a></dt>
+<dd><p>Firewalls as a rich table, with how many policies and rules each holds.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.report.to_policies_table">
+<span class="sig-prename descclassname"><span class="pre">fireman.report.</span></span><span class="sig-name descname"><span class="pre">to_policies_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inventory</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.report.to_policies_table" title="Link to this definition">#</a></dt>
+<dd><p>Policies as a rich table, one row per policy, with its rule count.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.report.to_rules_table">
+<span class="sig-prename descclassname"><span class="pre">fireman.report.</span></span><span class="sig-name descname"><span class="pre">to_rules_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">firewall</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">policy</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">expand</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.report.to_rules_table" title="Link to this definition">#</a></dt>
+<dd><p>Rules of a policy in <code class="docutils literal notranslate"><span class="pre">order_id</span></code> order: order and name, or with action and matches when expanded.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>firewall</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Name of the owning firewall, shown in the title only.</p></li>
+<li><p><strong>policy</strong> (<a class="reference internal" href="model.html#fireman.model.Policy" title="fireman.model.Policy"><em>Policy</em></a>) – Policy whose rules to list.</p></li>
+<li><p><strong>expand</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Add the action, sources, destinations and services columns.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The rich table; print it with a rich <code class="docutils literal notranslate"><span class="pre">Console</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Table</em></p>
+</dd>
 </dl>
 </dd></dl>
 

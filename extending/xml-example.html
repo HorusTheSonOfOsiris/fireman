@@ -62,6 +62,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1"><a class="reference internal" href="../input-format.html">Input format</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cli/index.html">Command line</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../cli/load.html">fireman load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/list.html">fireman list</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../cli/classify.html">fireman classify</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../cli/place.html">fireman place</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../cli/covered.html">fireman covered</a></li>
@@ -920,11 +921,13 @@ put every check in a converter.</p>
 </span><span data-line="4">┃ Firewall ┃ Policy  ┃ Rule                            ┃ Anomaly    ┃ Related                                          ┃
 </span><span data-line="5">┡━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
 </span><span data-line="6">│ branch   │ wan-in  │ block-spam-net (order_id 20)    │ shadowed   │ allow-mail (order_id 10)                         │
-</span><span data-line="7">│ branch   │ lan-out │ allow-hq-print (order_id 30)    │ redundant  │ allow-hq (order_id 20)                           │
-</span><span data-line="8">│ branch   │ lan-out │ block-devices-out (order_id 50) │ correlated │ allow-dns (order_id 10), allow-hq (order_id 20), │
-</span><span data-line="9">│          │         │                                 │            │ allow-web-out (order_id 40)                      │
-</span><span data-line="10">└──────────┴─────────┴─────────────────────────────────┴────────────┴──────────────────────────────────────────────────┘
-</span><span data-line="11">0 of 1 firewall from cache
+</span><span data-line="7">├──────────┼─────────┼─────────────────────────────────┼────────────┼──────────────────────────────────────────────────┤
+</span><span data-line="8">│ branch   │ lan-out │ allow-hq-print (order_id 30)    │ redundant  │ allow-hq (order_id 20)                           │
+</span><span data-line="9">├──────────┼─────────┼─────────────────────────────────┼────────────┼──────────────────────────────────────────────────┤
+</span><span data-line="10">│ branch   │ lan-out │ block-devices-out (order_id 50) │ correlated │ allow-dns (order_id 10), allow-hq (order_id 20), │
+</span><span data-line="11">│          │         │                                 │            │ allow-web-out (order_id 40)                      │
+</span><span data-line="12">└──────────┴─────────┴─────────────────────────────────┴────────────┴──────────────────────────────────────────────────┘
+</span><span data-line="13">0 of 1 firewall from cache
 </span></pre></div>
 </div>
 <p>The 15 objects are 5 addresses, 6 services and 2 groups global, plus the

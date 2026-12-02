@@ -62,6 +62,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1"><a class="reference internal" href="../input-format.html">Input format</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cli/index.html">Command line</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../cli/load.html">fireman load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/list.html">fireman list</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../cli/classify.html">fireman classify</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../cli/place.html">fireman place</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../cli/covered.html">fireman covered</a></li>
@@ -592,16 +593,20 @@ full.</p>
 </span><span data-line="26">┡━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━╇━━━━━━┩
 </span><span data-line="27">│ partner-https   │ accept │ allow-web          │                    │ none needed         │                    │      │
 </span><span data-line="28">│                 │        │ (order_id 20)      │                    │                     │                    │      │
-</span><span data-line="29">│ admin-ssh       │ accept │ allow-admin-ssh    │                    │ none needed         │                    │      │
-</span><span data-line="30">│                 │        │ (order_id 60)      │                    │                     │                    │      │
-</span><span data-line="31">│ monitoring-ping │ accept │                    │ implicit deny      │ insert after top,   │                    │      │
-</span><span data-line="32">│                 │        │                    │                    │ before end          │                    │      │
-</span><span data-line="33">│ block-scanners  │ deny   │                    │ allow-web          │ widen block-abusers │ allow-web          │      │
-</span><span data-line="34">│                 │        │                    │ (order_id 20)      │ (order_id 10)       │ (order_id 20)      │      │
-</span><span data-line="35">│                 │        │                    │                    │ insert after top,   │ allow-web          │      │
-</span><span data-line="36">│                 │        │                    │                    │ before allow-web    │ (order_id 20)      │      │
-</span><span data-line="37">│                 │        │                    │                    │ (order_id 20)       │                    │      │
-</span><span data-line="38">└─────────────────┴────────┴────────────────────┴────────────────────┴─────────────────────┴────────────────────┴──────┘
+</span><span data-line="29">├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
+</span><span data-line="30">│ admin-ssh       │ accept │ allow-admin-ssh    │                    │ none needed         │                    │      │
+</span><span data-line="31">│                 │        │ (order_id 60)      │                    │                     │                    │      │
+</span><span data-line="32">├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
+</span><span data-line="33">│ monitoring-ping │ accept │                    │ implicit deny      │ insert after top,   │                    │      │
+</span><span data-line="34">│                 │        │                    │                    │ before end          │                    │      │
+</span><span data-line="35">├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
+</span><span data-line="36">│ block-scanners  │ deny   │                    │ allow-web          │ widen block-abusers │ allow-web          │      │
+</span><span data-line="37">│                 │        │                    │ (order_id 20)      │ (order_id 10)       │ (order_id 20)      │      │
+</span><span data-line="38">├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
+</span><span data-line="39">│                 │        │                    │                    │ insert after top,   │ allow-web          │      │
+</span><span data-line="40">│                 │        │                    │                    │ before allow-web    │ (order_id 20)      │      │
+</span><span data-line="41">│                 │        │                    │                    │ (order_id 20)       │                    │      │
+</span><span data-line="42">└─────────────────┴────────┴────────────────────┴────────────────────┴─────────────────────┴────────────────────┴──────┘
 </span></pre></div>
 </div>
 <p>A few things to read off it:</p>

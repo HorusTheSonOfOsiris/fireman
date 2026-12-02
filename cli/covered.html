@@ -62,6 +62,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1"><a class="reference internal" href="../input-format.html">Input format</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Command line</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="load.html">fireman load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="list.html">fireman list</a></li>
 <li class="toctree-l2"><a class="reference internal" href="classify.html">fireman classify</a></li>
 <li class="toctree-l2"><a class="reference internal" href="place.html">fireman place</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">fireman covered</a></li>
@@ -417,20 +418,23 @@ deny, and a <code class="docutils literal notranslate"><span class="pre">rule</s
 </span><span data-line="5">│ partner-https   │ accept │ yes     │ allow-web (order_id 20)                │                                        │
 </span><span data-line="6">│                 │        │         │ 203.0.113.0/24 &gt; 192.168.10.10/31 :    │                                        │
 </span><span data-line="7">│                 │        │         │ tcp 443                                │                                        │
-</span><span data-line="8">│ admin-ssh       │ accept │ yes     │ allow-admin-ssh (order_id 60)          │                                        │
-</span><span data-line="9">│                 │        │         │ 10.1.0.0/16 &gt; 192.168.10.0/29,         │                                        │
-</span><span data-line="10">│                 │        │         │ 192.168.10.8/31, 192.168.10.13/32,     │                                        │
-</span><span data-line="11">│                 │        │         │ 192.168.10.14/31, 192.168.10.16/28,    │                                        │
-</span><span data-line="12">│                 │        │         │ 192.168.10.32/27, 192.168.10.64/26,    │                                        │
-</span><span data-line="13">│                 │        │         │ 192.168.10.128/25 : tcp 22             │                                        │
-</span><span data-line="14">│ monitoring-ping │ accept │ no      │                                        │ implicit deny                          │
-</span><span data-line="15">│                 │        │         │                                        │ 10.1.20.0/24 &gt; 192.168.10.0/24 : icmp  │
-</span><span data-line="16">│                 │        │         │                                        │ type 8                                 │
-</span><span data-line="17">│ block-scanners  │ deny   │ no      │                                        │ allow-web (order_id 20)                │
-</span><span data-line="18">│                 │        │         │                                        │ 192.0.2.0/24 &gt; 192.168.10.10/31 : tcp  │
-</span><span data-line="19">│                 │        │         │                                        │ 80, tcp 443                            │
-</span><span data-line="20">└─────────────────┴────────┴─────────┴────────────────────────────────────────┴────────────────────────────────────────┘
-</span><span data-line="21">1
+</span><span data-line="8">├─────────────────┼────────┼─────────┼────────────────────────────────────────┼────────────────────────────────────────┤
+</span><span data-line="9">│ admin-ssh       │ accept │ yes     │ allow-admin-ssh (order_id 60)          │                                        │
+</span><span data-line="10">│                 │        │         │ 10.1.0.0/16 &gt; 192.168.10.0/29,         │                                        │
+</span><span data-line="11">│                 │        │         │ 192.168.10.8/31, 192.168.10.13/32,     │                                        │
+</span><span data-line="12">│                 │        │         │ 192.168.10.14/31, 192.168.10.16/28,    │                                        │
+</span><span data-line="13">│                 │        │         │ 192.168.10.32/27, 192.168.10.64/26,    │                                        │
+</span><span data-line="14">│                 │        │         │ 192.168.10.128/25 : tcp 22             │                                        │
+</span><span data-line="15">├─────────────────┼────────┼─────────┼────────────────────────────────────────┼────────────────────────────────────────┤
+</span><span data-line="16">│ monitoring-ping │ accept │ no      │                                        │ implicit deny                          │
+</span><span data-line="17">│                 │        │         │                                        │ 10.1.20.0/24 &gt; 192.168.10.0/24 : icmp  │
+</span><span data-line="18">│                 │        │         │                                        │ type 8                                 │
+</span><span data-line="19">├─────────────────┼────────┼─────────┼────────────────────────────────────────┼────────────────────────────────────────┤
+</span><span data-line="20">│ block-scanners  │ deny   │ no      │                                        │ allow-web (order_id 20)                │
+</span><span data-line="21">│                 │        │         │                                        │ 192.0.2.0/24 &gt; 192.168.10.10/31 : tcp  │
+</span><span data-line="22">│                 │        │         │                                        │ 80, tcp 443                            │
+</span><span data-line="23">└─────────────────┴────────┴─────────┴────────────────────────────────────────┴────────────────────────────────────────┘
+</span><span data-line="24">1
 </span></pre></div>
 </div>
 <p>Two requests are not covered, so the exit code is 1. <code class="docutils literal notranslate"><span class="pre">admin-ssh</span></code> shows how
