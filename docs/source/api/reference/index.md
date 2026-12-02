@@ -14,4 +14,5 @@ core
 bdd
 report
 store
+logging
 ```
