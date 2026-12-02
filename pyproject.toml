@@ -1,6 +1,6 @@
 [project]
 name = "fireman"
-version = "0.1.1"
+version = "0.2.0"
 description = "Find shadowed, redundant, correlated and generalizing rules in firewall policies, and where new rules belong. Based on the FIREMAN paper."
 readme = "README.md"
 license = "AGPL-3.0-only"
