@@ -70,3 +70,12 @@ def test_objects_names_and_kinds():
     assert Objects.model_validate({"fqdns": [fqdn]}).kinds["x"] == "address"
     with pytest.raises(ValidationError, match="duplicate name 'x'"):
         Objects.model_validate({"fqdns": [fqdn], "addresses": [{"name": "x", "values": ["10.0.0.1"]}]})
+
+
+def test_fqdn_object_addresses_limit():
+    """512 addresses are accepted, more are rejected."""
+    data = {"name": "x", "fqdn": "example.com"}
+    assert len(FqdnObject.model_validate({**data, "addresses": ("10.0.0.1",) * 512}).addresses) == 512
+    with pytest.raises(ValidationError) as e:
+        FqdnObject.model_validate({**data, "addresses": ("10.0.0.1",) * 513})
+    assert [(x["type"], x["loc"]) for x in e.value.errors()] == [("too_long", ("addresses",))]

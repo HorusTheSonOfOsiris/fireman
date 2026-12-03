@@ -6,6 +6,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Discriminator, Field
 
 from fireman.model.types import IcmpValueT, NameT, PortRangeT
 from fireman.util.validators import (
+    MAX_MEMBERS,
     icmp_code_needs_type,
     icmp_protocol_validator,
     other_protocol_validator,
@@ -99,7 +100,7 @@ class ServiceObject(BaseModel):
     Attributes:
         name: Name of the object, 1 to 1024 characters with no leading or
             trailing whitespace.
-        entries: 1 to 100 entries. Each is a :class:`PortEntry`,
+        entries: 1 to 512 entries. Each is a :class:`PortEntry`,
             :class:`IcmpEntry` or :class:`ProtocolEntry`, chosen by its
             ``protocol``.
     """
@@ -107,4 +108,4 @@ class ServiceObject(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     name: NameT
-    entries: Annotated[tuple[ServiceEntryT, ...], Field(min_length=1, max_length=100)]
+    entries: Annotated[tuple[ServiceEntryT, ...], Field(min_length=1, max_length=MAX_MEMBERS)]

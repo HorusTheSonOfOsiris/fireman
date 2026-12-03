@@ -75,9 +75,10 @@ def test_entries_empty():
     assert_model_invalid(ServiceObject, {"name": "x", "entries": ()}, "too_short", ("entries",))
 
 
-def test_entries_too_many():
-    """More than 100 entries are rejected."""
-    assert_model_invalid(ServiceObject, {"name": "x", "entries": (HTTP,) * 101}, "too_long", ("entries",))
+def test_entries_limit():
+    """512 entries are accepted, more are rejected."""
+    assert len(ServiceObject(name="x", entries=(HTTP,) * 512).entries) == 512
+    assert_model_invalid(ServiceObject, {"name": "x", "entries": (HTTP,) * 513}, "too_long", ("entries",))
 
 
 def test_extra_field_forbidden():

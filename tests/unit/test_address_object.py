@@ -61,9 +61,10 @@ def test_values_empty():
     assert_invalid({"name": "x", "values": ()}, "too_short", ("values",))
 
 
-def test_values_too_many():
-    """More than 100 values are rejected."""
-    assert_invalid({"name": "x", "values": (IP,) * 101}, "too_long", ("values",))
+def test_values_limit():
+    """512 values are accepted, more are rejected."""
+    assert len(AddressObject(name="x", values=(IP,) * 512).values) == 512
+    assert_invalid({"name": "x", "values": (IP,) * 513}, "too_long", ("values",))
 
 
 @pytest.mark.parametrize(

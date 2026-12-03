@@ -126,9 +126,11 @@ def test_refs_empty(field: str):
 
 
 @pytest.mark.parametrize("field", REF_FIELDS)
-def test_refs_too_many(field: str):
-    """More than 100 names are rejected."""
-    assert_invalid(rule_data(**{field: tuple(f"m{i}" for i in range(101))}), "too_long", (field,))
+def test_refs_limit(field: str):
+    """512 names are accepted, more are rejected."""
+    names = tuple(f"m{i}" for i in range(513))
+    assert len(getattr(Rule.model_validate(rule_data(**{field: names[:512]})), field)) == 512
+    assert_invalid(rule_data(**{field: names}), "too_long", (field,))
 
 
 @pytest.mark.parametrize("field", REF_FIELDS)

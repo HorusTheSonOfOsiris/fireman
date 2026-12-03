@@ -39,6 +39,9 @@ MAX_ICMP_VALUE = 255
 
 MIN_FQDN_LABELS = 2
 
+MAX_MEMBERS: Final = 512
+"""Most items one list in an object, group, rule or place request may hold."""
+
 MAX_GROUP_DEPTH: Final = 64
 """Most groups a chain of nested groups may hold within one scope."""
 

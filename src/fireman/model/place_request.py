@@ -6,7 +6,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from fireman.model.service_object import ServiceRefT
 from fireman.model.types import ActionT, NameT, RuleRefsT
-from fireman.util.validators import unique_validator
+from fireman.util.validators import MAX_MEMBERS, unique_validator
 
 
 class PlaceRequest(BaseModel):
@@ -20,9 +20,9 @@ class PlaceRequest(BaseModel):
     Attributes:
         name: Optional label for the request.
         action: ``"accept"`` or ``"deny"``; ``None`` leaves it to the caller's default.
-        sources: 1 to 100 unique source values.
-        destinations: 1 to 100 unique destination values.
-        services: 1 to 100 unique service names or entries.
+        sources: 1 to 512 unique source values.
+        destinations: 1 to 512 unique destination values.
+        services: 1 to 512 unique service names or entries.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -31,4 +31,6 @@ class PlaceRequest(BaseModel):
     action: ActionT | None = None
     sources: RuleRefsT
     destinations: RuleRefsT
-    services: Annotated[tuple[ServiceRefT, ...], Field(min_length=1, max_length=100), AfterValidator(unique_validator)]
+    services: Annotated[
+        tuple[ServiceRefT, ...], Field(min_length=1, max_length=MAX_MEMBERS), AfterValidator(unique_validator)
+    ]
