@@ -47,7 +47,8 @@ class BDD:
         threads: Number of worker threads.
         src: Source address variables, indexed by bit.
         dst: Destination address variables, indexed by bit.
-        port: Port variables, indexed by bit.
+        sport: Source port variables, indexed by bit.
+        port: Destination port variables (ICMP type and code), indexed by bit.
         protocol: Protocol variables, indexed by bit.
         dd: The underlying oxidd manager.
     """
@@ -61,6 +62,7 @@ class BDD:
     threads: Annotated[StrictInt, Field(gt=0)] = DEFAULT_THREADS
     src: list[BDDFunction] = field(init=False)
     dst: list[BDDFunction] = field(init=False)
+    sport: list[BDDFunction] = field(init=False)
     port: list[BDDFunction] = field(init=False)
     protocol: list[BDDFunction] = field(init=False)
     dd: BDDManager = field(init=False)
@@ -92,6 +94,7 @@ class BDD:
         return {
             "src": self.IPv4_BITS,
             "dst": self.IPv4_BITS,
+            "sport": self.PORT_BITS,
             "port": self.PORT_BITS,
             "protocol": self.PROTOCOL_BITS,
         }
@@ -234,7 +237,7 @@ class BDD:
             ``(start, end)`` ranges covering every value of ``axis`` on ``path``.
         """
         bits = self.axis_bits[axis]
-        prefix = axis + "_"  # so "src" never matches a "src_port" variable
+        prefix = axis + "_"  # axis names must not extend another by "_"
         fixed = {int(k[len(prefix) :]): v for k, v in path.items() if k.startswith(prefix)}
 
         c = sum(1 << i for i, v in fixed.items() if v)  # fixed bits, free bits as 0

@@ -17,6 +17,7 @@ EXPECTED = {
     "compiling.py": (
         "  shadowed       block-scanners (order_id 40): deny 192.0.2.0/24 -> web-servers : web",
         "                 related: allow-web (order_id 20)\n",
+        ': {"protocol":6,"ports":[443,443]}\n',
     ),
     "classify_cache.py": ("second run: cached edge/inbound, edge/outbound, branch/outbound;",),
     "placement.py": ("  option: widen block-abusers (order_id 10); overrides allow-web (order_id 20); left nothing",),

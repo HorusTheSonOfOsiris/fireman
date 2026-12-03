@@ -29,7 +29,8 @@ def place(make_bdd: Callable[[], BDD], query: Query, fmt: str) -> None:
     what is already granted, what is missing, and ranked ways to fix it.
 
     --src and --dst take names or raw addresses such as 10.0.0.0/24; services
-    can be names or typed flags like --tcp 443 or --udp-range 1000 2000.
+    can be names or typed flags like --tcp 443 or --udp-range 1000 2000. Typed
+    TCP and UDP flags mean any source port unless --src-ports gives a range.
     """
     policy, items = load_requests(make_bdd, query)
     report = tuple(m.PlacedRequest(name=item.name, placement=policy.place(item.rule)) for item in items)

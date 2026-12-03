@@ -47,6 +47,9 @@ _ENTRIES: dict[str, Callable[..., m.ServiceEntryT]] = {
     "protocol": lambda number: m.ProtocolEntry(protocol=number),
 }
 
+# Typed flags that make a port entry, so --src-ports applies to them.
+_PORT_FLAGS = ("tcp", "udp", "tcp-range", "udp-range")
+
 # Request field -> the flag that sets it, so problems with flag input name the flag.
 _FLAGS = {"sources": "--src", "destinations": "--dst", "services": "--service", "action": "--action"}
 
@@ -63,6 +66,7 @@ class Query:
     dst: tuple[str, ...]
     service: tuple[str, ...]
     typed: tuple[tuple[str, tuple[int, ...]], ...]
+    src_ports: tuple[tuple[int, int], ...]
     requests: Path | None
     implicit_deny: bool
 
@@ -91,6 +95,7 @@ def request_options(command: Callable[..., None]) -> Callable[..., None]:
         src: tuple[str, ...],
         dst: tuple[str, ...],
         service: tuple[str, ...],
+        src_ports: tuple[tuple[int, int], ...],
         requests: Path | None,
         no_implicit_deny: bool,
         workspace: str,
@@ -101,7 +106,9 @@ def request_options(command: Callable[..., None]) -> Callable[..., None]:
             for flag in _ENTRIES
             for args in cast("tuple[tuple[int, ...] | int, ...]", rest.pop(flag.replace("-", "_")))
         )
-        query = Query(workspace, firewall, policy, action, src, dst, service, typed, requests, not no_implicit_deny)
+        query = Query(
+            workspace, firewall, policy, action, src, dst, service, typed, src_ports, requests, not no_implicit_deny
+        )
         command(make_bdd, query=query, **rest)
 
     functools.update_wrapper(wrapper, command)
@@ -128,6 +135,14 @@ def request_options(command: Callable[..., None]) -> Callable[..., None]:
         ),
         click.option("--udp", multiple=True, type=int, metavar="PORT", help="UDP port; repeatable."),
         click.option("--tcp", multiple=True, type=int, metavar="PORT", help="TCP port; repeatable."),
+        click.option(
+            "--src-ports",
+            multiple=True,
+            type=int,
+            nargs=2,
+            metavar="LO HI",
+            help="Source ports of every TCP and UDP flag; any if left out.",
+        ),
         click.option("--service", multiple=True, metavar="V", help="Service name or any; repeatable."),
         click.option("--dst", multiple=True, metavar="V", help="Destination name, any or address literal; repeatable."),
         click.option("--src", multiple=True, metavar="V", help="Source name, any or address literal; repeatable."),
@@ -168,15 +183,43 @@ def _file_lines(exc: ValidationError) -> list[str]:
     return lines
 
 
+def _source_ports(query: Query, problems: list[str]) -> tuple[int, int] | None:
+    """The --src-ports range as typed, or ``None`` for any source port; misuse is added to ``problems``."""
+    if not query.src_ports:
+        return None
+    if len(query.src_ports) > 1:
+        problems.append("--src-ports: give it once")
+    elif not any(flag in _PORT_FLAGS for flag, _ in query.typed):
+        problems.append("--src-ports: needs --tcp, --udp, --tcp-range or --udp-range")
+    else:
+        return query.src_ports[0]
+    return None
+
+
+def _flag(name: str, args: tuple[int, ...]) -> str:
+    """A flag as typed, e.g. ``--tcp-range 80 90``."""
+    return f"--{name} {' '.join(map(str, args))}"
+
+
 def _typed_entries(query: Query, problems: list[str]) -> list[tuple[str, m.ServiceEntryT]]:
-    """``(flag text, entry)`` per typed service flag; a bad one is added to ``problems`` as ``--flag args: message``."""
+    """``(flag text, entry)`` per typed service flag; a bad one is added to ``problems`` as ``--flag args: message``.
+
+    The entry validates --src-ports too, so a bad range is blamed on that flag, once.
+    """
     entries: list[tuple[str, m.ServiceEntryT]] = []
+    source_ports = _source_ports(query, problems)
     for flag, args in query.typed:
-        label = f"--{flag} {' '.join(map(str, args))}"
+        label = _flag(flag, args)
+        options = {"source_ports": source_ports} if flag in _PORT_FLAGS else {}
         try:
-            entries.append((label, _ENTRIES[flag](*args)))
+            entries.append((label, _ENTRIES[flag](*args, **options)))
         except ValidationError as exc:
-            problems.extend(f"{label}: {error_message(e)}" for e in exc.errors())
+            for error in exc.errors():
+                bad_source = source_ports is not None and error["loc"][0] == "source_ports"
+                where = _flag("src-ports", source_ports) if bad_source else label
+                line = f"{where}: {error_message(error)}"
+                if line not in problems:
+                    problems.append(line)
     return entries
 
 
@@ -196,10 +239,12 @@ def _services(query: Query, problems: list[str]) -> tuple[str | m.ServiceEntryT,
 
 def _read_requests(query: Query, problems: list[str]) -> tuple[m.PlaceRequest, ...]:
     """Requests from the flags or the YAML file; problems are added to ``problems``."""
-    flags = (query.src, query.dst, query.service, query.typed)
+    flags = (query.src, query.dst, query.service, query.typed, query.src_ports)
     if query.requests is not None:
         if any(flags):
-            raise click.UsageError("--requests cannot be combined with --src, --dst, --service or a typed service flag")
+            raise click.UsageError(
+                "--requests cannot be combined with --src, --dst, --src-ports, --service or a typed service flag"
+            )
         try:
             data = load_yaml(query.requests.read_text(encoding="utf-8"))
             requests = () if data is None else _REQUESTS.validate_python(data)

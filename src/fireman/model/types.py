@@ -17,6 +17,7 @@ from pydantic import (
 )
 
 from fireman.util.validators import (
+    MAX_MEMBERS,
     fqdn_validator,
     icmp_value_validator,
     ip_kind,
@@ -31,8 +32,10 @@ type NameT = Annotated[StrictStr, StringConstraints(min_length=1, max_length=102
 type ActionT = Literal["accept", "deny"]
 """Rule action."""
 
-type RuleRefsT = Annotated[tuple[NameT, ...], Field(min_length=1, max_length=100), AfterValidator(unique_validator)]
-"""1 to 100 unique names or address literals, which may include :data:`~fireman.util.validators.ANY`."""
+type RuleRefsT = Annotated[
+    tuple[NameT, ...], Field(min_length=1, max_length=MAX_MEMBERS), AfterValidator(unique_validator)
+]
+"""1 to 512 unique names or address literals, which may include :data:`~fireman.util.validators.ANY`."""
 
 type PortRangeT = Annotated[tuple[StrictInt, StrictInt], AfterValidator(port_validator)]
 """Inclusive ``(low, high)`` port range, each 0 to 65535."""

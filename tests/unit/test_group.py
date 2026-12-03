@@ -118,9 +118,10 @@ def test_include_empty(model: type[AddressGroup | ServiceGroup]):
 
 @pytest.mark.parametrize("model", GROUP_TYPES)
 @pytest.mark.parametrize("field", FIELDS)
-def test_too_many_names(model: type[AddressGroup | ServiceGroup], field: str):
-    """More than 100 names in either list are rejected."""
-    names = tuple(f"m{i}" for i in range(101))
+def test_names_limit(model: type[AddressGroup | ServiceGroup], field: str):
+    """512 names are accepted in either list, more are rejected."""
+    names = tuple(f"m{i}" for i in range(513))
+    assert len(getattr(model.model_validate(group_data(field, names[:512])), field)) == 512
     assert_invalid(model, group_data(field, names), "too_long", (field,))
 
 

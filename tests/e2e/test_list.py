@@ -85,7 +85,7 @@ firewalls:
             sources: [lan]
             source_negate: true
             destinations: [any]
-            services: [{protocol: 6, ports: [443, 443]}]
+            services: [{protocol: 6, ports: [443, 443], source_ports: [53, 53]}]
           - {order_id: 1, name: web, action: accept, sources: [any], destinations: [any], services: [web]}
 """
 
@@ -118,7 +118,7 @@ def test_list_rules_expand(cli_runner: CliRunner, tmp_path: Path):
     body = [row for row in _rows(result.output) if row[0].isdigit()]
     assert body == [
         ["1", "web", "accept", "any", "any", "web"],
-        ["2", "", "deny", "not lan", "any", "tcp 443"],
+        ["2", "", "deny", "not lan", "any", "tcp 443 sport 53"],
     ]
 
 

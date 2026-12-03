@@ -98,8 +98,9 @@ def _service(ref: m.ServiceRefT) -> str:
     match ref:
         case str():
             return ref
-        case m.PortEntry(protocol=protocol, ports=(low, high)):
-            return f"{PROTOCOL_NAMES.get(protocol, str(protocol))} {span(low, high)}"
+        case m.PortEntry(protocol=protocol, ports=(low, high), source_ports=source_ports):
+            text = f"{PROTOCOL_NAMES.get(protocol, str(protocol))} {span(low, high)}"
+            return text if source_ports is None else f"{text} sport {span(*source_ports)}"
         case m.IcmpEntry(icmp_type=None):
             return "icmp"
         case m.IcmpEntry(icmp_type=icmp_type, icmp_code=icmp_code):

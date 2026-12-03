@@ -88,9 +88,9 @@ may be named `global`, since that names the global scope in error messages.
 | `name`               | name    | none    | unique in the policy                                           |
 | `action`             | string  |         | required, `accept` or `deny`                                   |
 | `description`        | string  | `""`    | up to 1024 characters                                          |
-| `sources`            | list    |         | required, 1 to 100 unique address values                       |
-| `destinations`       | list    |         | required, 1 to 100 unique address values                       |
-| `services`           | list    |         | required, 1 to 100 unique service values                       |
+| `sources`            | list    |         | required, 1 to 512 unique address values                       |
+| `destinations`       | list    |         | required, 1 to 512 unique address values                       |
+| `services`           | list    |         | required, 1 to 512 unique service values                       |
 | `source_negate`      | boolean | `false` | match every source except `sources`                            |
 | `destination_negate` | boolean | `false` | match every destination except `destinations`                  |
 | `service_negate`     | boolean | `false` | match every service except `services`                          |
@@ -117,7 +117,7 @@ valid literal is an error.
 
 An item in `services` is one of:
 
-- `any`, which matches every protocol and port;
+- `any`, which matches every protocol, port and source port;
 - the name of a service object or service group;
 - an inline [entry](#service-entries), written like the entries of a service
   object: `{protocol: 6, ports: [443, 443]}`.
@@ -151,7 +151,7 @@ addresses:
 | Field    | Type | Notes                                                                      |
 | -------- | ---- | -------------------------------------------------------------------------- |
 | `name`   | name | required                                                                   |
-| `values` | list | required, 1 to 100 IPv4 addresses (`10.0.0.1`) or networks (`10.0.0.0/24`) |
+| `values` | list | required, 1 to 512 IPv4 addresses (`10.0.0.1`) or networks (`10.0.0.0/24`) |
 
 ## FQDNs
 
@@ -173,7 +173,7 @@ fqdns:
 | ------------- | -------- | ------- | ---------------------------------------------------- |
 | `name`        | name     |         | required                                             |
 | `fqdn`        | string   |         | required, a hostname such as `updates.example.com`   |
-| `addresses`   | list     |         | required, 1 to 100 IPv4 addresses or networks        |
+| `addresses`   | list     |         | required, 1 to 512 IPv4 addresses or networks        |
 | `resolved_at` | datetime | none    | when the addresses were taken; must carry a timezone |
 
 The `fqdn` needs at least two labels of letters, digits and hyphens (1 to 63
@@ -198,19 +198,21 @@ services:
 | Field     | Type | Notes                                          |
 | --------- | ---- | ---------------------------------------------- |
 | `name`    | name | required                                       |
-| `entries` | list | required, 1 to 100 [entries](#service-entries) |
+| `entries` | list | required, 1 to 512 [entries](#service-entries) |
 
 ### Service entries
 
 The `protocol` number decides the kind of entry.
 
 Port entry
-: For TCP (6), UDP (17), DCCP (33) and SCTP (132). `ports` is a required,
-inclusive `[low, high]` range, each 0 to 65535. One port is written
-`[443, 443]`.
+: For TCP (6), UDP (17), DCCP (33) and SCTP (132). `ports` is the destination
+port: a required, inclusive `[low, high]` range, each 0 to 65535. One port is
+written `[443, 443]`. `source_ports` is an optional range written the same way;
+left out, every source port matches.
 
 ```yaml
-{ protocol: 6, ports: [8000, 8080] }
+{protocol: 6, ports: [8000, 8080]}                             # any source port
+{protocol: 6, ports: [443, 443], source_ports: [1024, 65535]}  # high source ports only
 ```
 
 ICMP entry
@@ -232,6 +234,21 @@ Protocol entry
 { protocol: 47 }
 ```
 
+### Source ports
+
+A source port belongs to the entry, next to the destination port, so one
+service can pair different source ports with different destinations. Only port
+entries have one. Map your firewall like this:
+
+| Where the firewall sets the source port | For example                                                            | In Fireman                                                 |
+| --------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------- |
+| In the service object                   | PAN-OS, FortiOS, Check Point, Junos applications, ASA `object service` | `source_ports` on that entry                               |
+| On the rule line                        | ACLs, iptables, Azure network security groups                          | the same `source_ports` on each of the rule's port entries |
+| Nowhere                                 | AWS security groups                                                    | leave `source_ports` out                                   |
+
+An entry holds one range of each kind. Several source port ranges need one entry
+per pair of source and destination ranges.
+
 ## Groups
 
 A group matches what its `include` names match, minus what its `exclude` names
@@ -249,8 +266,8 @@ groups:
 | --------- | ------ | ------- | -------------------------------- |
 | `name`    | name   |         | required                         |
 | `kind`    | string |         | required, `address` or `service` |
-| `include` | list   |         | required, 1 to 100 unique names  |
-| `exclude` | list   | `[]`    | up to 100 unique names           |
+| `include` | list   |         | required, 1 to 512 unique names  |
+| `exclude` | list   | `[]`    | up to 512 unique names           |
 
 The names must be objects or groups of the group's own kind (FQDN objects count
 as addresses). A group can't name itself, a name can't be in both lists, groups
@@ -411,7 +428,7 @@ earlier ones pass:
    address values) shows up in the path, so you can see which kind Fireman took
    the value for. A missing `kind` on a group reads as "Unable to extract tag".
    An empty list reads `values: Tuple should have at least 1 item after
-   validation, not 0`.
+validation, not 0`.
 
 3. **The whole estate**: duplicate names, unknown names, wrong kinds, kind
    changes in overrides, group cycles and groups nested too deep.

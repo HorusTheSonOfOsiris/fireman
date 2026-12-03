@@ -5,7 +5,7 @@ from typing import Annotated, Literal, Self
 from pydantic import AfterValidator, BaseModel, ConfigDict, Discriminator, Field, model_validator
 
 from fireman.model.types import NameT
-from fireman.util.validators import disjoint_validator, not_self_member, unique_validator
+from fireman.util.validators import MAX_MEMBERS, disjoint_validator, not_self_member, unique_validator
 
 
 class _BaseGroup(BaseModel):
@@ -21,17 +21,17 @@ class _BaseGroup(BaseModel):
 
     Attributes:
         name: Name of the group.
-        include: 1 to 100 unique names of objects or groups of the same kind.
-        exclude: 0 to 100 unique names of objects or groups of the same kind,
+        include: 1 to 512 unique names of objects or groups of the same kind.
+        exclude: 0 to 512 unique names of objects or groups of the same kind,
             removed from what ``include`` matches. Defaults to none.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     name: NameT
-    include: Annotated[tuple[NameT, ...], Field(min_length=1, max_length=100), AfterValidator(unique_validator)]
+    include: Annotated[tuple[NameT, ...], Field(min_length=1, max_length=MAX_MEMBERS), AfterValidator(unique_validator)]
     exclude: Annotated[
-        tuple[NameT, ...], Field(default_factory=tuple, max_length=100), AfterValidator(unique_validator)
+        tuple[NameT, ...], Field(default_factory=tuple, max_length=MAX_MEMBERS), AfterValidator(unique_validator)
     ]
 
     @model_validator(mode="after")
@@ -48,8 +48,8 @@ class AddressGroup(_BaseGroup):
 
     Attributes:
         name: Name of the group.
-        include: 1 to 100 unique address names it matches.
-        exclude: 0 to 100 unique address names taken back out. Defaults to none.
+        include: 1 to 512 unique address names it matches.
+        exclude: 0 to 512 unique address names taken back out. Defaults to none.
         kind: Always ``"address"``.
     """
 
@@ -61,8 +61,8 @@ class ServiceGroup(_BaseGroup):
 
     Attributes:
         name: Name of the group.
-        include: 1 to 100 unique service names it matches.
-        exclude: 0 to 100 unique service names taken back out. Defaults to none.
+        include: 1 to 512 unique service names it matches.
+        exclude: 0 to 512 unique service names taken back out. Defaults to none.
         kind: Always ``"service"``.
     """
 

@@ -49,8 +49,13 @@ def parse_services(bdd: BDD, services: Iterable[str]) -> BDDFunction:
             proto = bdd.range("protocol", *_protocol(protocol))
             if rest.startswith("type "):
                 node |= proto & bdd.range("port", *parse_icmp(rest))
-            else:
-                node |= proto & bdd.range("port", *_span(rest))
+                continue
+            ports, found, source_ports = f" {rest}".partition(" sport ")
+            if ports.strip():
+                proto &= bdd.range("port", *_span(ports.strip()))
+            if found:
+                proto &= bdd.range("sport", *_span(source_ports))
+            node |= proto
     return node
 
 

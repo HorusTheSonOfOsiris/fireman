@@ -40,13 +40,13 @@ the compiled rules:
 
 **Sources and destinations**
 : `ANY`, a name visible from `firewall` (its own objects first, then global
-  ones, as in its rules), or an address literal such as `"10.1.2.3"` or
-  `"10.1.0.0/16"`. A name wins over a literal that looks the same.
+ones, as in its rules), or an address literal such as `"10.1.2.3"` or
+`"10.1.0.0/16"`. A name wins over a literal that looks the same.
 
 **Services**
 : `ANY`, a visible service name, or a service entry: `tcp(443)`,
-  `udp(53)`, `tcp(8000, 8080)`, `icmp(8)`, `icmp(3, 4)`, or any
-  `PortEntry`, `IcmpEntry` or `ProtocolEntry` model.
+`tcp(443, source_ports=(1024, 65535))`, `udp(53)`, `tcp(8000, 8080)`, `icmp(8)`, `icmp(3, 4)`, or any
+`PortEntry`, `IcmpEntry` or `ProtocolEntry` model.
 
 Each list is a union, and the three are intersected, just like a rule. Wrap the
 result in `TrafficRule(action, traffic)` to get a request the policy can
@@ -74,30 +74,30 @@ one `ValueError`, one `field: message` line per value:
 
 **Granted**
 : `Decision(rule, traffic)` entries for the parts of the request that
-  already get the action, one per deciding rule.
+already get the action, one per deciding rule.
 
 **Missing**
 : The same for the parts that don't. `rule` is `RuleId()` for the implicit
-  deny, and `None` for traffic no rule decides (only with
-  `implicit_deny=False`).
+deny, and `None` for traffic no rule decides (only with
+`implicit_deny=False`).
 
 **Options**
 : Ways to grant the missing part, best first: whole request granted, then
-  fewest overrides, then widen before insert, then policy order. Empty when
-  nothing is missing.
+fewest overrides, then widen before insert, then policy order. Empty when
+nothing is missing.
 
 Each option is an `Insert` or a `Widen` model, told apart by `kind` or with
 `match`:
 
 **`Insert(after, before)`**
 : Add a new rule anywhere between rule `after` and rule `before`; every spot
-  in that band has the same effect. `after=None` is the top, `before=None` the
-  end.
+in that band has the same effect. `after=None` is the top, `before=None` the
+end.
 
 **`Widen(rule)`**
 : Add the request's sources, destinations and services to an existing rule
-  with the same action. Only offered when that adds no traffic beyond the
-  request, and never for an empty rule or one with a negated list.
+with the same action. Only offered when that adds no traffic beyond the
+request, and never for an empty rule or one with a negated list.
 
 Both carry `overrides`, the explicit rules that would lose traffic to the
 change (check these: overriding a deny opens what someone closed), and `left`,

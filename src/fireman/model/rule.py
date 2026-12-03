@@ -6,7 +6,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StrictBool, S
 
 from fireman.model.service_object import ServiceRefT
 from fireman.model.types import ActionT, NameT, RuleRefsT
-from fireman.util.validators import not_negated_any, unique_validator
+from fireman.util.validators import MAX_MEMBERS, not_negated_any, unique_validator
 
 
 class Rule(BaseModel):
@@ -49,7 +49,9 @@ class Rule(BaseModel):
     description: Annotated[StrictStr, Field(max_length=1024)] = ""
     sources: RuleRefsT
     destinations: RuleRefsT
-    services: Annotated[tuple[ServiceRefT, ...], Field(min_length=1, max_length=100), AfterValidator(unique_validator)]
+    services: Annotated[
+        tuple[ServiceRefT, ...], Field(min_length=1, max_length=MAX_MEMBERS), AfterValidator(unique_validator)
+    ]
     source_negate: StrictBool = False
     destination_negate: StrictBool = False
     service_negate: StrictBool = False

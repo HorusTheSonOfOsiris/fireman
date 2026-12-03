@@ -12,14 +12,14 @@ if TYPE_CHECKING:
     from fireman.bdd import BDD
 
 
-def tcp(lo: int, hi: int | None = None) -> m.PortEntry:
-    """TCP ports ``lo`` to ``hi``, or just ``lo`` when ``hi`` is left out."""
-    return m.PortEntry(protocol=6, ports=(lo, lo if hi is None else hi))
+def tcp(lo: int, hi: int | None = None, *, source_ports: tuple[int, int] | None = None) -> m.PortEntry:
+    """TCP ports ``lo`` to ``hi``, or just ``lo`` when ``hi`` is left out; any source port unless given."""
+    return m.PortEntry(protocol=6, ports=(lo, lo if hi is None else hi), source_ports=source_ports)
 
 
-def udp(lo: int, hi: int | None = None) -> m.PortEntry:
-    """UDP ports ``lo`` to ``hi``, or just ``lo`` when ``hi`` is left out."""
-    return m.PortEntry(protocol=17, ports=(lo, lo if hi is None else hi))
+def udp(lo: int, hi: int | None = None, *, source_ports: tuple[int, int] | None = None) -> m.PortEntry:
+    """UDP ports ``lo`` to ``hi``, or just ``lo`` when ``hi`` is left out; any source port unless given."""
+    return m.PortEntry(protocol=17, ports=(lo, lo if hi is None else hi), source_ports=source_ports)
 
 
 def icmp(icmp_type: int | None = None, icmp_code: int | None = None) -> m.IcmpEntry:
