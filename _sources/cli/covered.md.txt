@@ -1,9 +1,14 @@
-# fireman covered
+---
+description: >-
+  Check whether traffic is already allowed or blocked by a firewall policy, and which rules decide it, with fireman covered. Works in scripts.
+---
+
+# fireman covered: is this traffic already allowed?
 
 `covered` answers "is this already allowed?" (or blocked). For each request it
 tells you whether the policy gives all of that traffic the action you want, and
 which rules decide each part. The exit code carries the answer, so it works as
-a check in scripts. It takes exactly the same inputs as {doc}`place`, and
+a check in scripts. It takes exactly the same inputs as {doc}`fireman place <place>`, and
 compiles only the chosen policy.
 
 ## Synopsis
@@ -158,7 +163,7 @@ echo $?
 
 Two requests are not covered, so the exit code is 1. `admin-ssh` shows how
 `dmz-hosts` resolves: the DMZ minus the three global web servers, as prefixes.
-Run {doc}`place` with the same file to see how to fix the other two.
+Run {doc}`fireman place <place>` with the same file to see how to fix the other two.
 
 ## Common errors
 

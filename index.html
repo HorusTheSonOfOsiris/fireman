@@ -2,7 +2,9 @@
 <html lang="en" data-accent-color="violet" data-content_root="./">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>fireman 0.3.0</title><link rel="shortcut icon" href="_static/fireman-mark.svg"/><link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="next" title="Concepts" href="concepts.html" /><script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find shadowed and redundant firewall rules - fireman 0.3.0</title><link rel="shortcut icon" href="_static/fireman-mark.svg"/><link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="next" title="How firewall rule analysis works" href="concepts.html" />
+      <link rel="canonical" href="https://horusthesonofosiris.github.io/fireman/" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="_static/pygments.css?v=e1a1ceaf" />
@@ -20,7 +22,11 @@
 }
 </style>
     
-  <meta property="og:type" content="website"/><meta property="og:title" content="FIREMAN (FIREwall Modelling and ANalysis)"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://horusthesonofosiris.github.io/fireman/"/>
+  <meta property="og:title" content="Find shadowed and redundant firewall rules"/>
+    <meta name="description" content="Fireman finds shadowed, redundant and correlated firewall rules in policies written in its YAML or JSON format. A Python CLI and library."/>
+    <meta property="og:description" content="Fireman finds shadowed, redundant and correlated firewall rules in policies written in its YAML or JSON format. A Python CLI and library."/>
     <meta name="twitter:card" content="summary"/>
   </head>
 <body><div class="sy-head">
@@ -129,7 +135,7 @@ data-aria-dark="Switch to auto color mode">
         <span>/</span>
         <meta itemprop="position" content="1" />
       </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-        <strong itemprop="name">FIREMAN (FIREwall Modelling and ANalysis)</strong>
+        <strong itemprop="name">Find shadowed and redundant firewall rules</strong>
         <meta itemprop="position" content="2" />
       </li></ol>
     <div class="xl:hidden ml-1">
@@ -141,13 +147,49 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><div class="flex flex-col break-words justify-between">
       <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
-  <article class="yue" role="main">
-          <section id="fireman-firewall-modelling-and-analysis">
-<h1>FIREMAN (FIREwall Modelling and ANalysis)<a class="headerlink" href="#fireman-firewall-modelling-and-analysis" title="Link to this heading">#</a></h1>
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://horusthesonofosiris.github.io/fireman/_sources/index.md.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://horusthesonofosiris.github.io/fireman/_sources/index.md.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://horusthesonofosiris.github.io/fireman/_sources/index.md.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:markdown"></iconify-icon>
+            <span>View as Markdown</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//horusthesonofosiris.github.io/fireman/_sources/index.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//horusthesonofosiris.github.io/fireman/_sources/index.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="find-shadowed-and-redundant-firewall-rules">
+<h1>Find shadowed and redundant firewall rules<a class="headerlink" href="#find-shadowed-and-redundant-firewall-rules" title="Link to this heading">#</a></h1>
 <p>Fireman reads your firewall policies and points at the rules that don’t do what
-they seem to. It follows the FIREMAN paper: each policy is walked in order with
-every rule turned into an exact set of packets, so overlaps between address
-ranges, groups, port ranges and negated fields are worked out, never guessed.</p>
+they seem to. It follows the FIREMAN (FIREwall Modelling and ANalysis) paper:
+each policy is walked in order with every rule turned into an exact set of
+packets, so overlaps between address ranges, groups, port ranges and negated
+fields are worked out, never guessed.</p>
 <p>For each rule it can report:</p>
 <dl class="simple myst">
 <dt><strong>Shadowed</strong></dt><dd><p>The rule never fires, and earlier rules give some of its traffic the other
@@ -370,7 +412,7 @@ something is off.</p>
     <a href="concepts.html">
       <div class="page-info">
         <span>Next</span>
-        <div class="title">Concepts</div>
+        <div class="title">How firewall rule analysis works</div>
       </div>
       <i class="i-lucide chevron-right"></i>
     </a>

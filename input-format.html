@@ -2,7 +2,9 @@
 <html lang="en" data-accent-color="violet" data-content_root="./">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Input format - fireman 0.3.0</title><link rel="shortcut icon" href="_static/fireman-mark.svg"/><link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="next" title="Command line" href="cli/index.html" /><link rel="prev" title="Concepts" href="concepts.html" /><script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Input format - fireman 0.3.0</title><link rel="shortcut icon" href="_static/fireman-mark.svg"/><link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="next" title="Command line" href="cli/index.html" /><link rel="prev" title="How firewall rule analysis works" href="concepts.html" />
+      <link rel="canonical" href="https://horusthesonofosiris.github.io/fireman/input-format.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="_static/pygments.css?v=e1a1ceaf" />
@@ -20,7 +22,11 @@
 }
 </style>
     
-  <meta property="og:type" content="website"/><meta property="og:title" content="Input format"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://horusthesonofosiris.github.io/fireman/input-format.html"/>
+  <meta property="og:title" content="Input format"/>
+    <meta name="description" content="The YAML and JSON format Fireman reads: firewalls, policies, rules, address and service objects and groups, and the errors strict loading reports."/>
+    <meta property="og:description" content="The YAML and JSON format Fireman reads: firewalls, policies, rules, address and service objects and groups, and the errors strict loading reports."/>
     <meta name="twitter:card" content="summary"/>
   </head>
 <body><div class="sy-head">
@@ -159,7 +165,42 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><div class="flex flex-col break-words justify-between">
       <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
-  <article class="yue" role="main">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://horusthesonofosiris.github.io/fireman/_sources/input-format.md.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://horusthesonofosiris.github.io/fireman/_sources/input-format.md.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://horusthesonofosiris.github.io/fireman/_sources/input-format.md.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:markdown"></iconify-icon>
+            <span>View as Markdown</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//horusthesonofosiris.github.io/fireman/_sources/input-format.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//horusthesonofosiris.github.io/fireman/_sources/input-format.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
           <section id="input-format">
 <h1>Input format<a class="headerlink" href="#input-format" title="Link to this heading">#</a></h1>
 <p>Fireman reads YAML or JSON files, chosen by suffix (<code class="docutils literal notranslate"><span class="pre">.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">.yml</span></code> or <code class="docutils literal notranslate"><span class="pre">.json</span></code>).
@@ -858,7 +899,7 @@ follow once they are fixed.</p>
     <a href="concepts.html">
       <i class="i-lucide chevron-left"></i>
       <div class="page-info">
-        <span>Previous</span><div class="title">Concepts</div></div>
+        <span>Previous</span><div class="title">How firewall rule analysis works</div></div>
     </a>
   </div><div class="navigation-next">
     <a href="cli/index.html">

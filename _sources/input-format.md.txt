@@ -1,3 +1,8 @@
+---
+description: >-
+  The YAML and JSON format Fireman reads: firewalls, policies, rules, address and service objects and groups, and the errors strict loading reports.
+---
+
 # Input format
 
 Fireman reads YAML or JSON files, chosen by suffix (`.yaml`, `.yml` or `.json`).
@@ -55,7 +60,7 @@ A firewall with no sections and a policy with no rules are kept, empty.
 Repeating a firewall name in one file, or a policy name in one firewall, is an
 error; the same name in another file is merged, as above.
 
-See {doc}`concepts` for how a firewall's own objects override global ones.
+See {doc}`Concepts <concepts>` for how a firewall's own objects override global ones.
 
 ### Names
 

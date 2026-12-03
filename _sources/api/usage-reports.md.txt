@@ -31,7 +31,7 @@ it, and returns a `NameUsage` model:
 **Scope**
 : The scope that defines the name: the firewall if it has its own object of
   that name, else `None` for global. Lookup works as in rules (see
-  {doc}`../concepts`): `of(None, name)` looks globally, `of("edge", name)`
+  {doc}`Concepts <../concepts>`): `of(None, name)` looks globally, `of("edge", name)`
   looks from `edge`.
 
 **Kind**

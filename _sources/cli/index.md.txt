@@ -1,3 +1,8 @@
+---
+description: >-
+  Command line reference for Fireman: load firewall policies, find shadowed and redundant rules, check coverage and place new rules.
+---
+
 # Command line
 
 The `fireman` command works in two steps: `fireman load` reads your files once,
@@ -28,13 +33,13 @@ fireman covered --firewall edge --policy inbound \
 {doc}`list`
 : List the firewalls, policies and rules a workspace holds.
 
-{doc}`classify`
+{doc}`fireman classify <classify>`
 : Report shadowed, redundant, correlated, generalization and empty rules.
 
-{doc}`place`
+{doc}`fireman place <place>`
 : Show where a new rule would go, or which rule to widen.
 
-{doc}`covered`
+{doc}`fireman covered <covered>`
 : Check whether a policy already gives some traffic the action you want.
 
 {doc}`usage`
@@ -72,7 +77,7 @@ Run `fireman load` again to pick up the change.
 ## How `load` and `classify` fit together
 
 `classify` keeps a findings cache next to the workspaces, keyed by a digest of
-each firewall (see {doc}`../concepts`). Only firewalls whose digest is not
+each firewall (see {doc}`Concepts <../concepts>`). Only firewalls whose digest is not
 cached are compiled, one at a time, each in a fresh BDD manager.
 
 ```mermaid
@@ -184,9 +189,9 @@ Errors go to stderr, results to stdout.
 
 load
 list
-classify
-place
-covered
+fireman classify <classify>
+fireman place <place>
+fireman covered <covered>
 usage
 cache
 ```

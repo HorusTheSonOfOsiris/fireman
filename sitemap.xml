@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://horusthesonofosiris.github.io/fireman/</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/classify-cache.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/compiling.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/loading.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/placement.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/bdd.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/core.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/load.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/logging.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/model.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/report.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/store.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/traffic-sets.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/usage-reports.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/cli/</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/cli/cache.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/cli/classify.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/cli/covered.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/cli/list.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/cli/load.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/cli/place.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/cli/usage.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/concepts.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/extending/</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/extending/csv-example.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/extending/resources.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/extending/sources.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/extending/xml-example.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/input-format.html</loc></url>
+</urlset>

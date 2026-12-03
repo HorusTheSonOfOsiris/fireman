@@ -1,9 +1,15 @@
-# FIREMAN (FIREwall Modelling and ANalysis)
+---
+description: >-
+  Fireman finds shadowed, redundant and correlated firewall rules in policies written in its YAML or JSON format. A Python CLI and library.
+---
+
+# Find shadowed and redundant firewall rules
 
 Fireman reads your firewall policies and points at the rules that don't do what
-they seem to. It follows the FIREMAN paper: each policy is walked in order with
-every rule turned into an exact set of packets, so overlaps between address
-ranges, groups, port ranges and negated fields are worked out, never guessed.
+they seem to. It follows the FIREMAN (FIREwall Modelling and ANalysis) paper:
+each policy is walked in order with every rule turned into an exact set of
+packets, so overlaps between address ranges, groups, port ranges and negated
+fields are worked out, never guessed.
 
 For each rule it can report:
 
@@ -97,7 +103,7 @@ last line goes to stderr: how many firewalls `classify` took from its cache.
 
 ## Where to go next
 
-{doc}`concepts`
+{doc}`Concepts <concepts>`
 : How Fireman walks a policy, what each anomaly means exactly, and how names
 and workspaces work. Read this first.
 
@@ -118,7 +124,7 @@ something is off.
 :hidden:
 :maxdepth: 2
 
-concepts
+Concepts <concepts>
 input-format
 cli/index
 api/index
