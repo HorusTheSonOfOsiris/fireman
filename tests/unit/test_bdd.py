@@ -32,11 +32,11 @@ def test_size_invalid(field: str, value: object, error_type: str) -> None:
 
 def test_axis_bits(bdd: BDD) -> None:
     """Each axis has its documented width."""
-    assert bdd.axis_bits == {"src": 32, "dst": 32, "port": 16, "protocol": 8}
+    assert bdd.axis_bits == {"src": 32, "dst": 32, "sport": 16, "port": 16, "protocol": 8}
     assert {axis: len(fns) for axis, fns in bdd.access_functions.items()} == bdd.axis_bits
 
 
-@pytest.mark.parametrize(("axis", "bits"), [("src", 32), ("dst", 32), ("port", 16), ("protocol", 8)])
+@pytest.mark.parametrize(("axis", "bits"), [("src", 32), ("dst", 32), ("sport", 16), ("port", 16), ("protocol", 8)])
 def test_full_range(bdd: BDD, axis: str, bits: int) -> None:
     """The full range runs from 0 to the largest value of the axis."""
     assert bdd.full_range(axis) == (0, (1 << bits) - 1)
