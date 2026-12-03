@@ -88,9 +88,9 @@ may be named `global`, since that names the global scope in error messages.
 | `name`               | name    | none    | unique in the policy                                           |
 | `action`             | string  |         | required, `accept` or `deny`                                   |
 | `description`        | string  | `""`    | up to 1024 characters                                          |
-| `sources`            | list    |         | required, 1 to 100 unique address values                       |
-| `destinations`       | list    |         | required, 1 to 100 unique address values                       |
-| `services`           | list    |         | required, 1 to 100 unique service values                       |
+| `sources`            | list    |         | required, 1 to 512 unique address values                       |
+| `destinations`       | list    |         | required, 1 to 512 unique address values                       |
+| `services`           | list    |         | required, 1 to 512 unique service values                       |
 | `source_negate`      | boolean | `false` | match every source except `sources`                            |
 | `destination_negate` | boolean | `false` | match every destination except `destinations`                  |
 | `service_negate`     | boolean | `false` | match every service except `services`                          |
@@ -151,7 +151,7 @@ addresses:
 | Field    | Type | Notes                                                                      |
 | -------- | ---- | -------------------------------------------------------------------------- |
 | `name`   | name | required                                                                   |
-| `values` | list | required, 1 to 100 IPv4 addresses (`10.0.0.1`) or networks (`10.0.0.0/24`) |
+| `values` | list | required, 1 to 512 IPv4 addresses (`10.0.0.1`) or networks (`10.0.0.0/24`) |
 
 ## FQDNs
 
@@ -173,7 +173,7 @@ fqdns:
 | ------------- | -------- | ------- | ---------------------------------------------------- |
 | `name`        | name     |         | required                                             |
 | `fqdn`        | string   |         | required, a hostname such as `updates.example.com`   |
-| `addresses`   | list     |         | required, 1 to 100 IPv4 addresses or networks        |
+| `addresses`   | list     |         | required, 1 to 512 IPv4 addresses or networks        |
 | `resolved_at` | datetime | none    | when the addresses were taken; must carry a timezone |
 
 The `fqdn` needs at least two labels of letters, digits and hyphens (1 to 63
@@ -198,7 +198,7 @@ services:
 | Field     | Type | Notes                                          |
 | --------- | ---- | ---------------------------------------------- |
 | `name`    | name | required                                       |
-| `entries` | list | required, 1 to 100 [entries](#service-entries) |
+| `entries` | list | required, 1 to 512 [entries](#service-entries) |
 
 ### Service entries
 
@@ -266,8 +266,8 @@ groups:
 | --------- | ------ | ------- | -------------------------------- |
 | `name`    | name   |         | required                         |
 | `kind`    | string |         | required, `address` or `service` |
-| `include` | list   |         | required, 1 to 100 unique names  |
-| `exclude` | list   | `[]`    | up to 100 unique names           |
+| `include` | list   |         | required, 1 to 512 unique names  |
+| `exclude` | list   | `[]`    | up to 512 unique names           |
 
 The names must be objects or groups of the group's own kind (FQDN objects count
 as addresses). A group can't name itself, a name can't be in both lists, groups
