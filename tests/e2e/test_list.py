@@ -118,7 +118,7 @@ def test_list_rules_expand(cli_runner: CliRunner, tmp_path: Path):
     body = [row for row in _rows(result.output) if row[0].isdigit()]
     assert body == [
         ["1", "web", "accept", "any", "any", "web"],
-        ["2", "", "deny", "not lan", "any", "tcp 443 from 53"],
+        ["2", "", "deny", "not lan", "any", "tcp 443 sport 53"],
     ]
 
 

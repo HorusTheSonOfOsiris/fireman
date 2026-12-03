@@ -44,7 +44,7 @@ class FormattedTraffic:
         destinations: Destination networks in CIDR form, e.g. ``"192.168.1.0/30"``.
         services: Protocol names (numbers if unnamed), optionally with ports or ICMP
             types and codes, e.g. ``"tcp"``, ``"tcp 80"`` or ``"icmp type 3 code 3"``.
-            A source port limit follows as ``from``, e.g. ``"tcp 80 from 1024-65535"``.
+            A source port limit follows as ``sport``, e.g. ``"tcp 80 sport 1024-65535"``.
     """
 
     sources: tuple[str, ...]
@@ -60,8 +60,8 @@ class TrafficFormatter:
     knows the number. A protocol that matches every port is shown alone (``"tcp"``,
     ``"gre"``), and neighbouring ones that are neither ICMP nor port-based collapse
     into numeric ranges like ``"50-51"``. Otherwise ICMP reads ``"icmp type 8 code 0"``
-    and port protocols ``"tcp 80"`` or ``"tcp 80-443"``, followed by ``"from N-M"``
-    when only some source ports match (``"tcp from 53"`` if every destination port
+    and port protocols ``"tcp 80"`` or ``"tcp 80-443"``, followed by ``"sport N-M"``
+    when only some source ports match (``"tcp sport 53"`` if every destination port
     does). If everything matches, the services are just ``ANY``.
 
     Attributes:
@@ -158,7 +158,7 @@ class TrafficFormatter:
             heads = [f"{name} {span(lo, hi)}" for lo, hi in ports]
         if sports == full:
             return heads
-        return [f"{head} from {span(lo, hi)}" for head in heads for lo, hi in sports]
+        return [f"{head} sport {span(lo, hi)}" for head in heads for lo, hi in sports]
 
     def set(self, node: BDDFunction) -> list[FormattedTraffic]:
         """Format a whole BDD set as a short list of rows.

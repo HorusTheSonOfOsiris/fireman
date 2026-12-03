@@ -70,15 +70,15 @@ def tcp_from(ports: tuple[int, int], source_ports: tuple[int, int]) -> PortEntry
 @pytest.mark.parametrize(
     ("services", "expected"),
     [
-        ([tcp_from((80, 80), (1024, 65535))], ("tcp 80 from 1024-65535",)),
-        ([tcp_from((0, 65535), (53, 53))], ("tcp from 53",)),
+        ([tcp_from((80, 80), (1024, 65535))], ("tcp 80 sport 1024-65535",)),
+        ([tcp_from((0, 65535), (53, 53))], ("tcp sport 53",)),
         ([tcp_from((80, 80), (0, 65535))], ("tcp 80",)),
         ([tcp_from((80, 80), (0, 99)), tcp_from((80, 80), (100, 65535))], ("tcp 80",)),
-        ([TCP80, tcp_from((80, 90), (53, 53))], ("tcp 80 from 0-52", "tcp 80 from 54-65535", "tcp 80-90 from 53")),
+        ([TCP80, tcp_from((80, 90), (53, 53))], ("tcp 80 sport 0-52", "tcp 80 sport 54-65535", "tcp 80-90 sport 53")),
     ],
 )
 def test_source_ports(bdd: BDD, services: list, expected: tuple):
-    """Source ports read as ``from``; parts with the same destination ports print once."""
+    """Source ports read as ``sport``; parts with the same destination ports print once."""
     assert fmt(bdd, [A], [X], services) == [row(("10.0.0.0/24",), ("192.168.1.1/32",), expected)]
 
 
