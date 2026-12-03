@@ -1,6 +1,6 @@
 [project]
 name = "fireman"
-version = "0.3.0"
+version = "0.4.0"
 description = "Python CLI and library to find shadowed, redundant, correlated and generalizing firewall rules, and where new rules belong. Based on the FIREMAN paper."
 readme = "README.md"
 license = "AGPL-3.0-only"

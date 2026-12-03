@@ -2,6 +2,21 @@
 
 <!-- version list -->
 
+## v0.4.0 (2026-12-03)
+
+### Documentation
+
+- Help search engines find Fireman by the problems it solves
+  ([#20](https://github.com/HorusTheSonOfOsiris/fireman/pull/20),
+  [`3cdb7c1`](https://github.com/HorusTheSonOfOsiris/fireman/commit/3cdb7c190d9b8bed3e0506260fde893c566135e3))
+
+### Features
+
+- Match source ports and raise the member limit to 512
+  ([#21](https://github.com/HorusTheSonOfOsiris/fireman/pull/21),
+  [`d6d2d3f`](https://github.com/HorusTheSonOfOsiris/fireman/commit/d6d2d3f4961d9a7d9688258b635426ec735b1da5))
+
+
 ## v0.3.0 (2026-12-02)
 
 ### Features
