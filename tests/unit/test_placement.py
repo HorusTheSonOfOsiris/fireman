@@ -82,6 +82,16 @@ def test_no_widen_of_negated_rule(bdd: BDD):
     assert any(isinstance(o, Widen) for o in plain.options)
 
 
+def test_widen_with_source_ports(bdd: BDD):
+    """A widen adds the request's entry, source ports and all, without opening them to the rule's other ports."""
+    rule = http(bdd, "10.0.0.0/8")
+    request = TrafficRule("accept", traffic(bdd, ["10.0.0.0/8"], [ANY], tcp(443, source_ports=(1024, 65535))))
+    placement = CompiledPolicy(bdd=bdd, rules=(rule,)).place(request)
+    assert Widen(rule=R(1), overrides=(), left=()) in placement.options
+    widened = rule.traffic.widen(request.traffic)
+    assert widened == rule.traffic | request.traffic
+
+
 def test_undecided_traffic_without_implicit_deny(bdd: BDD):
     """Without an implicit deny, undecided traffic has no deciding rule and still gets a band at the end."""
     request = http(bdd, "10.0.0.0/8")
