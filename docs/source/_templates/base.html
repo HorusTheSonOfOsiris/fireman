@@ -1,0 +1,10 @@
+{% extends "!base.html" %}
+
+{#- The theme titles the home page with html_title alone; lead with its heading, like every other page.
+    The robots tag sits here because the theme's page layouts replace the extrahead block. #}
+{%- block htmltitle %}
+  <title>{{ title|striptags|e }} - {{ docstitle|striptags|e }}</title>
+  {%- if docs_preview %}
+  <meta name="robots" content="noindex">
+  {%- endif %}
+{%- endblock %}
