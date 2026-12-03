@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="violet" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Traffic sets by hand - fireman 0.3.0</title>
+  <meta name="robots" content="noindex"><link rel="shortcut icon" href="../_static/fireman-mark.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Usage and reports" href="usage-reports.html" /><link rel="prev" title="Placing and checking requests" href="placement.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="Traffic sets by hand"/>
+    <meta name="twitter:card" content="summary"/>
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/fireman-lockup-light.svg" alt="fireman" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/fireman-lockup-dark.svg" alt="fireman" height="28" loading="lazy" />
+      <strong>fireman</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials"></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../concepts.html">Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../input-format.html">Input format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli/index.html">Command line</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../cli/load.html">fireman load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/list.html">fireman list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/classify.html">fireman classify</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/place.html">fireman place</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/covered.html">fireman covered</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/usage.html">fireman usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli/cache.html">fireman cache</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Python API</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="loading.html">Loading an estate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compiling.html">Compiling and classifying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="classify-cache.html">Classifying with the cache</a></li>
+<li class="toctree-l2"><a class="reference internal" href="placement.html">Placing and checking requests</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Traffic sets by hand</a></li>
+<li class="toctree-l2"><a class="reference internal" href="usage-reports.html">Usage and reports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reference/index.html">Reference</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/fireman.html">fireman</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/load.html">fireman.load</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/model.html">fireman.model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/core.html">fireman.core</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/bdd.html">fireman.bdd</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/report.html">fireman.report</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/store.html">fireman.store</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/logging.html">fireman.logging</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../extending/index.html">Extending</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../extending/resources.html">Resources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../extending/sources.html">Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../extending/csv-example.html">Example: CSV exports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../extending/xml-example.html">Example: an XML export</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#building-sets">Building sets</a></li>
+<li><a class="reference internal" href="#combining-and-inspecting">Combining and inspecting</a></li>
+<li><a class="reference internal" href="#a-policy-with-no-inventory">A policy with no inventory</a></li>
+<li><a class="reference internal" href="#output">Output</a></li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">fireman</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">Python API</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Traffic sets by hand</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <section id="traffic-sets-by-hand">
+<h1>Traffic sets by hand<a class="headerlink" href="#traffic-sets-by-hand" title="Link to this heading">#</a></h1>
+<p>Under every rule, request and object is a <code class="docutils literal notranslate"><span class="pre">TrafficSet</span></code>: an exact set of
+packets, stored as one BDD over five axes (source and destination address,
+source and destination port, protocol). You can build and combine sets yourself, and even walk a
+policy that never came from an inventory. That is handy for tests, for
+rules from a source Fireman can’t read, and for questions the CLI doesn’t ask.</p>
+<p>The full script is below; it reads no files.</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">traffic_sets.py</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="sd">"""Traffic sets by hand: build, combine and inspect them, then walk a policy with no inventory."""</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">ipaddress</span><span class="w"> </span><span class="kn">import</span> <span class="n">IPv4Address</span><span class="p">,</span> <span class="n">IPv4Network</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="kn">import</span><span class="w"> </span><span class="nn">click</span>
+</span><span data-line="7">
+</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">fireman</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span data-line="9">    <span class="n">ANY</span><span class="p">,</span>
+</span><span data-line="10">    <span class="n">ICMP_ANY</span><span class="p">,</span>
+</span><span data-line="11">    <span class="n">TCP_ANY</span><span class="p">,</span>
+</span><span data-line="12">    <span class="n">UDP_ANY</span><span class="p">,</span>
+</span><span data-line="13">    <span class="n">BDDManager</span><span class="p">,</span>
+</span><span data-line="14">    <span class="n">CompiledPolicy</span><span class="p">,</span>
+</span><span data-line="15">    <span class="n">TrafficRule</span><span class="p">,</span>
+</span><span data-line="16">    <span class="n">icmp</span><span class="p">,</span>
+</span><span data-line="17">    <span class="n">report</span><span class="p">,</span>
+</span><span data-line="18">    <span class="n">tcp</span><span class="p">,</span>
+</span><span data-line="19">    <span class="n">traffic</span><span class="p">,</span>
+</span><span data-line="20">    <span class="n">udp</span><span class="p">,</span>
+</span><span data-line="21"><span class="p">)</span>
+</span><span data-line="22"><span class="kn">from</span><span class="w"> </span><span class="nn">fireman.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Insert</span><span class="p">,</span> <span class="n">ProtocolEntry</span><span class="p">,</span> <span class="n">RuleId</span><span class="p">,</span> <span class="n">TrafficSet</span><span class="p">,</span> <span class="n">Widen</span>
+</span><span data-line="23">
+</span><span data-line="24">
+</span><span data-line="25"><span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">traffic_set</span><span class="p">:</span> <span class="n">TrafficSet</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="26"><span class="w">    </span><span class="sd">"""Print a set as formatted rows, or say it is empty."""</span>
+</span><span data-line="27">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">:"</span><span class="p">)</span>
+</span><span data-line="28">    <span class="k">if</span> <span class="n">traffic_set</span><span class="o">.</span><span class="n">is_empty</span><span class="p">:</span>
+</span><span data-line="29">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"  (empty)"</span><span class="p">)</span>
+</span><span data-line="30">    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">traffic_set</span><span class="o">.</span><span class="n">rows</span><span class="p">:</span>
+</span><span data-line="31">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">sources</span><span class="p">)</span><span class="si">}</span><span class="s2"> &gt; </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">destinations</span><span class="p">)</span><span class="si">}</span><span class="s2"> : </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">services</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="32">
+</span><span data-line="33">
+</span><span data-line="34"><span class="c1"># A small manager is plenty for hand-built sets. Every set below comes from it.</span>
+</span><span data-line="35"><span class="n">bdd</span> <span class="o">=</span> <span class="n">BDDManager</span><span class="p">(</span><span class="n">nodes</span><span class="o">=</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">20</span><span class="p">,</span> <span class="n">cache</span><span class="o">=</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">16</span><span class="p">,</span> <span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="36">
+</span><span data-line="37"><span class="n">everything</span> <span class="o">=</span> <span class="n">TrafficSet</span><span class="o">.</span><span class="n">everything</span><span class="p">(</span><span class="n">bdd</span><span class="p">)</span>
+</span><span data-line="38"><span class="n">nothing</span> <span class="o">=</span> <span class="n">TrafficSet</span><span class="o">.</span><span class="n">nothing</span><span class="p">(</span><span class="n">bdd</span><span class="p">)</span>
+</span><span data-line="39"><span class="n">show</span><span class="p">(</span><span class="s2">"everything"</span><span class="p">,</span> <span class="n">everything</span><span class="p">)</span>
+</span><span data-line="40"><span class="n">show</span><span class="p">(</span><span class="s2">"nothing"</span><span class="p">,</span> <span class="n">nothing</span><span class="p">)</span>
+</span><span data-line="41">
+</span><span data-line="42"><span class="c1"># from_blocks takes validated values: ipaddress objects and service entries, or ANY.</span>
+</span><span data-line="43"><span class="n">dns</span> <span class="o">=</span> <span class="n">TrafficSet</span><span class="o">.</span><span class="n">from_blocks</span><span class="p">(</span>
+</span><span data-line="44">    <span class="n">bdd</span><span class="p">,</span>
+</span><span data-line="45">    <span class="p">[</span><span class="n">IPv4Network</span><span class="p">(</span><span class="s2">"10.1.0.0/16"</span><span class="p">)],</span>
+</span><span data-line="46">    <span class="p">[</span><span class="n">IPv4Address</span><span class="p">(</span><span class="s2">"192.168.10.53"</span><span class="p">)],</span>
+</span><span data-line="47">    <span class="p">[</span><span class="n">udp</span><span class="p">(</span><span class="mi">53</span><span class="p">),</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">53</span><span class="p">)],</span>
+</span><span data-line="48"><span class="p">)</span>
+</span><span data-line="49"><span class="n">show</span><span class="p">(</span><span class="s2">"from_blocks"</span><span class="p">,</span> <span class="n">dns</span><span class="p">)</span>
+</span><span data-line="50">
+</span><span data-line="51"><span class="c1"># traffic() parses CIDR strings for you; bind the manager once.</span>
+</span><span data-line="52"><span class="n">flow</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">traffic</span><span class="p">,</span> <span class="n">bdd</span><span class="p">)</span>
+</span><span data-line="53"><span class="n">web</span> <span class="o">=</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.0.0/16"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.0/24"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">80</span><span class="p">),</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">443</span><span class="p">))</span>
+</span><span data-line="54"><span class="n">ssh</span> <span class="o">=</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.0.0/16"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.0/24"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">22</span><span class="p">))</span>
+</span><span data-line="55"><span class="n">admin_net</span> <span class="o">=</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.5.0/24"</span><span class="p">],</span> <span class="p">[</span><span class="n">ANY</span><span class="p">],</span> <span class="n">ANY</span><span class="p">)</span>
+</span><span data-line="56"><span class="n">show</span><span class="p">(</span><span class="s2">"web | ssh"</span><span class="p">,</span> <span class="n">web</span> <span class="o">|</span> <span class="n">ssh</span><span class="p">)</span>
+</span><span data-line="57"><span class="n">show</span><span class="p">(</span><span class="s2">"web &amp; admin_net"</span><span class="p">,</span> <span class="n">web</span> <span class="o">&amp;</span> <span class="n">admin_net</span><span class="p">)</span>
+</span><span data-line="58"><span class="n">show</span><span class="p">(</span><span class="s2">"web - admin_net"</span><span class="p">,</span> <span class="n">web</span> <span class="o">-</span> <span class="n">admin_net</span><span class="p">)</span>
+</span><span data-line="59"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"(web &amp; ssh).is_empty: </span><span class="si">{</span><span class="p">(</span><span class="n">web</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">ssh</span><span class="p">)</span><span class="o">.</span><span class="n">is_empty</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="60"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"web is inside web | ssh: </span><span class="si">{</span><span class="p">(</span><span class="n">web</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">web</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">ssh</span><span class="p">))</span><span class="o">.</span><span class="n">is_empty</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="61">
+</span><span data-line="62"><span class="n">show</span><span class="p">(</span><span class="s2">"(web - admin_net).project('src')"</span><span class="p">,</span> <span class="p">(</span><span class="n">web</span> <span class="o">-</span> <span class="n">admin_net</span><span class="p">)</span><span class="o">.</span><span class="n">project</span><span class="p">(</span><span class="s2">"src"</span><span class="p">))</span>
+</span><span data-line="63"><span class="n">show</span><span class="p">(</span><span class="s2">"web.project('service')"</span><span class="p">,</span> <span class="n">web</span><span class="o">.</span><span class="n">project</span><span class="p">(</span><span class="s2">"service"</span><span class="p">))</span>
+</span><span data-line="64">
+</span><span data-line="65"><span class="c1"># widen() adds another set's values to each field, like editing a rule.</span>
+</span><span data-line="66"><span class="n">ping</span> <span class="o">=</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.2.0.0/16"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.0/24"</span><span class="p">],</span> <span class="n">icmp</span><span class="p">(</span><span class="mi">8</span><span class="p">))</span>
+</span><span data-line="67"><span class="n">show</span><span class="p">(</span><span class="s2">"web.widen(ping)"</span><span class="p">,</span> <span class="n">web</span><span class="o">.</span><span class="n">widen</span><span class="p">(</span><span class="n">ping</span><span class="p">))</span>
+</span><span data-line="68"><span class="n">show</span><span class="p">(</span><span class="s2">"web | ping (for comparison)"</span><span class="p">,</span> <span class="n">web</span> <span class="o">|</span> <span class="n">ping</span><span class="p">)</span>
+</span><span data-line="69">
+</span><span data-line="70"><span class="c1"># Whole protocols: the *_ANY constants, and ProtocolEntry for protocols without ports.</span>
+</span><span data-line="71"><span class="n">gre</span> <span class="o">=</span> <span class="n">ProtocolEntry</span><span class="p">(</span><span class="n">protocol</span><span class="o">=</span><span class="mi">47</span><span class="p">)</span>
+</span><span data-line="72"><span class="n">show</span><span class="p">(</span><span class="s2">"whole protocols to one host"</span><span class="p">,</span> <span class="n">flow</span><span class="p">([</span><span class="n">ANY</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.5"</span><span class="p">],</span> <span class="n">TCP_ANY</span><span class="p">,</span> <span class="n">UDP_ANY</span><span class="p">,</span> <span class="n">ICMP_ANY</span><span class="p">,</span> <span class="n">gre</span><span class="p">))</span>
+</span><span data-line="73">
+</span><span data-line="74"><span class="c1"># A port range with tcp(lo, hi), and one ICMP code with icmp(type, code): 3/4 is "fragmentation needed".</span>
+</span><span data-line="75"><span class="n">show</span><span class="p">(</span><span class="s2">"a port range and one ICMP code"</span><span class="p">,</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.0.0/16"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.5"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">8000</span><span class="p">,</span> <span class="mi">8080</span><span class="p">),</span> <span class="n">icmp</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)))</span>
+</span><span data-line="76">
+</span><span data-line="77"><span class="c1"># A policy with no inventory: TrafficRules in order, each with an optional RuleId.</span>
+</span><span data-line="78"><span class="n">rules</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="79">    <span class="n">TrafficRule</span><span class="p">(</span><span class="s2">"deny"</span><span class="p">,</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.5.0/24"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.0/24"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">22</span><span class="p">)),</span> <span class="nb">id</span><span class="o">=</span><span class="n">RuleId</span><span class="p">(</span><span class="n">order_id</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"no-ssh"</span><span class="p">)),</span>
+</span><span data-line="80">    <span class="n">TrafficRule</span><span class="p">(</span><span class="s2">"accept"</span><span class="p">,</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.0.0/16"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.0/24"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">22</span><span class="p">)),</span> <span class="nb">id</span><span class="o">=</span><span class="n">RuleId</span><span class="p">(</span><span class="n">order_id</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"ssh"</span><span class="p">)),</span>
+</span><span data-line="81">    <span class="n">TrafficRule</span><span class="p">(</span><span class="s2">"accept"</span><span class="p">,</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.5.0/24"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.0/24"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">22</span><span class="p">)),</span> <span class="nb">id</span><span class="o">=</span><span class="n">RuleId</span><span class="p">(</span><span class="n">order_id</span><span class="o">=</span><span class="mi">30</span><span class="p">)),</span>
+</span><span data-line="82">    <span class="n">TrafficRule</span><span class="p">(</span><span class="s2">"accept"</span><span class="p">,</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.0.0/16"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.0/24"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">80</span><span class="p">),</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">443</span><span class="p">))),</span>
+</span><span data-line="83"><span class="p">)</span>
+</span><span data-line="84"><span class="n">policy</span> <span class="o">=</span> <span class="n">CompiledPolicy</span><span class="p">(</span><span class="n">bdd</span><span class="p">,</span> <span class="n">rules</span><span class="p">)</span>
+</span><span data-line="85">
+</span><span data-line="86"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"== states"</span><span class="p">)</span>
+</span><span data-line="87"><span class="k">for</span> <span class="n">state</span> <span class="ow">in</span> <span class="n">policy</span><span class="o">.</span><span class="n">states</span><span class="p">:</span>
+</span><span data-line="88">    <span class="c1"># The fourth rule was built without an id: the walk gave it its position, order_id 4.</span>
+</span><span data-line="89">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">id</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">state</span><span class="o">.</span><span class="n">rule</span><span class="o">.</span><span class="n">action</span><span class="si">}</span><span class="s2">, fires: </span><span class="si">{</span><span class="ow">not</span><span class="w"> </span><span class="n">state</span><span class="o">.</span><span class="n">effective</span><span class="o">.</span><span class="n">is_empty</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="90">
+</span><span data-line="91"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"== classify"</span><span class="p">)</span>
+</span><span data-line="92"><span class="k">for</span> <span class="n">finding</span> <span class="ow">in</span> <span class="n">policy</span><span class="o">.</span><span class="n">classify</span><span class="p">():</span>
+</span><span data-line="93">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span>
+</span><span data-line="94">        <span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">finding</span><span class="o">.</span><span class="n">rule</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">finding</span><span class="o">.</span><span class="n">anomaly</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">, related </span><span class="si">{</span><span class="p">[</span><span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">r</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">finding</span><span class="o">.</span><span class="n">related</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="95">    <span class="p">)</span>
+</span><span data-line="96">
+</span><span data-line="97"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"== place"</span><span class="p">)</span>
+</span><span data-line="98"><span class="n">request</span> <span class="o">=</span> <span class="n">TrafficRule</span><span class="p">(</span><span class="s2">"accept"</span><span class="p">,</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.5.7"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.9"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">22</span><span class="p">)))</span>
+</span><span data-line="99"><span class="n">placement</span> <span class="o">=</span> <span class="n">policy</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+</span><span data-line="100"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  covered: </span><span class="si">{</span><span class="n">policy</span><span class="o">.</span><span class="n">is_covered</span><span class="p">(</span><span class="n">request</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="101"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  missing: </span><span class="si">{</span><span class="p">[</span><span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">decision</span><span class="o">.</span><span class="n">rule</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">decision</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">placement</span><span class="o">.</span><span class="n">missing</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="102"><span class="k">for</span> <span class="n">option</span> <span class="ow">in</span> <span class="n">placement</span><span class="o">.</span><span class="n">options</span><span class="p">:</span>
+</span><span data-line="103">    <span class="k">match</span> <span class="n">option</span><span class="p">:</span>
+</span><span data-line="104">        <span class="k">case</span> <span class="n">Insert</span><span class="p">(</span><span class="n">after</span><span class="o">=</span><span class="n">after</span><span class="p">,</span> <span class="n">before</span><span class="o">=</span><span class="n">before</span><span class="p">):</span>
+</span><span data-line="105">            <span class="n">start</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">after</span><span class="p">)</span> <span class="k">if</span> <span class="n">after</span> <span class="k">else</span> <span class="s2">"top"</span>
+</span><span data-line="106">            <span class="n">end</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">before</span><span class="p">)</span> <span class="k">if</span> <span class="n">before</span> <span class="k">else</span> <span class="s2">"end"</span>
+</span><span data-line="107">            <span class="n">where</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"insert after </span><span class="si">{</span><span class="n">start</span><span class="si">}</span><span class="s2">, before </span><span class="si">{</span><span class="n">end</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="108">        <span class="k">case</span> <span class="n">Widen</span><span class="p">(</span><span class="n">rule</span><span class="o">=</span><span class="n">rule</span><span class="p">):</span>
+</span><span data-line="109">            <span class="n">where</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"widen </span><span class="si">{</span><span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">rule</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="110">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">where</span><span class="si">}</span><span class="s2">, overrides </span><span class="si">{</span><span class="p">[</span><span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">r</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">option</span><span class="o">.</span><span class="n">overrides</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="111">
+</span><span data-line="112"><span class="c1"># universe limits the traffic the walk starts from; without the implicit deny,</span>
+</span><span data-line="113"><span class="c1"># what no rule matches stays undecided.</span>
+</span><span data-line="114"><span class="n">lan_tcp</span> <span class="o">=</span> <span class="n">CompiledPolicy</span><span class="p">(</span><span class="n">bdd</span><span class="p">,</span> <span class="n">rules</span><span class="p">,</span> <span class="n">universe</span><span class="o">=</span><span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.0.0/16"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.0/24"</span><span class="p">],</span> <span class="n">TCP_ANY</span><span class="p">),</span> <span class="n">implicit_deny</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="115"><span class="n">show</span><span class="p">(</span><span class="s2">"undecided LAN to DMZ TCP"</span><span class="p">,</span> <span class="n">lan_tcp</span><span class="o">.</span><span class="n">states</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">residual</span><span class="p">)</span>
+</span><span data-line="116"><span class="n">coverage</span> <span class="o">=</span> <span class="n">lan_tcp</span><span class="o">.</span><span class="n">coverage</span><span class="p">(</span><span class="n">TrafficRule</span><span class="p">(</span><span class="s2">"accept"</span><span class="p">,</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.9.9"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.9"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">8080</span><span class="p">))))</span>
+</span><span data-line="117"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"tcp 8080 covered: </span><span class="si">{</span><span class="n">coverage</span><span class="o">.</span><span class="n">covered</span><span class="si">}</span><span class="s2">, missing: </span><span class="si">{</span><span class="p">[</span><span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">rule</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">coverage</span><span class="o">.</span><span class="n">missing</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+</details><section id="building-sets">
+<h2>Building sets<a class="headerlink" href="#building-sets" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
+</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">ipaddress</span><span class="w"> </span><span class="kn">import</span> <span class="n">IPv4Address</span><span class="p">,</span> <span class="n">IPv4Network</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="kn">import</span><span class="w"> </span><span class="nn">click</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">fireman</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span data-line="7">    <span class="n">ANY</span><span class="p">,</span>
+</span><span data-line="8">    <span class="n">ICMP_ANY</span><span class="p">,</span>
+</span><span data-line="9">    <span class="n">TCP_ANY</span><span class="p">,</span>
+</span><span data-line="10">    <span class="n">UDP_ANY</span><span class="p">,</span>
+</span><span data-line="11">    <span class="n">BDDManager</span><span class="p">,</span>
+</span><span data-line="12">    <span class="n">CompiledPolicy</span><span class="p">,</span>
+</span><span data-line="13">    <span class="n">TrafficRule</span><span class="p">,</span>
+</span><span data-line="14">    <span class="n">icmp</span><span class="p">,</span>
+</span><span data-line="15">    <span class="n">report</span><span class="p">,</span>
+</span><span data-line="16">    <span class="n">tcp</span><span class="p">,</span>
+</span><span data-line="17">    <span class="n">traffic</span><span class="p">,</span>
+</span><span data-line="18">    <span class="n">udp</span><span class="p">,</span>
+</span><span data-line="19"><span class="p">)</span>
+</span><span data-line="20"><span class="kn">from</span><span class="w"> </span><span class="nn">fireman.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Insert</span><span class="p">,</span> <span class="n">ProtocolEntry</span><span class="p">,</span> <span class="n">RuleId</span><span class="p">,</span> <span class="n">TrafficSet</span><span class="p">,</span> <span class="n">Widen</span>
+</span><span data-line="21">
+</span><span data-line="22">
+</span><span data-line="23"><span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">traffic_set</span><span class="p">:</span> <span class="n">TrafficSet</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="24"><span class="w">    </span><span class="sd">"""Print a set as formatted rows, or say it is empty."""</span>
+</span><span data-line="25">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">:"</span><span class="p">)</span>
+</span><span data-line="26">    <span class="k">if</span> <span class="n">traffic_set</span><span class="o">.</span><span class="n">is_empty</span><span class="p">:</span>
+</span><span data-line="27">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"  (empty)"</span><span class="p">)</span>
+</span><span data-line="28">    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">traffic_set</span><span class="o">.</span><span class="n">rows</span><span class="p">:</span>
+</span><span data-line="29">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">sources</span><span class="p">)</span><span class="si">}</span><span class="s2"> &gt; </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">destinations</span><span class="p">)</span><span class="si">}</span><span class="s2"> : </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">services</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="30">
+</span><span data-line="31">
+</span></pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># A small manager is plenty for hand-built sets. Every set below comes from it.</span>
+</span><span data-line="2"><span class="n">bdd</span> <span class="o">=</span> <span class="n">BDDManager</span><span class="p">(</span><span class="n">nodes</span><span class="o">=</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">20</span><span class="p">,</span> <span class="n">cache</span><span class="o">=</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">16</span><span class="p">,</span> <span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="n">everything</span> <span class="o">=</span> <span class="n">TrafficSet</span><span class="o">.</span><span class="n">everything</span><span class="p">(</span><span class="n">bdd</span><span class="p">)</span>
+</span><span data-line="5"><span class="n">nothing</span> <span class="o">=</span> <span class="n">TrafficSet</span><span class="o">.</span><span class="n">nothing</span><span class="p">(</span><span class="n">bdd</span><span class="p">)</span>
+</span><span data-line="6"><span class="n">show</span><span class="p">(</span><span class="s2">"everything"</span><span class="p">,</span> <span class="n">everything</span><span class="p">)</span>
+</span><span data-line="7"><span class="n">show</span><span class="p">(</span><span class="s2">"nothing"</span><span class="p">,</span> <span class="n">nothing</span><span class="p">)</span>
+</span><span data-line="8">
+</span><span data-line="9"><span class="c1"># from_blocks takes validated values: ipaddress objects and service entries, or ANY.</span>
+</span><span data-line="10"><span class="n">dns</span> <span class="o">=</span> <span class="n">TrafficSet</span><span class="o">.</span><span class="n">from_blocks</span><span class="p">(</span>
+</span><span data-line="11">    <span class="n">bdd</span><span class="p">,</span>
+</span><span data-line="12">    <span class="p">[</span><span class="n">IPv4Network</span><span class="p">(</span><span class="s2">"10.1.0.0/16"</span><span class="p">)],</span>
+</span><span data-line="13">    <span class="p">[</span><span class="n">IPv4Address</span><span class="p">(</span><span class="s2">"192.168.10.53"</span><span class="p">)],</span>
+</span><span data-line="14">    <span class="p">[</span><span class="n">udp</span><span class="p">(</span><span class="mi">53</span><span class="p">),</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">53</span><span class="p">)],</span>
+</span><span data-line="15"><span class="p">)</span>
+</span><span data-line="16"><span class="n">show</span><span class="p">(</span><span class="s2">"from_blocks"</span><span class="p">,</span> <span class="n">dns</span><span class="p">)</span>
+</span><span data-line="17">
+</span></pre></div>
+</div>
+<p>Every set is built in a <code class="docutils literal notranslate"><span class="pre">BDDManager</span></code> (see <a class="reference internal" href="compiling.html"><span class="doc">Compiling and classifying</span></a> for sizing) and
+keeps a reference to it. There are three constructors:</p>
+<dl class="simple myst">
+<dt><strong><code class="docutils literal notranslate"><span class="pre">TrafficSet.everything(bdd)</span></code></strong></dt><dd><p>All traffic.</p>
+</dd>
+<dt><strong><code class="docutils literal notranslate"><span class="pre">TrafficSet.nothing(bdd)</span></code></strong></dt><dd><p>The empty set.</p>
+</dd>
+<dt><strong><code class="docutils literal notranslate"><span class="pre">TrafficSet.from_blocks(bdd,</span> <span class="pre">sources,</span> <span class="pre">destinations,</span> <span class="pre">services)</span></code></strong></dt><dd><p>Each argument is a sequence, and the set is the union within each axis,
+intersected across axes. Sources and destinations are <code class="docutils literal notranslate"><span class="pre">IPv4Address</span></code> or
+<code class="docutils literal notranslate"><span class="pre">IPv4Network</span></code> values, services are entries (<code class="docutils literal notranslate"><span class="pre">PortEntry</span></code>, <code class="docutils literal notranslate"><span class="pre">IcmpEntry</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ProtocolEntry</span></code>). <code class="docutils literal notranslate"><span class="pre">ANY</span></code> in a sequence leaves that axis free. An empty
+sequence is an empty union, so the result is empty.</p>
+</dd>
+</dl>
+<p><code class="docutils literal notranslate"><span class="pre">from_blocks</span></code> takes values that are already validated. To write sets from
+strings, use the <code class="docutils literal notranslate"><span class="pre">traffic(bdd,</span> <span class="pre">sources,</span> <span class="pre">destinations,</span> <span class="pre">*services)</span></code> builder:
+addresses are CIDR strings parsed strictly as networks (a bare address is a
+<code class="docutils literal notranslate"><span class="pre">/32</span></code>, host bits set raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>), and services follow as arguments.
+Bind the manager once with <code class="docutils literal notranslate"><span class="pre">functools.partial</span></code>, as the script does with
+<code class="docutils literal notranslate"><span class="pre">flow</span> <span class="pre">=</span> <span class="pre">partial(traffic,</span> <span class="pre">bdd)</span></code>, and every later call reads like
+<code class="docutils literal notranslate"><span class="pre">flow([&quot;10.1.0.0/16&quot;],</span> <span class="pre">[&quot;192.168.10.0/24&quot;],</span> <span class="pre">tcp(22))</span></code>.</p>
+<p>The service builders return entries:</p>
+<dl class="simple myst">
+<dt><strong><code class="docutils literal notranslate"><span class="pre">tcp(lo,</span> <span class="pre">hi=None,</span> <span class="pre">source_ports=None)</span></code>, <code class="docutils literal notranslate"><span class="pre">udp(...)</span></code></strong></dt><dd><p>One destination port, or the range <code class="docutils literal notranslate"><span class="pre">lo</span></code> to <code class="docutils literal notranslate"><span class="pre">hi</span></code>. <code class="docutils literal notranslate"><span class="pre">source_ports=(1024,</span> <span class="pre">65535)</span></code>
+limits the source port; left out, any matches.</p>
+</dd>
+<dt><strong><code class="docutils literal notranslate"><span class="pre">icmp(icmp_type=None,</span> <span class="pre">icmp_code=None)</span></code></strong></dt><dd><p>One ICMP type, optionally one code; no arguments is all of ICMP.</p>
+</dd>
+<dt><strong><code class="docutils literal notranslate"><span class="pre">TCP_ANY</span></code>, <code class="docutils literal notranslate"><span class="pre">UDP_ANY</span></code>, <code class="docutils literal notranslate"><span class="pre">ICMP_ANY</span></code></strong></dt><dd><p>Every TCP port, every UDP port, all of ICMP.</p>
+</dd>
+<dt><strong><code class="docutils literal notranslate"><span class="pre">ProtocolEntry(protocol=N)</span></code></strong></dt><dd><p>A protocol without ports, such as GRE (47) or ESP (50).</p>
+</dd>
+<dt><strong><code class="docutils literal notranslate"><span class="pre">ANY</span></code></strong></dt><dd><p>The string <code class="docutils literal notranslate"><span class="pre">&quot;any&quot;</span></code>: every address, or every service.</p>
+</dd>
+</dl>
+<p>Fireman is IPv4 only, so IPv6 addresses and IPv6-only protocols are rejected.</p>
+</section>
+<section id="combining-and-inspecting">
+<h2>Combining and inspecting<a class="headerlink" href="#combining-and-inspecting" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># traffic() parses CIDR strings for you; bind the manager once.</span>
+</span><span data-line="2"><span class="n">flow</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">traffic</span><span class="p">,</span> <span class="n">bdd</span><span class="p">)</span>
+</span><span data-line="3"><span class="n">web</span> <span class="o">=</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.0.0/16"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.0/24"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">80</span><span class="p">),</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">443</span><span class="p">))</span>
+</span><span data-line="4"><span class="n">ssh</span> <span class="o">=</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.0.0/16"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.0/24"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">22</span><span class="p">))</span>
+</span><span data-line="5"><span class="n">admin_net</span> <span class="o">=</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.5.0/24"</span><span class="p">],</span> <span class="p">[</span><span class="n">ANY</span><span class="p">],</span> <span class="n">ANY</span><span class="p">)</span>
+</span><span data-line="6"><span class="n">show</span><span class="p">(</span><span class="s2">"web | ssh"</span><span class="p">,</span> <span class="n">web</span> <span class="o">|</span> <span class="n">ssh</span><span class="p">)</span>
+</span><span data-line="7"><span class="n">show</span><span class="p">(</span><span class="s2">"web &amp; admin_net"</span><span class="p">,</span> <span class="n">web</span> <span class="o">&amp;</span> <span class="n">admin_net</span><span class="p">)</span>
+</span><span data-line="8"><span class="n">show</span><span class="p">(</span><span class="s2">"web - admin_net"</span><span class="p">,</span> <span class="n">web</span> <span class="o">-</span> <span class="n">admin_net</span><span class="p">)</span>
+</span><span data-line="9"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"(web &amp; ssh).is_empty: </span><span class="si">{</span><span class="p">(</span><span class="n">web</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">ssh</span><span class="p">)</span><span class="o">.</span><span class="n">is_empty</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="10"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"web is inside web | ssh: </span><span class="si">{</span><span class="p">(</span><span class="n">web</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">web</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">ssh</span><span class="p">))</span><span class="o">.</span><span class="n">is_empty</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="11">
+</span><span data-line="12"><span class="n">show</span><span class="p">(</span><span class="s2">"(web - admin_net).project('src')"</span><span class="p">,</span> <span class="p">(</span><span class="n">web</span> <span class="o">-</span> <span class="n">admin_net</span><span class="p">)</span><span class="o">.</span><span class="n">project</span><span class="p">(</span><span class="s2">"src"</span><span class="p">))</span>
+</span><span data-line="13"><span class="n">show</span><span class="p">(</span><span class="s2">"web.project('service')"</span><span class="p">,</span> <span class="n">web</span><span class="o">.</span><span class="n">project</span><span class="p">(</span><span class="s2">"service"</span><span class="p">))</span>
+</span><span data-line="14">
+</span><span data-line="15"><span class="c1"># widen() adds another set's values to each field, like editing a rule.</span>
+</span><span data-line="16"><span class="n">ping</span> <span class="o">=</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.2.0.0/16"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.0/24"</span><span class="p">],</span> <span class="n">icmp</span><span class="p">(</span><span class="mi">8</span><span class="p">))</span>
+</span><span data-line="17"><span class="n">show</span><span class="p">(</span><span class="s2">"web.widen(ping)"</span><span class="p">,</span> <span class="n">web</span><span class="o">.</span><span class="n">widen</span><span class="p">(</span><span class="n">ping</span><span class="p">))</span>
+</span><span data-line="18"><span class="n">show</span><span class="p">(</span><span class="s2">"web | ping (for comparison)"</span><span class="p">,</span> <span class="n">web</span> <span class="o">|</span> <span class="n">ping</span><span class="p">)</span>
+</span><span data-line="19">
+</span><span data-line="20"><span class="c1"># Whole protocols: the *_ANY constants, and ProtocolEntry for protocols without ports.</span>
+</span><span data-line="21"><span class="n">gre</span> <span class="o">=</span> <span class="n">ProtocolEntry</span><span class="p">(</span><span class="n">protocol</span><span class="o">=</span><span class="mi">47</span><span class="p">)</span>
+</span><span data-line="22"><span class="n">show</span><span class="p">(</span><span class="s2">"whole protocols to one host"</span><span class="p">,</span> <span class="n">flow</span><span class="p">([</span><span class="n">ANY</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.5"</span><span class="p">],</span> <span class="n">TCP_ANY</span><span class="p">,</span> <span class="n">UDP_ANY</span><span class="p">,</span> <span class="n">ICMP_ANY</span><span class="p">,</span> <span class="n">gre</span><span class="p">))</span>
+</span><span data-line="23">
+</span><span data-line="24"><span class="c1"># A port range with tcp(lo, hi), and one ICMP code with icmp(type, code): 3/4 is "fragmentation needed".</span>
+</span><span data-line="25"><span class="n">show</span><span class="p">(</span><span class="s2">"a port range and one ICMP code"</span><span class="p">,</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.0.0/16"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.5"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">8000</span><span class="p">,</span> <span class="mi">8080</span><span class="p">),</span> <span class="n">icmp</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)))</span>
+</span><span data-line="26">
+</span></pre></div>
+</div>
+<dl class="simple myst">
+<dt><strong><code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">|</span> <span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">&amp;</span> <span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">-</span> <span class="pre">b</span></code></strong></dt><dd><p>Union, intersection and difference, also as <code class="docutils literal notranslate"><span class="pre">union</span></code>, <code class="docutils literal notranslate"><span class="pre">intersection</span></code> and
+<code class="docutils literal notranslate"><span class="pre">difference</span></code>. Both sets must come from the same manager, or <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
+</dd>
+<dt><strong><code class="docutils literal notranslate"><span class="pre">is_empty</span></code></strong></dt><dd><p>Whether the set holds no traffic. Test this, not <code class="docutils literal notranslate"><span class="pre">==</span> <span class="pre">nothing</span></code>. Subset tests
+are differences: <code class="docutils literal notranslate"><span class="pre">(a</span> <span class="pre">-</span> <span class="pre">b).is_empty</span></code> means <code class="docutils literal notranslate"><span class="pre">a</span></code> is inside <code class="docutils literal notranslate"><span class="pre">b</span></code>.</p>
+</dd>
+<dt><strong><code class="docutils literal notranslate"><span class="pre">project(axis)</span></code></strong></dt><dd><p>Keep one axis (<code class="docutils literal notranslate"><span class="pre">&quot;src&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;dst&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;service&quot;</span></code>, which is both ports and
+protocol together) and free the others. Exact for a set that is a product of axes,
+as every <code class="docutils literal notranslate"><span class="pre">from_blocks</span></code> set and every single rule is; not for a union of
+several rules.</p>
+</dd>
+<dt><strong><code class="docutils literal notranslate"><span class="pre">widen(other)</span></code></strong></dt><dd><p>Add <code class="docutils literal notranslate"><span class="pre">other</span></code>’s values to each axis, as if you added them to a rule’s fields.
+The result can be larger than <code class="docutils literal notranslate"><span class="pre">self</span> <span class="pre">|</span> <span class="pre">other</span></code>, as the output shows: the new
+source also gets the old services.</p>
+</dd>
+<dt><strong><code class="docutils literal notranslate"><span class="pre">rows</span></code></strong></dt><dd><p>The set formatted as rows with <code class="docutils literal notranslate"><span class="pre">sources</span></code>, <code class="docutils literal notranslate"><span class="pre">destinations</span></code> and <code class="docutils literal notranslate"><span class="pre">services</span></code>
+lists, merged so there are few of them. Computed once per set. <code class="docutils literal notranslate"><span class="pre">repr(set)</span></code>
+shows the same.</p>
+</dd>
+</dl>
+<p>Sets compare and hash by their BDD node, so two sets with the same traffic are
+equal however they were built.</p>
+</section>
+<section id="a-policy-with-no-inventory">
+<h2>A policy with no inventory<a class="headerlink" href="#a-policy-with-no-inventory" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">CompiledPolicy(bdd,</span> <span class="pre">rules,</span> <span class="pre">universe=None,</span> <span class="pre">implicit_deny=True)</span></code> takes
+<code class="docutils literal notranslate"><span class="pre">TrafficRule(action,</span> <span class="pre">traffic,</span> <span class="pre">id=None,</span> <span class="pre">negated=False)</span></code> tuples in policy order
+and walks them at once. <code class="docutils literal notranslate"><span class="pre">id</span></code> is the <code class="docutils literal notranslate"><span class="pre">RuleId</span></code> model that findings and placements
+use; <code class="docutils literal notranslate"><span class="pre">negated</span></code> marks a rule with a negated list, which is never widened.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A rule without an <code class="docutils literal notranslate"><span class="pre">id</span></code> is named by its 1-based position in <code class="docutils literal notranslate"><span class="pre">rules</span></code>: the third
+rule becomes <code class="docutils literal notranslate"><span class="pre">RuleId(order_id=3)</span></code>, shown as <code class="docutils literal notranslate"><span class="pre">order_id</span> <span class="pre">3</span></code>. Findings,
+placements and its state’s <code class="docutils literal notranslate"><span class="pre">id</span></code> all use that, so <code class="docutils literal notranslate"><span class="pre">report.label(state.id)</span></code>
+reads like a report. Give rules an <code class="docutils literal notranslate"><span class="pre">id</span></code> when their position isn’t their
+<code class="docutils literal notranslate"><span class="pre">order_id</span></code>, or the names won’t match your firewall.</p>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># A policy with no inventory: TrafficRules in order, each with an optional RuleId.</span>
+</span><span data-line="2"><span class="n">rules</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="3">    <span class="n">TrafficRule</span><span class="p">(</span><span class="s2">"deny"</span><span class="p">,</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.5.0/24"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.0/24"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">22</span><span class="p">)),</span> <span class="nb">id</span><span class="o">=</span><span class="n">RuleId</span><span class="p">(</span><span class="n">order_id</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"no-ssh"</span><span class="p">)),</span>
+</span><span data-line="4">    <span class="n">TrafficRule</span><span class="p">(</span><span class="s2">"accept"</span><span class="p">,</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.0.0/16"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.0/24"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">22</span><span class="p">)),</span> <span class="nb">id</span><span class="o">=</span><span class="n">RuleId</span><span class="p">(</span><span class="n">order_id</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"ssh"</span><span class="p">)),</span>
+</span><span data-line="5">    <span class="n">TrafficRule</span><span class="p">(</span><span class="s2">"accept"</span><span class="p">,</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.5.0/24"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.0/24"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">22</span><span class="p">)),</span> <span class="nb">id</span><span class="o">=</span><span class="n">RuleId</span><span class="p">(</span><span class="n">order_id</span><span class="o">=</span><span class="mi">30</span><span class="p">)),</span>
+</span><span data-line="6">    <span class="n">TrafficRule</span><span class="p">(</span><span class="s2">"accept"</span><span class="p">,</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.0.0/16"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.0/24"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">80</span><span class="p">),</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">443</span><span class="p">))),</span>
+</span><span data-line="7"><span class="p">)</span>
+</span><span data-line="8"><span class="n">policy</span> <span class="o">=</span> <span class="n">CompiledPolicy</span><span class="p">(</span><span class="n">bdd</span><span class="p">,</span> <span class="n">rules</span><span class="p">)</span>
+</span><span data-line="9">
+</span><span data-line="10"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"== states"</span><span class="p">)</span>
+</span><span data-line="11"><span class="k">for</span> <span class="n">state</span> <span class="ow">in</span> <span class="n">policy</span><span class="o">.</span><span class="n">states</span><span class="p">:</span>
+</span><span data-line="12">    <span class="c1"># The fourth rule was built without an id: the walk gave it its position, order_id 4.</span>
+</span><span data-line="13">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">id</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">state</span><span class="o">.</span><span class="n">rule</span><span class="o">.</span><span class="n">action</span><span class="si">}</span><span class="s2">, fires: </span><span class="si">{</span><span class="ow">not</span><span class="w"> </span><span class="n">state</span><span class="o">.</span><span class="n">effective</span><span class="o">.</span><span class="n">is_empty</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="14">
+</span><span data-line="15"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"== classify"</span><span class="p">)</span>
+</span><span data-line="16"><span class="k">for</span> <span class="n">finding</span> <span class="ow">in</span> <span class="n">policy</span><span class="o">.</span><span class="n">classify</span><span class="p">():</span>
+</span><span data-line="17">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span>
+</span><span data-line="18">        <span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">finding</span><span class="o">.</span><span class="n">rule</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">finding</span><span class="o">.</span><span class="n">anomaly</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">, related </span><span class="si">{</span><span class="p">[</span><span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">r</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">finding</span><span class="o">.</span><span class="n">related</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="19">    <span class="p">)</span>
+</span><span data-line="20">
+</span><span data-line="21"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"== place"</span><span class="p">)</span>
+</span><span data-line="22"><span class="n">request</span> <span class="o">=</span> <span class="n">TrafficRule</span><span class="p">(</span><span class="s2">"accept"</span><span class="p">,</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.5.7"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.9"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">22</span><span class="p">)))</span>
+</span><span data-line="23"><span class="n">placement</span> <span class="o">=</span> <span class="n">policy</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+</span><span data-line="24"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  covered: </span><span class="si">{</span><span class="n">policy</span><span class="o">.</span><span class="n">is_covered</span><span class="p">(</span><span class="n">request</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="25"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  missing: </span><span class="si">{</span><span class="p">[</span><span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">decision</span><span class="o">.</span><span class="n">rule</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">decision</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">placement</span><span class="o">.</span><span class="n">missing</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="26"><span class="k">for</span> <span class="n">option</span> <span class="ow">in</span> <span class="n">placement</span><span class="o">.</span><span class="n">options</span><span class="p">:</span>
+</span><span data-line="27">    <span class="k">match</span> <span class="n">option</span><span class="p">:</span>
+</span><span data-line="28">        <span class="k">case</span> <span class="n">Insert</span><span class="p">(</span><span class="n">after</span><span class="o">=</span><span class="n">after</span><span class="p">,</span> <span class="n">before</span><span class="o">=</span><span class="n">before</span><span class="p">):</span>
+</span><span data-line="29">            <span class="n">start</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">after</span><span class="p">)</span> <span class="k">if</span> <span class="n">after</span> <span class="k">else</span> <span class="s2">"top"</span>
+</span><span data-line="30">            <span class="n">end</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">before</span><span class="p">)</span> <span class="k">if</span> <span class="n">before</span> <span class="k">else</span> <span class="s2">"end"</span>
+</span><span data-line="31">            <span class="n">where</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"insert after </span><span class="si">{</span><span class="n">start</span><span class="si">}</span><span class="s2">, before </span><span class="si">{</span><span class="n">end</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="32">        <span class="k">case</span> <span class="n">Widen</span><span class="p">(</span><span class="n">rule</span><span class="o">=</span><span class="n">rule</span><span class="p">):</span>
+</span><span data-line="33">            <span class="n">where</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"widen </span><span class="si">{</span><span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">rule</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="34">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">where</span><span class="si">}</span><span class="s2">, overrides </span><span class="si">{</span><span class="p">[</span><span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">r</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">option</span><span class="o">.</span><span class="n">overrides</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="35">
+</span><span data-line="36"><span class="c1"># universe limits the traffic the walk starts from; without the implicit deny,</span>
+</span><span data-line="37"><span class="c1"># what no rule matches stays undecided.</span>
+</span><span data-line="38"><span class="n">lan_tcp</span> <span class="o">=</span> <span class="n">CompiledPolicy</span><span class="p">(</span><span class="n">bdd</span><span class="p">,</span> <span class="n">rules</span><span class="p">,</span> <span class="n">universe</span><span class="o">=</span><span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.0.0/16"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.0/24"</span><span class="p">],</span> <span class="n">TCP_ANY</span><span class="p">),</span> <span class="n">implicit_deny</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="39"><span class="n">show</span><span class="p">(</span><span class="s2">"undecided LAN to DMZ TCP"</span><span class="p">,</span> <span class="n">lan_tcp</span><span class="o">.</span><span class="n">states</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">residual</span><span class="p">)</span>
+</span><span data-line="40"><span class="n">coverage</span> <span class="o">=</span> <span class="n">lan_tcp</span><span class="o">.</span><span class="n">coverage</span><span class="p">(</span><span class="n">TrafficRule</span><span class="p">(</span><span class="s2">"accept"</span><span class="p">,</span> <span class="n">flow</span><span class="p">([</span><span class="s2">"10.1.9.9"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"192.168.10.9"</span><span class="p">],</span> <span class="n">tcp</span><span class="p">(</span><span class="mi">8080</span><span class="p">))))</span>
+</span><span data-line="41"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"tcp 8080 covered: </span><span class="si">{</span><span class="n">coverage</span><span class="o">.</span><span class="n">covered</span><span class="si">}</span><span class="s2">, missing: </span><span class="si">{</span><span class="p">[</span><span class="n">report</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">rule</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">coverage</span><span class="o">.</span><span class="n">missing</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">universe</span></code> limits the traffic the walk starts with, so the first residual is
+the universe instead of all traffic, and <code class="docutils literal notranslate"><span class="pre">place</span></code>, <code class="docutils literal notranslate"><span class="pre">coverage</span></code> and <code class="docutils literal notranslate"><span class="pre">is_covered</span></code> only look at
+the part of a request inside it. With <code class="docutils literal notranslate"><span class="pre">implicit_deny=False</span></code>, what no rule
+matches stays undecided: it
+is left in the last state’s <code class="docutils literal notranslate"><span class="pre">residual</span></code> and shows up in <code class="docutils literal notranslate"><span class="pre">missing</span></code> with
+<code class="docutils literal notranslate"><span class="pre">rule=None</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">report.label</span></code> turns a <code class="docutils literal notranslate"><span class="pre">RuleId</span></code> into the name the tables use, <code class="docutils literal notranslate"><span class="pre">implicit</span> <span class="pre">deny</span></code> and
+<code class="docutils literal notranslate"><span class="pre">undecided</span></code> included:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">traffic_set</span><span class="p">:</span> <span class="n">TrafficSet</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="2"><span class="w">    </span><span class="sd">"""Print a set as formatted rows, or say it is empty."""</span>
+</span><span data-line="3">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">:"</span><span class="p">)</span>
+</span><span data-line="4">    <span class="k">if</span> <span class="n">traffic_set</span><span class="o">.</span><span class="n">is_empty</span><span class="p">:</span>
+</span><span data-line="5">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"  (empty)"</span><span class="p">)</span>
+</span><span data-line="6">    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">traffic_set</span><span class="o">.</span><span class="n">rows</span><span class="p">:</span>
+</span><span data-line="7">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">sources</span><span class="p">)</span><span class="si">}</span><span class="s2"> &gt; </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">destinations</span><span class="p">)</span><span class="si">}</span><span class="s2"> : </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">services</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="8">
+</span><span data-line="9">
+</span></pre></div>
+</div>
+</section>
+<section id="output">
+<h2>Output<a class="headerlink" href="#output" title="Link to this heading">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">everything:
+</span><span data-line="2">  0.0.0.0/0 &gt; 0.0.0.0/0 : any
+</span><span data-line="3">nothing:
+</span><span data-line="4">  (empty)
+</span><span data-line="5">from_blocks:
+</span><span data-line="6">  10.1.0.0/16 &gt; 192.168.10.53/32 : tcp 53, udp 53
+</span><span data-line="7">web | ssh:
+</span><span data-line="8">  10.1.0.0/16 &gt; 192.168.10.0/24 : tcp 22, tcp 80, tcp 443
+</span><span data-line="9">web &amp; admin_net:
+</span><span data-line="10">  10.1.5.0/24 &gt; 192.168.10.0/24 : tcp 80, tcp 443
+</span><span data-line="11">web - admin_net:
+</span><span data-line="12">  10.1.0.0/22, 10.1.4.0/24, 10.1.6.0/23, 10.1.8.0/21, 10.1.16.0/20, 10.1.32.0/19, 10.1.64.0/18, 10.1.128.0/17 &gt; 192.168.10.0/24 : tcp 80, tcp 443
+</span><span data-line="13">(web &amp; ssh).is_empty: True
+</span><span data-line="14">web is inside web | ssh: True
+</span><span data-line="15">(web - admin_net).project('src'):
+</span><span data-line="16">  10.1.0.0/22, 10.1.4.0/24, 10.1.6.0/23, 10.1.8.0/21, 10.1.16.0/20, 10.1.32.0/19, 10.1.64.0/18, 10.1.128.0/17 &gt; 0.0.0.0/0 : any
+</span><span data-line="17">web.project('service'):
+</span><span data-line="18">  0.0.0.0/0 &gt; 0.0.0.0/0 : tcp 80, tcp 443
+</span><span data-line="19">web.widen(ping):
+</span><span data-line="20">  10.1.0.0/16, 10.2.0.0/16 &gt; 192.168.10.0/24 : icmp type 8, tcp 80, tcp 443
+</span><span data-line="21">web | ping (for comparison):
+</span><span data-line="22">  10.1.0.0/16 &gt; 192.168.10.0/24 : tcp 80, tcp 443
+</span><span data-line="23">  10.2.0.0/16 &gt; 192.168.10.0/24 : icmp type 8
+</span><span data-line="24">whole protocols to one host:
+</span><span data-line="25">  0.0.0.0/0 &gt; 192.168.10.5/32 : icmp, tcp, udp, gre
+</span><span data-line="26">a port range and one ICMP code:
+</span><span data-line="27">  10.1.0.0/16 &gt; 192.168.10.5/32 : icmp type 3 code 4, tcp 8000-8080
+</span><span data-line="28">== states
+</span><span data-line="29">  no-ssh (order_id 10): deny, fires: True
+</span><span data-line="30">  ssh (order_id 20): accept, fires: True
+</span><span data-line="31">  order_id 30: accept, fires: False
+</span><span data-line="32">  order_id 4: accept, fires: True
+</span><span data-line="33">  implicit deny: deny, fires: True
+</span><span data-line="34">== classify
+</span><span data-line="35">  ssh (order_id 20) generalization, related ['no-ssh (order_id 10)']
+</span><span data-line="36">  ssh (order_id 20) correlated, related ['no-ssh (order_id 10)']
+</span><span data-line="37">  order_id 30 shadowed, related ['no-ssh (order_id 10)']
+</span><span data-line="38">== place
+</span><span data-line="39">  covered: False
+</span><span data-line="40">  missing: ['no-ssh (order_id 10)']
+</span><span data-line="41">  insert after top, before no-ssh (order_id 10), overrides ['no-ssh (order_id 10)']
+</span><span data-line="42">undecided LAN to DMZ TCP:
+</span><span data-line="43">  10.1.0.0/16 &gt; 192.168.10.0/24 : tcp 0-21, tcp 23-79, tcp 81-442, tcp 444-65535
+</span><span data-line="44">tcp 8080 covered: False, missing: ['undecided']
+</span></pre></div>
+</div>
+<p>Addresses are never shortened: <code class="docutils literal notranslate"><span class="pre">web</span> <span class="pre">-</span> <span class="pre">admin_net</span></code> is written as the eight
+prefixes that make up <code class="docutils literal notranslate"><span class="pre">10.1.0.0/16</span></code> without <code class="docutils literal notranslate"><span class="pre">10.1.5.0/24</span></code>.</p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="placement.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Placing and checking requests</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="usage-reports.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Usage and reports</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Jay</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials"></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=e259d695"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=6dbb43f8"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script></body>
+</html>
