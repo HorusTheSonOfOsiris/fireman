@@ -43,7 +43,7 @@ dependencies = [
     "fqdn>=1.6.0",
     "oxidd>=0.13.0",
     "pydantic>=2.14.3",
-    "pyyaml>=6.0.0",
+    "pyyaml>=6.0.4",
     "rich>=15.0.0",
     "sqlalchemy>=2.1.9",
     "structlog>=26.1.0",
@@ -58,15 +58,15 @@ Source = "https://github.com/HorusTheSonOfOsiris/fireman"
 Issues = "https://github.com/HorusTheSonOfOsiris/fireman/issues"
 
 [build-system]
-requires = ["uv_build>=0.13.9,<0.14.0"]
+requires = ["uv_build>=0.13.10,<0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
     "python-semantic-release>=10.7.0",
     "ruff>=0.17.4",
-    "ty>=0.0.100",
-    "types-pyyaml>=6.0.0",
+    "ty>=0.0.111",
+    "types-pyyaml>=6.0.12.20261122",
 ]
 docs = [
     "myst-parser>=5.2.0",
@@ -78,10 +78,10 @@ docs = [
     "sphinxcontrib-mermaid>=2.1.1",
 ]
 testing = [
-    "hypothesis>=6.170.15",
+    "hypothesis>=6.170.17",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
-    "tox>=4.67.13",
+    "tox>=4.67.16",
     "tox-uv>=1.37.9",
 ]
 
