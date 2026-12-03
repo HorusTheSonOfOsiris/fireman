@@ -10,7 +10,7 @@ from fireman.model import Anomaly, Finding, Rule, RuleId
 
 def describe(rule: Rule) -> str:
     """A rule as one line, the way it was written."""
-    services = ", ".join(s if isinstance(s, str) else s.model_dump_json() for s in rule.services)
+    services = ", ".join(s if isinstance(s, str) else s.model_dump_json(exclude_none=True) for s in rule.services)
     return f"{rule.action} {', '.join(rule.sources)} -> {', '.join(rule.destinations)} : {services}"
 
 
