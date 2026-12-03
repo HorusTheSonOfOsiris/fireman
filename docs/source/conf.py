@@ -1,8 +1,12 @@
 """Sphinx configuration for the fireman docs."""
 
+import os
+import re
 from enum import Enum
 from importlib.metadata import version as _version
+from pathlib import Path
 from typing import TypeAliasType
+from xml.sax.saxutils import escape
 
 from docutils.nodes import Element, inline
 from sphinx.addnodes import pending_xref
@@ -80,6 +84,11 @@ html_theme_options = {
     "dark_logo": "_static/fireman-lockup-dark.svg",
 }
 
+# PR previews live under pr-N/ on the same site: keep them out of search, with no canonical URL or sitemap.
+docs_preview = os.environ.get("DOCS_PREVIEW") == "true"
+html_baseurl = "" if docs_preview else "https://horusthesonofosiris.github.io/fireman/"
+html_context = {"docs_preview": docs_preview}
+
 
 def _skip_namedtuple_fields(app: Sphinx, what: str, name: str, obj: object, skip: bool, options: object) -> bool | None:
     """Hide the "Alias for field number N" entries; the class docstring lists the fields."""
@@ -124,8 +133,24 @@ def _resolve_model_target(app: Sphinx, env: BuildEnvironment, node: pending_xref
     )
 
 
+def _write_sitemap(app: Sphinx, exception: Exception | None) -> None:
+    """List every page in ``sitemap.xml``, under the same URLs as the canonical links."""
+    base = app.config.html_baseurl
+    if exception or not base or app.builder.format != "html":
+        return
+    # The theme's canonical link names an index page by its directory.
+    uris = (re.sub(r"(^|/)index[.]html$", r"\1", app.builder.get_target_uri(page)) for page in app.env.found_docs)
+    urls = "".join(f"  <url><loc>{escape(base + uri)}</loc></url>\n" for uri in sorted(uris))
+    Path(app.outdir, "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n',
+        encoding="utf-8",
+    )
+
+
 def setup(app: Sphinx) -> None:
     """Hook up the rules above."""
     app.connect("autodoc-skip-member", _skip_namedtuple_fields)
     app.connect("autodoc-process-signature", _clean_signature)
     app.connect("missing-reference", _resolve_model_target)
+    app.connect("build-finished", _write_sitemap)

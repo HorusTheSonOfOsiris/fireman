@@ -1,8 +1,13 @@
-# fireman classify
+---
+description: >-
+  Run a firewall rule audit with fireman classify: report shadowed, redundant, correlated, generalization and empty rules, with the rules causing them.
+---
+
+# fireman classify: find shadowed and redundant rules
 
 `classify` walks every policy of a workspace and reports each rule that is
 shadowed, redundant, correlated, a generalization or empty, together with the
-rules that cause it. {doc}`../concepts` explains each anomaly. Clean policies
+rules that cause it. {doc}`Concepts <../concepts>` explains each anomaly. Clean policies
 have no rows in the table. Findings are cached per firewall, so a second run on
 an unchanged estate skips the work.
 

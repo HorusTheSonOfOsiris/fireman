@@ -3,7 +3,7 @@
 `cache clear` deletes what Fireman has stored in `.fireman/fireman.db` in the
 current directory: one workspace, or the whole database with every workspace
 and all cached findings. This is housekeeping. The findings cache can't go
-stale (see {doc}`classify`), so you never need to clear it for correct results.
+stale (see {doc}`fireman classify <classify>`), so you never need to clear it for correct results.
 
 ## Synopsis
 

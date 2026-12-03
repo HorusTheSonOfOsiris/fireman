@@ -1,7 +1,7 @@
 [project]
 name = "fireman"
 version = "0.3.0"
-description = "Find shadowed, redundant, correlated and generalizing rules in firewall policies, and where new rules belong. Based on the FIREMAN paper."
+description = "Python CLI and library to find shadowed, redundant, correlated and generalizing firewall rules, and where new rules belong. Based on the FIREMAN paper."
 readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
@@ -9,7 +9,19 @@ authors = [
     { name = "Jay", email = "opossum-assists2j@icloud.com" }
 ]
 requires-python = ">=3.12"
-keywords = ["firewall", "firewall-policy", "network-security", "anomaly-detection", "bdd", "fireman"]
+keywords = [
+    "firewall",
+    "firewall-policy",
+    "network-security",
+    "anomaly-detection",
+    "bdd",
+    "fireman",
+    "firewall-rules",
+    "firewall-audit",
+    "netdevops",
+    "static-analysis",
+    "shadowed-rules",
+]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",

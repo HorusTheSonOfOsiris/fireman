@@ -1,7 +1,7 @@
 # Compiling and classifying
 
 Compiling turns every rule into an exact set of packets and walks each policy
-once, as described in {doc}`../concepts`. The result answers every question on
+once, as described in {doc}`Concepts <../concepts>`. The result answers every question on
 the later pages. This page compiles the sample estate, classifies it, and maps
 each finding back to the rule you wrote.
 

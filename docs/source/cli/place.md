@@ -1,4 +1,9 @@
-# fireman place
+---
+description: >-
+  Find where a new firewall rule should go: fireman place ranks positions to insert it, or existing rules to widen, without changing the policy.
+---
+
+# fireman place: where should a new firewall rule go?
 
 `place` answers "I need this traffic allowed (or blocked): where does the rule
 go?". It checks each request against one policy as it stands, shows which rules

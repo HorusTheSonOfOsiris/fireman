@@ -37,6 +37,9 @@ jobs:
         with:
           enable-cache: true
       - name: Build docs
+        env:
+          # Previews are marked noindex; see docs/source/conf.py.
+          DOCS_PREVIEW: ${{ github.event_name == 'pull_request' }}
         run: uv run --locked --group docs sphinx-build -W -b html docs/source docs-preview/html
       # Deployed by the Docs preview workflow, which treats it as untrusted data.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
