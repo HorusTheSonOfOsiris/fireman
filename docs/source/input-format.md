@@ -117,7 +117,7 @@ valid literal is an error.
 
 An item in `services` is one of:
 
-- `any`, which matches every protocol and port;
+- `any`, which matches every protocol, port and source port;
 - the name of a service object or service group;
 - an inline [entry](#service-entries), written like the entries of a service
   object: `{protocol: 6, ports: [443, 443]}`.
@@ -205,12 +205,14 @@ services:
 The `protocol` number decides the kind of entry.
 
 Port entry
-: For TCP (6), UDP (17), DCCP (33) and SCTP (132). `ports` is a required,
-inclusive `[low, high]` range, each 0 to 65535. One port is written
-`[443, 443]`.
+: For TCP (6), UDP (17), DCCP (33) and SCTP (132). `ports` is the destination
+port: a required, inclusive `[low, high]` range, each 0 to 65535. One port is
+written `[443, 443]`. `source_ports` is an optional range written the same way;
+left out, every source port matches.
 
 ```yaml
-{ protocol: 6, ports: [8000, 8080] }
+{protocol: 6, ports: [8000, 8080]}                             # any source port
+{protocol: 6, ports: [443, 443], source_ports: [1024, 65535]}  # high source ports only
 ```
 
 ICMP entry
@@ -231,6 +233,21 @@ Protocol entry
 ```yaml
 { protocol: 47 }
 ```
+
+### Source ports
+
+A source port belongs to the entry, next to the destination port, so one
+service can pair different source ports with different destinations. Only port
+entries have one. Map your firewall like this:
+
+| Where the firewall sets the source port | For example                                                            | In Fireman                                                 |
+| --------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------- |
+| In the service object                   | PAN-OS, FortiOS, Check Point, Junos applications, ASA `object service` | `source_ports` on that entry                               |
+| On the rule line                        | ACLs, iptables, Azure network security groups                          | the same `source_ports` on each of the rule's port entries |
+| Nowhere                                 | AWS security groups                                                    | leave `source_ports` out                                   |
+
+An entry holds one range of each kind. Several source port ranges need one entry
+per pair of source and destination ranges.
 
 ## Groups
 
@@ -411,7 +428,7 @@ earlier ones pass:
    address values) shows up in the path, so you can see which kind Fireman took
    the value for. A missing `kind` on a group reads as "Unable to extract tag".
    An empty list reads `values: Tuple should have at least 1 item after
-   validation, not 0`.
+validation, not 0`.
 
 3. **The whole estate**: duplicate names, unknown names, wrong kinds, kind
    changes in overrides, group cycles and groups nested too deep.

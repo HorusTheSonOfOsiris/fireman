@@ -30,6 +30,7 @@ fireman place --firewall FW --policy P [--action accept|deny]
 | `--service V`                            | Service name or `any`; repeatable                              |           |
 | `--tcp PORT`, `--udp PORT`               | One TCP or UDP port; repeatable                                |           |
 | `--tcp-range LO HI`, `--udp-range LO HI` | A port range; repeatable                                       |           |
+| `--src-ports LO HI`                      | Source ports of every TCP and UDP flag; given once             | any       |
 | `--icmp TYPE`                            | ICMP type, any code; repeatable                                |           |
 | `--icmp-code TYPE CODE`                  | ICMP type and code; repeatable                                 |           |
 | `--protocol N`                           | Any other IP protocol by number, e.g. `47` for GRE; repeatable |           |
@@ -42,6 +43,13 @@ A request comes either from the flags or from `--requests`, not both. With
 flags, give at least one `--src`, one `--dst` and one service; the service flags
 mix freely and together make one request. Names resolve as they would in a rule
 of that firewall (its own objects first, then global ones).
+
+`--tcp`, `--udp` and their range forms ask about every source port unless
+`--src-ports` narrows them, so a rule limited to some source ports covers such a
+request only in part. One port is written `--src-ports 53 53`. The flag needs at
+least one TCP or UDP flag and leaves `--service`, ICMP and `--protocol` alone.
+For different source ports per service, use `--requests` and write
+`source_ports` on each [entry](../input-format.md#service-entries).
 
 ## Reading the table
 

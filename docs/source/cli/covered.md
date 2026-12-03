@@ -22,8 +22,8 @@ fireman covered --firewall FW --policy P [--action accept|deny]
 The options are those of `place`; see [its table](place.md#synopsis). In
 short: `--firewall` and `--policy` are required, the request comes from
 `--src`/`--dst` plus services (`--service`, `--tcp`, `--udp`, `--tcp-range`,
-`--udp-range`, `--icmp`, `--icmp-code`, `--protocol`) or from `--requests FILE`,
-and `--action` applies to requests without their own.
+`--udp-range`, `--icmp`, `--icmp-code`, `--protocol`, narrowed by `--src-ports`)
+or from `--requests FILE`, and `--action` applies to requests without their own.
 
 Exit codes:
 
@@ -118,6 +118,25 @@ fireman covered --firewall edge --policy inbound --action accept \
 
 In `missing`, a rule with `order_id` and `name` both `null` is the implicit
 deny, and a `rule` that is itself `null` is undecided traffic.
+
+Ask about high source ports only; traffic shows the limit as `sport`:
+
+```sh
+fireman covered --firewall edge --policy inbound --action accept \
+  --src 203.0.113.0/24 --dst web-servers --tcp 8443 --src-ports 1024 65535
+echo $?
+```
+
+```text
+                                                 Coverage
+┏━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Request ┃ Action ┃ Covered ┃ Decided by ┃ Missing                                                       ┃
+┡━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ #1      │ accept │ no      │            │ implicit deny                                                 │
+│         │        │         │            │ 203.0.113.0/24 > 192.168.10.10/31 : tcp 8443 sport 1024-65535 │
+└─────────┴────────┴─────────┴────────────┴───────────────────────────────────────────────────────────────┘
+1
+```
 
 Every request in `requests.yaml`:
 

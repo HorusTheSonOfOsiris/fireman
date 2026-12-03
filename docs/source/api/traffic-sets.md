@@ -1,8 +1,8 @@
 # Traffic sets by hand
 
 Under every rule, request and object is a `TrafficSet`: an exact set of
-packets, stored as one BDD over four axes (source and destination address,
-port, protocol). You can build and combine sets yourself, and even walk a
+packets, stored as one BDD over five axes (source and destination address,
+source and destination port, protocol). You can build and combine sets yourself, and even walk a
 policy that never came from an inventory. That is handy for tests, for
 rules from a source Fireman can't read, and for questions the CLI doesn't ask.
 
@@ -41,10 +41,10 @@ keeps a reference to it. There are three constructors:
 
 **`TrafficSet.from_blocks(bdd, sources, destinations, services)`**
 : Each argument is a sequence, and the set is the union within each axis,
-  intersected across axes. Sources and destinations are `IPv4Address` or
-  `IPv4Network` values, services are entries (`PortEntry`, `IcmpEntry`,
-  `ProtocolEntry`). `ANY` in a sequence leaves that axis free. An empty
-  sequence is an empty union, so the result is empty.
+intersected across axes. Sources and destinations are `IPv4Address` or
+`IPv4Network` values, services are entries (`PortEntry`, `IcmpEntry`,
+`ProtocolEntry`). `ANY` in a sequence leaves that axis free. An empty
+sequence is an empty union, so the result is empty.
 
 `from_blocks` takes values that are already validated. To write sets from
 strings, use the `traffic(bdd, sources, destinations, *services)` builder:
@@ -56,8 +56,9 @@ Bind the manager once with `functools.partial`, as the script does with
 
 The service builders return entries:
 
-**`tcp(lo, hi=None)`, `udp(lo, hi=None)`**
-: One port, or the range `lo` to `hi`.
+**`tcp(lo, hi=None, source_ports=None)`, `udp(...)`**
+: One destination port, or the range `lo` to `hi`. `source_ports=(1024, 65535)`
+limits the source port; left out, any matches.
 
 **`icmp(icmp_type=None, icmp_code=None)`**
 : One ICMP type, optionally one code; no arguments is all of ICMP.
@@ -83,27 +84,27 @@ Fireman is IPv4 only, so IPv6 addresses and IPv6-only protocols are rejected.
 
 **`a | b`, `a & b`, `a - b`**
 : Union, intersection and difference, also as `union`, `intersection` and
-  `difference`. Both sets must come from the same manager, or `ValueError`.
+`difference`. Both sets must come from the same manager, or `ValueError`.
 
 **`is_empty`**
 : Whether the set holds no traffic. Test this, not `== nothing`. Subset tests
-  are differences: `(a - b).is_empty` means `a` is inside `b`.
+are differences: `(a - b).is_empty` means `a` is inside `b`.
 
 **`project(axis)`**
-: Keep one axis (`"src"`, `"dst"` or `"service"`, which is port and protocol
-  together) and free the others. Exact for a set that is a product of axes,
-  as every `from_blocks` set and every single rule is; not for a union of
-  several rules.
+: Keep one axis (`"src"`, `"dst"` or `"service"`, which is both ports and
+protocol together) and free the others. Exact for a set that is a product of axes,
+as every `from_blocks` set and every single rule is; not for a union of
+several rules.
 
 **`widen(other)`**
 : Add `other`'s values to each axis, as if you added them to a rule's fields.
-  The result can be larger than `self | other`, as the output shows: the new
-  source also gets the old services.
+The result can be larger than `self | other`, as the output shows: the new
+source also gets the old services.
 
 **`rows`**
 : The set formatted as rows with `sources`, `destinations` and `services`
-  lists, merged so there are few of them. Computed once per set. `repr(set)`
-  shows the same.
+lists, merged so there are few of them. Computed once per set. `repr(set)`
+shows the same.
 
 Sets compare and hash by their BDD node, so two sets with the same traffic are
 equal however they were built.

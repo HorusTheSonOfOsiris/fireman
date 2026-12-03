@@ -74,6 +74,11 @@ def docs_dir(cli_runner: CliRunner, tmp_path: Path) -> CliRunner:
         (f"place {EDGE} --action accept --src lan --dst dmz --service http", 2, "--service: unknown service name"),
         # covered.md and index.md
         (f"covered {EDGE} {HTTPS}", 0, "yes"),
+        (
+            f"covered {EDGE} --action accept --src 203.0.113.0/24 --dst web-servers --tcp 8443 --src-ports 1024 65535",
+            1,
+            "tcp 8443 sport 1024-65535",
+        ),
         (f"covered {EDGE} {HTTPS} --format json", 0, "tcp 443"),
         (f"covered {EDGE} --action accept --src lan --dst dmz-hosts --service ssh", 0, "allow-admin-ssh"),
         (f"covered {EDGE} --requests requests.yaml", 1, "monitoring-ping"),
