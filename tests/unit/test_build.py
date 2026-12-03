@@ -35,6 +35,13 @@ def test_port_entries():
     assert tcp(22).ports == (22, 22)
 
 
+def test_source_ports():
+    """``tcp`` and ``udp`` take an optional source port range."""
+    assert tcp(80, source_ports=(1024, 65535)).source_ports == (1024, 65535)
+    assert udp(53, 54, source_ports=(53, 53)) == PortEntry(protocol=17, ports=(53, 54), source_ports=(53, 53))
+    assert tcp(80).source_ports is None
+
+
 def test_icmp_without_code():
     """``icmp`` with only a type leaves the code empty."""
     entry = icmp(8)

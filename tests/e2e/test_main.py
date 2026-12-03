@@ -6,13 +6,15 @@ import json
 import tomllib
 from typing import TYPE_CHECKING
 
+import pytest
+
 from fireman.main import cli
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     import pytest
-    from click.testing import CliRunner
+from click.testing import CliRunner
 
 
 def test_smoke_cli(cli_runner: CliRunner):
@@ -339,6 +341,65 @@ def test_covered_typed_flags(cli_runner: CliRunner, tmp_path: Path):
     args = ["covered", *BASE, "--action", "accept", "--src", "10.1.0.0/16", "--dst", "1.1.1.1", "--format", "json"]
     assert cli_runner.invoke(cli, [*args, "--tcp", "443"]).exit_code == 0
     assert cli_runner.invoke(cli, [*args, "--tcp", "80"]).exit_code == 1
+
+
+SPORT_YAML = YAML.replace(
+    "services: [any]}\n          - {order_id: 2",
+    "services: [{protocol: 6, ports: [443, 443], source_ports: [1024, 65535]}]}\n          - {order_id: 2",
+)
+
+
+def test_covered_source_ports(cli_runner: CliRunner, tmp_path: Path):
+    """Without --src-ports a request asks about every source port; with it, only about those."""
+    _load(cli_runner, tmp_path, SPORT_YAML)
+    args = ["covered", *BASE, "--action", "accept", "--src", "lan", "--dst", "any", "--format", "json"]
+    unlimited = cli_runner.invoke(cli, [*args, "--tcp", "443"])
+    assert unlimited.exit_code == 1, unlimited.output
+    [entry] = json.loads(unlimited.stdout)
+    assert entry["coverage"]["missing"][0]["traffic"][0]["services"] == ["tcp 443 sport 0-1023"]
+    inside = cli_runner.invoke(cli, [*args, "--tcp", "443", "--src-ports", "1024", "65535"])
+    assert inside.exit_code == 0, inside.output
+
+
+def test_place_source_ports_apply_to_every_port_flag(cli_runner: CliRunner, tmp_path: Path):
+    """--src-ports limits each TCP and UDP flag and leaves other services alone."""
+    _load(cli_runner, tmp_path, SPORT_YAML)
+    args = ["place", *BASE, "--action", "accept", "--src", "lan", "--dst", "any", "--format", "json"]
+    args += ["--tcp", "80", "--udp-range", "53", "54", "--icmp", "8", "--src-ports", "5000", "5000"]
+    result = cli_runner.invoke(cli, args)
+    assert result.exit_code == 0, result.output
+    [entry] = json.loads(result.stdout)
+    services = [s for d in entry["placement"]["missing"] for row in d["traffic"] for s in row["services"]]
+    assert services == ["icmp type 8", "tcp 80 sport 5000", "udp 53-54 sport 5000"]
+
+
+@pytest.mark.parametrize(
+    ("flags", "message"),
+    [
+        (["--service", "any", "--src-ports", "1", "2"], "--src-ports: needs --tcp, --udp, --tcp-range or --udp-range"),
+        (["--icmp", "8", "--src-ports", "1", "2"], "--src-ports: needs --tcp, --udp, --tcp-range or --udp-range"),
+        (["--tcp", "80", "--udp", "53", "--src-ports", "2", "1"], "--src-ports 2 1: "),
+        (["--tcp", "80", "--src-ports", "1", "2", "--src-ports", "3", "4"], "--src-ports: give it once"),
+    ],
+)
+def test_source_ports_flag_errors(cli_runner: CliRunner, tmp_path: Path, flags: list[str], message: str):
+    """A misused or bad --src-ports exits 2 with one line naming it."""
+    _load(cli_runner, tmp_path, SPORT_YAML)
+    result = cli_runner.invoke(cli, ["covered", *BASE, "--action", "accept", "--src", "lan", "--dst", "any", *flags])
+    assert result.exit_code == 2, result.output
+    assert result.output.count("--src-ports") == 1
+    assert message in result.output
+
+
+def test_source_ports_not_with_requests(cli_runner: CliRunner, tmp_path: Path):
+    """--src-ports cannot be combined with --requests, which carries its own source ports."""
+    _load(cli_runner, tmp_path, SPORT_YAML)
+    file = tmp_path / "r.yaml"
+    file.write_text("- {sources: [lan], destinations: [any], services: [any]}\n", encoding="utf-8")
+    args = ["covered", *BASE, "--action", "accept", "--requests", str(file), "--src-ports", "1", "2"]
+    result = cli_runner.invoke(cli, args)
+    assert result.exit_code == 2
+    assert "cannot be combined" in result.output
 
 
 def test_typed_flag_errors(cli_runner: CliRunner, tmp_path: Path):
