@@ -1,4 +1,9 @@
-# Concepts
+---
+description: >-
+  How Fireman analyses firewall rules: first-match order, shadowed, redundant, correlated, generalization and empty rules, and the implicit deny.
+---
+
+# How firewall rule analysis works
 
 This page explains how Fireman looks at a policy. The rest of the docs assume it.
 

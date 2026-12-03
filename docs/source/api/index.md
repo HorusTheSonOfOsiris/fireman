@@ -1,3 +1,8 @@
+---
+description: >-
+  Use Fireman as a Python library: load firewall policies, classify rules, place new ones and render reports from your own scripts.
+---
+
 # Python API
 
 Everything the `fireman` command does is a library call you can make yourself:

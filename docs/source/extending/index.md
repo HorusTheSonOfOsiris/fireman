@@ -1,3 +1,8 @@
+---
+description: >-
+  Feed Fireman firewall rules from CSV, XML or an API by writing a source in Python that reshapes your data into its input model.
+---
+
 # Extending
 
 Fireman reads its own YAML and JSON out of the box. Anything else, such as a
