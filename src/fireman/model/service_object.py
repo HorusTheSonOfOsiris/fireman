@@ -19,14 +19,17 @@ class PortEntry(BaseModel):
 
     Attributes:
         protocol: 6 (TCP), 17 (UDP), 33 (DCCP) or 132 (SCTP).
-        ports: Inclusive ``(low, high)`` port range, each 0 to 65535. A
-            single port is ``(80, 80)``.
+        ports: Inclusive ``(low, high)`` destination port range, each 0 to
+            65535. A single port is ``(80, 80)``.
+        source_ports: Source port range, written like ``ports``. ``None``
+            matches every source port.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     protocol: Annotated[StrictInt, AfterValidator(port_protocol_validator)]
     ports: PortRangeT
+    source_ports: PortRangeT | None = None
 
 
 class IcmpEntry(BaseModel):

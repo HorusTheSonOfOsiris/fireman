@@ -190,6 +190,16 @@ def test_is_empty(bdd: BDD):
     assert not TrafficSet.everything(bdd).is_empty
 
 
+def test_source_ports(bdd: BDD):
+    """Source ports constrain their own axis; leaving them out matches every source port."""
+    limited = traffic(bdd, [ANY], [ANY], PortEntry(protocol=6, ports=(80, 80), source_ports=(1024, 65535)))
+    assert limited.node == bdd.range("protocol", 6, 6) & bdd.range("port", 80, 80) & bdd.range("sport", 1024, 65535)
+    assert (limited - traffic(bdd, [ANY], [ANY], tcp(80))).is_empty
+    assert not (traffic(bdd, [ANY], [ANY], tcp(80)) - limited).is_empty
+    assert limited.project("service") == limited
+    assert limited.project("src") == TrafficSet.everything(bdd)
+
+
 # repr and BDD checks
 
 

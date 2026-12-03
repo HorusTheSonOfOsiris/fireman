@@ -266,3 +266,17 @@ def test_protocol_entry_rejects_extra_fields(field: str):
 def test_protocol_entry_direct_rejects_dedicated_protocols(protocol: int):
     """Building a ``ProtocolEntry`` directly for ICMP or a port protocol fails."""
     assert_model_invalid(ProtocolEntry, {"protocol": protocol}, "value_error", ("protocol",))
+
+
+@pytest.mark.parametrize(
+    ("entry", "error_type", "loc"),
+    [
+        ({"protocol": 6, "ports": (80, 80), "source_ports": (2, 1)}, "value_error", ("port", "source_ports")),
+        ({"protocol": 6, "ports": (80, 80), "source_ports": (0, "1")}, "int_type", ("port", "source_ports", 1)),
+        ({"protocol": 1, "source_ports": (1, 1)}, "extra_forbidden", ("icmp", "source_ports")),
+        ({"protocol": 47, "source_ports": (1, 1)}, "extra_forbidden", ("protocol", "source_ports")),
+    ],
+)
+def test_source_ports_invalid(entry: dict, error_type: str, loc: tuple) -> None:
+    """Source ports are validated like ports, and only port protocols have them."""
+    assert_entry_invalid(entry, error_type, loc)

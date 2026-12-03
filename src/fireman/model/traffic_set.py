@@ -20,7 +20,7 @@ from fireman.util.validators import ANY, AnyT
 
 @dataclass(frozen=True, config=ConfigDict(arbitrary_types_allowed=True, extra="forbid"))
 class TrafficSet:
-    """A set of traffic, stored as one BDD over the ``src``, ``dst``, ``port`` and ``protocol`` axes.
+    """A set of traffic, stored as one BDD over the ``src``, ``dst``, ``sport``, ``port`` and ``protocol`` axes.
 
     Build a set with :meth:`from_blocks`. An axis the set does not constrain
     matches every value. Sets combine with :meth:`union`, :meth:`intersection`
@@ -131,8 +131,8 @@ class TrafficSet:
         """Keep only ``axis`` and leave the others free.
 
         Exact for a product of axes, which every :meth:`from_blocks` set is.
-        ``"service"`` keeps port and protocol together, since ICMP stores type
-        and code in the port bits.
+        ``"service"`` keeps both ports and protocol together, since ports only
+        mean something for their protocol.
 
         Args:
             axis: Axis to keep.
@@ -140,7 +140,7 @@ class TrafficSet:
         Returns:
             The set's values on ``axis``, with every other axis unconstrained.
         """
-        keep = ("port", "protocol") if axis == "service" else (axis,)
+        keep = ("sport", "port", "protocol") if axis == "service" else (axis,)
         drop = [name for name in self.bdd.axis_bits if name not in keep]
         return TrafficSet._wrap(self.bdd, self.node.exists(self.bdd.cube(*drop)))
 
@@ -239,7 +239,8 @@ class TrafficSet:
     def _entry(cls, bdd: BDD, entry: ServiceEntryT) -> BDDFunction:
         """Build the BDD that is true for traffic matching one service entry.
 
-        Every entry sets the protocol. A port entry also sets the port range.
+        Every entry sets the protocol. A port entry also sets the port range,
+        and the source port range if it has one.
         An ICMP entry sets its type and code in the port bits (see
         :attr:`~fireman.bdd.IcmpCodec.CODE_BITS`); no type means all of
         ICMP. Any other protocol leaves the port bits free.
@@ -253,7 +254,8 @@ class TrafficSet:
         """
         protocol = bdd.range("protocol", entry.protocol, entry.protocol)
         if isinstance(entry, PortEntry):
-            return protocol & bdd.range("port", *entry.ports)
+            node = protocol & bdd.range("port", *entry.ports)
+            return node if entry.source_ports is None else node & bdd.range("sport", *entry.source_ports)
         if isinstance(entry, IcmpEntry):
             return protocol & bdd.range("port", *IcmpCodec.encode(entry.icmp_type, entry.icmp_code))
         return protocol

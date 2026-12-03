@@ -62,6 +62,26 @@ def test_services(bdd: BDD, services: list, expected: tuple):
     assert fmt(bdd, [A], [X], services) == [row(("10.0.0.0/24",), ("192.168.1.1/32",), expected)]
 
 
+def tcp_from(ports: tuple[int, int], source_ports: tuple[int, int]) -> PortEntry:
+    """A TCP entry limited to some source ports."""
+    return PortEntry(protocol=6, ports=ports, source_ports=source_ports)
+
+
+@pytest.mark.parametrize(
+    ("services", "expected"),
+    [
+        ([tcp_from((80, 80), (1024, 65535))], ("tcp 80 from 1024-65535",)),
+        ([tcp_from((0, 65535), (53, 53))], ("tcp from 53",)),
+        ([tcp_from((80, 80), (0, 65535))], ("tcp 80",)),
+        ([tcp_from((80, 80), (0, 99)), tcp_from((80, 80), (100, 65535))], ("tcp 80",)),
+        ([TCP80, tcp_from((80, 90), (53, 53))], ("tcp 80 from 0-52", "tcp 80 from 54-65535", "tcp 80-90 from 53")),
+    ],
+)
+def test_source_ports(bdd: BDD, services: list, expected: tuple):
+    """Source ports read as ``from``; parts with the same destination ports print once."""
+    assert fmt(bdd, [A], [X], services) == [row(("10.0.0.0/24",), ("192.168.1.1/32",), expected)]
+
+
 def test_rows_merge_sources_with_same_destination_and_service(bdd: BDD):
     """A->X and B->X with one service become one row with both sources."""
     node = TrafficSet.from_blocks(bdd, [A], [X], [TCP80]) | TrafficSet.from_blocks(bdd, [B], [X], [TCP80])

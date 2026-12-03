@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from ipaddress import IPv4Address, summarize_address_range
+from itertools import pairwise
 from typing import TYPE_CHECKING, Literal
 
 from pydantic import ConfigDict
@@ -24,8 +25,11 @@ if TYPE_CHECKING:
 type AddressKeyT = tuple[RangeT, ...]
 """Merged address ranges of one source or destination group."""
 
-type ServiceKeyT = tuple[tuple[int, tuple[RangeT, ...]], ...]
-"""Sorted ``(protocol, merged port-bit ranges)`` pairs, used to compare services exactly."""
+type PortPartT = tuple[tuple[RangeT, ...], tuple[RangeT, ...]]
+"""Merged ``(source port ranges, port-bit ranges)``: every pairing of the two matches."""
+
+type ServiceKeyT = tuple[tuple[int, tuple[PortPartT, ...]], ...]
+"""Sorted ``(protocol, port parts)`` pairs, used to compare services exactly."""
 
 type RowT = tuple[AddressKeyT, AddressKeyT, ServiceKeyT]
 """One ``(sources, destinations, services)`` row."""
@@ -40,6 +44,7 @@ class FormattedTraffic:
         destinations: Destination networks in CIDR form, e.g. ``"192.168.1.0/30"``.
         services: Protocol names (numbers if unnamed), optionally with ports or ICMP
             types and codes, e.g. ``"tcp"``, ``"tcp 80"`` or ``"icmp type 3 code 3"``.
+            A source port limit follows as ``from``, e.g. ``"tcp 80 from 1024-65535"``.
     """
 
     sources: tuple[str, ...]
@@ -55,8 +60,9 @@ class TrafficFormatter:
     knows the number. A protocol that matches every port is shown alone (``"tcp"``,
     ``"gre"``), and neighbouring ones that are neither ICMP nor port-based collapse
     into numeric ranges like ``"50-51"``. Otherwise ICMP reads ``"icmp type 8 code 0"``
-    and port protocols ``"tcp 80"`` or ``"tcp 80-443"``. If everything matches, the
-    services are just ``ANY``.
+    and port protocols ``"tcp 80"`` or ``"tcp 80-443"``, followed by ``"from N-M"``
+    when only some source ports match (``"tcp from 53"`` if every destination port
+    does). If everything matches, the services are just ``ANY``.
 
     Attributes:
         bdd: Manager the formatted nodes and paths come from.
@@ -72,30 +78,52 @@ class TrafficFormatter:
         """Whether the port bits mean something for this protocol."""
         return protocol == ICMP_PROTOCOL or protocol in PORT_PROTOCOLS
 
-    def _by_protocol(self, path: BDDPathT) -> dict[int, list[RangeT]]:
-        """Port-bit ranges for each protocol number on one path."""
-        full_ports = self.bdd.full_range("port")
-        ports = self.bdd.ranges("port", path)
-        by_protocol: dict[int, list[RangeT]] = {}
+    def _by_protocol(self, path: BDDPathT) -> dict[int, PortPartT]:
+        """Source port and port-bit ranges for each protocol number on one path."""
+        full = (self.bdd.full_range("port"),)
+        sports = tuple(self.bdd.ranges("sport", path))
+        ports = tuple(self.bdd.ranges("port", path))
+        by_protocol: dict[int, PortPartT] = {}
         for lo, hi in self.bdd.ranges("protocol", path):
             for p in range(lo, hi + 1):
-                # port bits mean nothing for other protocols
-                by_protocol[p] = list(ports) if self._has_ports(p) else [full_ports]
+                # port bits mean nothing for other protocols, source ports for ICMP too
+                by_protocol[p] = (sports if p in PORT_PROTOCOLS else full, ports if self._has_ports(p) else full)
         return by_protocol
 
-    def _services(self, by_protocol: Mapping[int, Iterable[RangeT]]) -> list[str]:
+    def _port_parts(self, parts: Iterable[PortPartT]) -> tuple[PortPartT, ...]:
+        """Rewrite one protocol's parts so that equal sets give equal results.
+
+        Source ports are cut wherever any part starts or ends, each piece takes
+        the union of the ports covering it, and pieces with the same ports are
+        joined again.
+        """
+        by_sports: dict[tuple[RangeT, ...], list[RangeT]] = {}
+        for sports, ports in parts:
+            by_sports.setdefault(tuple(merge_ranges(sports)), []).extend(ports)
+        if len(by_sports) == 1:  # the usual case: nothing to cut
+            return tuple((sports, tuple(merge_ranges(ports))) for sports, ports in by_sports.items())
+
+        cuts = sorted({cut for sports in by_sports for lo, hi in sports for cut in (lo, hi + 1)})
+        by_ports: dict[tuple[RangeT, ...], list[RangeT]] = {}
+        for lo, end in pairwise(cuts):
+            covering = [p for sports, ports in by_sports.items() if any(a <= lo <= b for a, b in sports) for p in ports]
+            if covering:
+                by_ports.setdefault(tuple(merge_ranges(covering)), []).append((lo, end - 1))
+        return tuple(sorted((tuple(merge_ranges(sports)), ports) for ports, sports in by_ports.items()))
+
+    def _services(self, by_protocol: Mapping[int, tuple[PortPartT, ...]]) -> list[str]:
         """Format one source and destination group's services.
 
         Args:
-            by_protocol: Port-bit ranges for each protocol number.
+            by_protocol: Port parts for each protocol number.
 
         Returns:
             Service strings, following the rules in the class docstring.
         """
-        full_ports = self.bdd.full_range("port")
+        full = (self.bdd.full_range("port"),)
+        every_port: tuple[PortPartT, ...] = ((full, full),)
         protocol_count = 1 << self.bdd.axis_bits["protocol"]
-        merged_by_protocol = {p: merge_ranges(ranges) for p, ranges in by_protocol.items()}
-        if len(merged_by_protocol) == protocol_count and all(m == [full_ports] for m in merged_by_protocol.values()):
+        if len(by_protocol) == protocol_count and all(parts == every_port for parts in by_protocol.values()):
             return [ANY]
 
         def name(p: int) -> str:
@@ -107,22 +135,30 @@ class TrafficFormatter:
 
         services: list[str] = []
         collapsible: list[int] = []  # consecutive "all" protocols that may join into ranges
-        for p in sorted(merged_by_protocol):
-            merged = merged_by_protocol[p]
-            matches_all = merged == [full_ports]
-            if matches_all and not self._has_ports(p):
+        for p in sorted(by_protocol):
+            parts = by_protocol[p]
+            if parts == every_port and not self._has_ports(p):
                 collapsible.append(p)
                 continue
             services.extend(runs(collapsible))
             collapsible = []
-            if matches_all:
-                services.append(name(p))
-            elif p == ICMP_PROTOCOL:
-                services.extend(f"{name(p)} {item}" for item in IcmpCodec.format(merged))
-            else:
-                services.extend(f"{name(p)} {span(lo, hi)}" for lo, hi in merged)
+            for sports, ports in parts:
+                services.extend(self._port_texts(name(p), p, sports, ports))
         services.extend(runs(collapsible))
         return services
+
+    def _port_texts(self, name: str, protocol: int, sports: tuple[RangeT, ...], ports: tuple[RangeT, ...]) -> list[str]:
+        """Format one port part of a protocol."""
+        full = (self.bdd.full_range("port"),)
+        if ports == full:
+            heads = [name]
+        elif protocol == ICMP_PROTOCOL:
+            heads = [f"{name} {item}" for item in IcmpCodec.format(list(ports))]
+        else:
+            heads = [f"{name} {span(lo, hi)}" for lo, hi in ports]
+        if sports == full:
+            return heads
+        return [f"{head} from {span(lo, hi)}" for head in heads for lo, hi in sports]
 
     def set(self, node: BDDFunction) -> list[FormattedTraffic]:
         """Format a whole BDD set as a short list of rows.
@@ -138,17 +174,17 @@ class TrafficFormatter:
         Returns:
             One row per distinct source and destination group, sorted. Empty if the set is empty.
         """
-        groups: dict[tuple[AddressKeyT, AddressKeyT], dict[int, list[RangeT]]] = {}
+        groups: dict[tuple[AddressKeyT, AddressKeyT], dict[int, list[PortPartT]]] = {}
         for path in self.bdd.paths(node):
             src = tuple(merge_ranges(self.bdd.ranges("src", path)))
             dst = tuple(merge_ranges(self.bdd.ranges("dst", path)))
             by_protocol = groups.setdefault((src, dst), {})
-            for p, ports in self._by_protocol(path).items():
-                by_protocol.setdefault(p, []).extend(ports)
+            for p, part in self._by_protocol(path).items():
+                by_protocol.setdefault(p, []).append(part)
 
         merged_rows = self._merge_rows(
             [
-                (src, dst, tuple(sorted((p, tuple(merge_ranges(r))) for p, r in by_protocol.items())))
+                (src, dst, tuple(sorted((p, self._port_parts(parts)) for p, parts in by_protocol.items())))
                 for (src, dst), by_protocol in groups.items()
             ]
         )

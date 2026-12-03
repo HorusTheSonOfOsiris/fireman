@@ -26,7 +26,12 @@ other_protocols = st.integers(min_value=0, max_value=255).filter(
     lambda p: p != ICMP_PROTOCOL and p not in PORT_PROTOCOLS and p not in IPV6_ONLY_PROTOCOLS
 )
 
-port_entries = st.builds(PortEntry, protocol=st.sampled_from(sorted(PORT_PROTOCOLS)), ports=port_ranges)
+port_entries = st.builds(
+    PortEntry,
+    protocol=st.sampled_from(sorted(PORT_PROTOCOLS)),
+    ports=port_ranges,
+    source_ports=st.none() | port_ranges,
+)
 icmp_entries = st.one_of(
     st.just(IcmpEntry(protocol=ICMP_PROTOCOL)),
     st.builds(IcmpEntry, protocol=st.just(ICMP_PROTOCOL), icmp_type=icmp_values, icmp_code=st.none() | icmp_values),
