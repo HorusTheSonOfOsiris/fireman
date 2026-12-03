@@ -7,14 +7,15 @@
   </picture>
 </h1>
 
-Firewall modelling and analysis, built on the FIREMAN paper.
+Static analysis for firewall policies: audit rules written in YAML, from the
+command line or Python. Built on the FIREMAN paper.
 
 Fireman reads your firewall policies and points at the rules that don't do what
 they seem to. Each policy is walked in order with every rule turned into an
 exact set of packets, so overlaps between address ranges, groups, port ranges
 and negated fields are worked out, never guessed.
 
-## What it finds
+## Find shadowed and redundant firewall rules
 
 - **Shadowed**: the rule never fires, and earlier rules give some of its traffic
   the other action. Usually a mistake.
@@ -80,7 +81,7 @@ Loaded workspace 'default': 1 firewalls, 2 policies, 10 rules, 10 objects.
 current directory. Every other command reads from there, so you load once and
 ask many questions. The `outbound` policy is clean, so it has no rows.
 
-## From Python
+## Audit firewall policies in Python
 
 The same models back the files, so you can build a policy in code, compile it
 and classify it:
