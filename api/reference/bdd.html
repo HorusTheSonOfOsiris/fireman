@@ -119,6 +119,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#fireman.bdd.BDD.threads"><code class="docutils literal notranslate"><span class="pre">BDD.threads</span></code></a></li>
 <li><a class="reference internal" href="#fireman.bdd.BDD.src"><code class="docutils literal notranslate"><span class="pre">BDD.src</span></code></a></li>
 <li><a class="reference internal" href="#fireman.bdd.BDD.dst"><code class="docutils literal notranslate"><span class="pre">BDD.dst</span></code></a></li>
+<li><a class="reference internal" href="#fireman.bdd.BDD.sport"><code class="docutils literal notranslate"><span class="pre">BDD.sport</span></code></a></li>
 <li><a class="reference internal" href="#fireman.bdd.BDD.port"><code class="docutils literal notranslate"><span class="pre">BDD.port</span></code></a></li>
 <li><a class="reference internal" href="#fireman.bdd.BDD.protocol"><code class="docutils literal notranslate"><span class="pre">BDD.protocol</span></code></a></li>
 <li><a class="reference internal" href="#fireman.bdd.BDD.dd"><code class="docutils literal notranslate"><span class="pre">BDD.dd</span></code></a></li>
@@ -297,9 +298,20 @@ instance.</p>
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.bdd.BDD.sport">
+<span class="sig-name descname"><span class="pre">sport</span></span><a class="headerlink" href="#fireman.bdd.BDD.sport" title="Link to this definition">#</a></dt>
+<dd><p>Source port variables, indexed by bit.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>[oxidd.bdd.BDDFunction]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="fireman.bdd.BDD.port">
 <span class="sig-name descname"><span class="pre">port</span></span><a class="headerlink" href="#fireman.bdd.BDD.port" title="Link to this definition">#</a></dt>
-<dd><p>Port variables, indexed by bit.</p>
+<dd><p>Destination port variables (ICMP type and code), indexed by bit.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>[oxidd.bdd.BDDFunction]</p>
@@ -516,7 +528,8 @@ instance.</p>
 <dt class="sig sig-object py" id="fireman.bdd.FormattedTraffic.services">
 <span class="sig-name descname"><span class="pre">services</span></span><a class="headerlink" href="#fireman.bdd.FormattedTraffic.services" title="Link to this definition">#</a></dt>
 <dd><p>Protocol names (numbers if unnamed), optionally with ports or ICMP
-types and codes, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;tcp&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;tcp</span> <span class="pre">80&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;icmp</span> <span class="pre">type</span> <span class="pre">3</span> <span class="pre">code</span> <span class="pre">3&quot;</span></code>.</p>
+types and codes, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;tcp&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;tcp</span> <span class="pre">80&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;icmp</span> <span class="pre">type</span> <span class="pre">3</span> <span class="pre">code</span> <span class="pre">3&quot;</span></code>.
+A source port limit follows as <code class="docutils literal notranslate"><span class="pre">sport</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;tcp</span> <span class="pre">80</span> <span class="pre">sport</span> <span class="pre">1024-65535&quot;</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>, …]</p>
@@ -604,8 +617,9 @@ partial ones <code class="docutils literal notranslate"><span class="pre">&quot;
 knows the number. A protocol that matches every port is shown alone (<code class="docutils literal notranslate"><span class="pre">&quot;tcp&quot;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">&quot;gre&quot;</span></code>), and neighbouring ones that are neither ICMP nor port-based collapse
 into numeric ranges like <code class="docutils literal notranslate"><span class="pre">&quot;50-51&quot;</span></code>. Otherwise ICMP reads <code class="docutils literal notranslate"><span class="pre">&quot;icmp</span> <span class="pre">type</span> <span class="pre">8</span> <span class="pre">code</span> <span class="pre">0&quot;</span></code>
-and port protocols <code class="docutils literal notranslate"><span class="pre">&quot;tcp</span> <span class="pre">80&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;tcp</span> <span class="pre">80-443&quot;</span></code>. If everything matches, the
-services are just <code class="docutils literal notranslate"><span class="pre">ANY</span></code>.</p>
+and port protocols <code class="docutils literal notranslate"><span class="pre">&quot;tcp</span> <span class="pre">80&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;tcp</span> <span class="pre">80-443&quot;</span></code>, followed by <code class="docutils literal notranslate"><span class="pre">&quot;sport</span> <span class="pre">N-M&quot;</span></code>
+when only some source ports match (<code class="docutils literal notranslate"><span class="pre">&quot;tcp</span> <span class="pre">sport</span> <span class="pre">53&quot;</span></code> if every destination port
+does). If everything matches, the services are just <code class="docutils literal notranslate"><span class="pre">ANY</span></code>.</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py attribute">

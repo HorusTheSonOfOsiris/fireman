@@ -204,8 +204,8 @@ compiles only the chosen policy.</p>
 <p>The options are those of <code class="docutils literal notranslate"><span class="pre">place</span></code>; see <a class="reference internal" href="place.html#synopsis"><span class="std std-ref">its table</span></a>. In
 short: <code class="docutils literal notranslate"><span class="pre">--firewall</span></code> and <code class="docutils literal notranslate"><span class="pre">--policy</span></code> are required, the request comes from
 <code class="docutils literal notranslate"><span class="pre">--src</span></code>/<code class="docutils literal notranslate"><span class="pre">--dst</span></code> plus services (<code class="docutils literal notranslate"><span class="pre">--service</span></code>, <code class="docutils literal notranslate"><span class="pre">--tcp</span></code>, <code class="docutils literal notranslate"><span class="pre">--udp</span></code>, <code class="docutils literal notranslate"><span class="pre">--tcp-range</span></code>,
-<code class="docutils literal notranslate"><span class="pre">--udp-range</span></code>, <code class="docutils literal notranslate"><span class="pre">--icmp</span></code>, <code class="docutils literal notranslate"><span class="pre">--icmp-code</span></code>, <code class="docutils literal notranslate"><span class="pre">--protocol</span></code>) or from <code class="docutils literal notranslate"><span class="pre">--requests</span> <span class="pre">FILE</span></code>,
-and <code class="docutils literal notranslate"><span class="pre">--action</span></code> applies to requests without their own.</p>
+<code class="docutils literal notranslate"><span class="pre">--udp-range</span></code>, <code class="docutils literal notranslate"><span class="pre">--icmp</span></code>, <code class="docutils literal notranslate"><span class="pre">--icmp-code</span></code>, <code class="docutils literal notranslate"><span class="pre">--protocol</span></code>, narrowed by <code class="docutils literal notranslate"><span class="pre">--src-ports</span></code>)
+or from <code class="docutils literal notranslate"><span class="pre">--requests</span> <span class="pre">FILE</span></code>, and <code class="docutils literal notranslate"><span class="pre">--action</span></code> applies to requests without their own.</p>
 <p>Exit codes:</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
@@ -418,6 +418,22 @@ does the same for the parts that get the other action, or none. Here
 </div>
 <p>In <code class="docutils literal notranslate"><span class="pre">missing</span></code>, a rule with <code class="docutils literal notranslate"><span class="pre">order_id</span></code> and <code class="docutils literal notranslate"><span class="pre">name</span></code> both <code class="docutils literal notranslate"><span class="pre">null</span></code> is the implicit
 deny, and a <code class="docutils literal notranslate"><span class="pre">rule</span></code> that is itself <code class="docutils literal notranslate"><span class="pre">null</span></code> is undecided traffic.</p>
+<p>Ask about high source ports only; traffic shows the limit as <code class="docutils literal notranslate"><span class="pre">sport</span></code>:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman<span class="w"> </span>covered<span class="w"> </span>--firewall<span class="w"> </span>edge<span class="w"> </span>--policy<span class="w"> </span>inbound<span class="w"> </span>--action<span class="w"> </span>accept<span class="w"> </span><span class="se">\</span>
+</span><span data-line="2"><span class="w">  </span>--src<span class="w"> </span><span class="m">203</span>.0.113.0/24<span class="w"> </span>--dst<span class="w"> </span>web-servers<span class="w"> </span>--tcp<span class="w"> </span><span class="m">8443</span><span class="w"> </span>--src-ports<span class="w"> </span><span class="m">1024</span><span class="w"> </span><span class="m">65535</span>
+</span><span data-line="3"><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
+</span></pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">                                                 Coverage
+</span><span data-line="2">┏━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+</span><span data-line="3">┃ Request ┃ Action ┃ Covered ┃ Decided by ┃ Missing                                                       ┃
+</span><span data-line="4">┡━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+</span><span data-line="5">│ #1      │ accept │ no      │            │ implicit deny                                                 │
+</span><span data-line="6">│         │        │         │            │ 203.0.113.0/24 &gt; 192.168.10.10/31 : tcp 8443 sport 1024-65535 │
+</span><span data-line="7">└─────────┴────────┴─────────┴────────────┴───────────────────────────────────────────────────────────────┘
+</span><span data-line="8">1
+</span></pre></div>
+</div>
 <p>Every request in <code class="docutils literal notranslate"><span class="pre">requests.yaml</span></code>:</p>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">

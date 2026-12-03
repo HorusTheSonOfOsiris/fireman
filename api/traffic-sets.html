@@ -189,8 +189,8 @@ data-aria-dark="Switch to auto color mode">
           <section id="traffic-sets-by-hand">
 <h1>Traffic sets by hand<a class="headerlink" href="#traffic-sets-by-hand" title="Link to this heading">#</a></h1>
 <p>Under every rule, request and object is a <code class="docutils literal notranslate"><span class="pre">TrafficSet</span></code>: an exact set of
-packets, stored as one BDD over four axes (source and destination address,
-port, protocol). You can build and combine sets yourself, and even walk a
+packets, stored as one BDD over five axes (source and destination address,
+source and destination port, protocol). You can build and combine sets yourself, and even walk a
 policy that never came from an inventory. That is handy for tests, for
 rules from a source Fireman can’t read, and for questions the CLI doesn’t ask.</p>
 <p>The full script is below; it reads no files.</p>
@@ -394,7 +394,8 @@ Bind the manager once with <code class="docutils literal notranslate"><span clas
 <code class="docutils literal notranslate"><span class="pre">flow([&quot;10.1.0.0/16&quot;],</span> <span class="pre">[&quot;192.168.10.0/24&quot;],</span> <span class="pre">tcp(22))</span></code>.</p>
 <p>The service builders return entries:</p>
 <dl class="simple myst">
-<dt><strong><code class="docutils literal notranslate"><span class="pre">tcp(lo,</span> <span class="pre">hi=None)</span></code>, <code class="docutils literal notranslate"><span class="pre">udp(lo,</span> <span class="pre">hi=None)</span></code></strong></dt><dd><p>One port, or the range <code class="docutils literal notranslate"><span class="pre">lo</span></code> to <code class="docutils literal notranslate"><span class="pre">hi</span></code>.</p>
+<dt><strong><code class="docutils literal notranslate"><span class="pre">tcp(lo,</span> <span class="pre">hi=None,</span> <span class="pre">source_ports=None)</span></code>, <code class="docutils literal notranslate"><span class="pre">udp(...)</span></code></strong></dt><dd><p>One destination port, or the range <code class="docutils literal notranslate"><span class="pre">lo</span></code> to <code class="docutils literal notranslate"><span class="pre">hi</span></code>. <code class="docutils literal notranslate"><span class="pre">source_ports=(1024,</span> <span class="pre">65535)</span></code>
+limits the source port; left out, any matches.</p>
 </dd>
 <dt><strong><code class="docutils literal notranslate"><span class="pre">icmp(icmp_type=None,</span> <span class="pre">icmp_code=None)</span></code></strong></dt><dd><p>One ICMP type, optionally one code; no arguments is all of ICMP.</p>
 </dd>
@@ -444,8 +445,8 @@ Bind the manager once with <code class="docutils literal notranslate"><span clas
 <dt><strong><code class="docutils literal notranslate"><span class="pre">is_empty</span></code></strong></dt><dd><p>Whether the set holds no traffic. Test this, not <code class="docutils literal notranslate"><span class="pre">==</span> <span class="pre">nothing</span></code>. Subset tests
 are differences: <code class="docutils literal notranslate"><span class="pre">(a</span> <span class="pre">-</span> <span class="pre">b).is_empty</span></code> means <code class="docutils literal notranslate"><span class="pre">a</span></code> is inside <code class="docutils literal notranslate"><span class="pre">b</span></code>.</p>
 </dd>
-<dt><strong><code class="docutils literal notranslate"><span class="pre">project(axis)</span></code></strong></dt><dd><p>Keep one axis (<code class="docutils literal notranslate"><span class="pre">&quot;src&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;dst&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;service&quot;</span></code>, which is port and protocol
-together) and free the others. Exact for a set that is a product of axes,
+<dt><strong><code class="docutils literal notranslate"><span class="pre">project(axis)</span></code></strong></dt><dd><p>Keep one axis (<code class="docutils literal notranslate"><span class="pre">&quot;src&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;dst&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;service&quot;</span></code>, which is both ports and
+protocol together) and free the others. Exact for a set that is a product of axes,
 as every <code class="docutils literal notranslate"><span class="pre">from_blocks</span></code> set and every single rule is; not for a union of
 several rules.</p>
 </dd>

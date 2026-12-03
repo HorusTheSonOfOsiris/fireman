@@ -453,7 +453,7 @@ ones, as in its rules), or an address literal such as <code class="docutils lite
 <code class="docutils literal notranslate"><span class="pre">&quot;10.1.0.0/16&quot;</span></code>. A name wins over a literal that looks the same.</p>
 </dd>
 <dt><strong>Services</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">ANY</span></code>, a visible service name, or a service entry: <code class="docutils literal notranslate"><span class="pre">tcp(443)</span></code>,
-<code class="docutils literal notranslate"><span class="pre">udp(53)</span></code>, <code class="docutils literal notranslate"><span class="pre">tcp(8000,</span> <span class="pre">8080)</span></code>, <code class="docutils literal notranslate"><span class="pre">icmp(8)</span></code>, <code class="docutils literal notranslate"><span class="pre">icmp(3,</span> <span class="pre">4)</span></code>, or any
+<code class="docutils literal notranslate"><span class="pre">tcp(443,</span> <span class="pre">source_ports=(1024,</span> <span class="pre">65535))</span></code>, <code class="docutils literal notranslate"><span class="pre">udp(53)</span></code>, <code class="docutils literal notranslate"><span class="pre">tcp(8000,</span> <span class="pre">8080)</span></code>, <code class="docutils literal notranslate"><span class="pre">icmp(8)</span></code>, <code class="docutils literal notranslate"><span class="pre">icmp(3,</span> <span class="pre">4)</span></code>, or any
 <code class="docutils literal notranslate"><span class="pre">PortEntry</span></code>, <code class="docutils literal notranslate"><span class="pre">IcmpEntry</span></code> or <code class="docutils literal notranslate"><span class="pre">ProtocolEntry</span></code> model.</p>
 </dd>
 </dl>

@@ -247,31 +247,35 @@ findings cache is not used.</p>
 <td><p>A port range; repeatable</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--icmp</span> <span class="pre">TYPE</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--src-ports</span> <span class="pre">LO</span> <span class="pre">HI</span></code></p></td>
+<td><p>Source ports of every TCP and UDP flag; given once</p></td>
+<td><p>any</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--icmp</span> <span class="pre">TYPE</span></code></p></td>
 <td><p>ICMP type, any code; repeatable</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--icmp-code</span> <span class="pre">TYPE</span> <span class="pre">CODE</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--icmp-code</span> <span class="pre">TYPE</span> <span class="pre">CODE</span></code></p></td>
 <td><p>ICMP type and code; repeatable</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--protocol</span> <span class="pre">N</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--protocol</span> <span class="pre">N</span></code></p></td>
 <td><p>Any other IP protocol by number, e.g. <code class="docutils literal notranslate"><span class="pre">47</span></code> for GRE; repeatable</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--requests</span> <span class="pre">FILE</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--requests</span> <span class="pre">FILE</span></code></p></td>
 <td><p>YAML file with a list of requests</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--name</span> <span class="pre">WORKSPACE</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--name</span> <span class="pre">WORKSPACE</span></code></p></td>
 <td><p>Workspace to read</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">default</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--no-implicit-deny</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--no-implicit-deny</span></code></p></td>
 <td><p>Don’t add the final deny-all rule</p></td>
 <td><p>off</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--format</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--format</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">table</span></code>, <code class="docutils literal notranslate"><span class="pre">json</span></code> or <code class="docutils literal notranslate"><span class="pre">yaml</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">table</span></code></p></td>
 </tr>
@@ -282,6 +286,12 @@ findings cache is not used.</p>
 flags, give at least one <code class="docutils literal notranslate"><span class="pre">--src</span></code>, one <code class="docutils literal notranslate"><span class="pre">--dst</span></code> and one service; the service flags
 mix freely and together make one request. Names resolve as they would in a rule
 of that firewall (its own objects first, then global ones).</p>
+<p><code class="docutils literal notranslate"><span class="pre">--tcp</span></code>, <code class="docutils literal notranslate"><span class="pre">--udp</span></code> and their range forms ask about every source port unless
+<code class="docutils literal notranslate"><span class="pre">--src-ports</span></code> narrows them, so a rule limited to some source ports covers such a
+request only in part. One port is written <code class="docutils literal notranslate"><span class="pre">--src-ports</span> <span class="pre">53</span> <span class="pre">53</span></code>. The flag needs at
+least one TCP or UDP flag and leaves <code class="docutils literal notranslate"><span class="pre">--service</span></code>, ICMP and <code class="docutils literal notranslate"><span class="pre">--protocol</span></code> alone.
+For different source ports per service, use <code class="docutils literal notranslate"><span class="pre">--requests</span></code> and write
+<code class="docutils literal notranslate"><span class="pre">source_ports</span></code> on each <a class="reference internal" href="../input-format.html#service-entries"><span class="std std-ref">entry</span></a>.</p>
 </section>
 <section id="reading-the-table">
 <h2>Reading the table<a class="headerlink" href="#reading-the-table" title="Link to this heading">#</a></h2>

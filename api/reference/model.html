@@ -257,6 +257,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#fireman.model.PortEntry"><code class="docutils literal notranslate"><span class="pre">PortEntry</span></code></a><ul>
 <li><a class="reference internal" href="#fireman.model.PortEntry.protocol"><code class="docutils literal notranslate"><span class="pre">PortEntry.protocol</span></code></a></li>
 <li><a class="reference internal" href="#fireman.model.PortEntry.ports"><code class="docutils literal notranslate"><span class="pre">PortEntry.ports</span></code></a></li>
+<li><a class="reference internal" href="#fireman.model.PortEntry.source_ports"><code class="docutils literal notranslate"><span class="pre">PortEntry.source_ports</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#fireman.model.Problem"><code class="docutils literal notranslate"><span class="pre">Problem</span></code></a><ul>
@@ -474,7 +475,7 @@ data-aria-dark="Switch to auto color mode">
 <dl class="py attribute">
 <dt class="sig sig-object py" id="fireman.model.AddressGroup.include">
 <span class="sig-name descname"><span class="pre">include</span></span><a class="headerlink" href="#fireman.model.AddressGroup.include" title="Link to this definition">#</a></dt>
-<dd><p>1 to 100 unique address names it matches.</p>
+<dd><p>1 to 512 unique address names it matches.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference internal" href="#fireman.model.types.NameT" title="fireman.model.types.NameT"><em>NameT</em></a>, …]</p>
@@ -485,7 +486,7 @@ data-aria-dark="Switch to auto color mode">
 <dl class="py attribute">
 <dt class="sig sig-object py" id="fireman.model.AddressGroup.exclude">
 <span class="sig-name descname"><span class="pre">exclude</span></span><a class="headerlink" href="#fireman.model.AddressGroup.exclude" title="Link to this definition">#</a></dt>
-<dd><p>0 to 100 unique address names taken back out. Defaults to none.</p>
+<dd><p>0 to 512 unique address names taken back out. Defaults to none.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference internal" href="#fireman.model.types.NameT" title="fireman.model.types.NameT"><em>NameT</em></a>, …]</p>
@@ -528,7 +529,7 @@ trailing whitespace.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="fireman.model.AddressObject.values">
 <span class="sig-name descname"><span class="pre">values</span></span><a class="headerlink" href="#fireman.model.AddressObject.values" title="Link to this definition">#</a></dt>
-<dd><p>1 to 100 IPv4 addresses or networks, as <code class="docutils literal notranslate"><span class="pre">ipaddress</span></code>
+<dd><p>1 to 512 IPv4 addresses or networks, as <code class="docutils literal notranslate"><span class="pre">ipaddress</span></code>
 objects or strings. Networks must not have host bits set:
 <code class="docutils literal notranslate"><span class="pre">10.0.0.0/24</span></code> is valid, <code class="docutils literal notranslate"><span class="pre">10.0.0.1/24</span></code> is rejected. IPv6 is
 rejected.</p>
@@ -859,7 +860,7 @@ are rejected.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="fireman.model.FqdnObject.addresses">
 <span class="sig-name descname"><span class="pre">addresses</span></span><a class="headerlink" href="#fireman.model.FqdnObject.addresses" title="Link to this definition">#</a></dt>
-<dd><p>1-100 IPv4 addresses or networks from the snapshot. Without
+<dd><p>1-512 IPv4 addresses or networks from the snapshot. Without
 one the name can’t be analysed, so it is rejected.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -1274,7 +1275,7 @@ the inventory. Instances are immutable and hashable, and unknown fields are reje
 <dl class="py attribute">
 <dt class="sig sig-object py" id="fireman.model.PlaceRequest.sources">
 <span class="sig-name descname"><span class="pre">sources</span></span><a class="headerlink" href="#fireman.model.PlaceRequest.sources" title="Link to this definition">#</a></dt>
-<dd><p>1 to 100 unique source values.</p>
+<dd><p>1 to 512 unique source values.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#fireman.model.types.RuleRefsT" title="fireman.model.types.RuleRefsT"><em>RuleRefsT</em></a></p>
@@ -1285,7 +1286,7 @@ the inventory. Instances are immutable and hashable, and unknown fields are reje
 <dl class="py attribute">
 <dt class="sig sig-object py" id="fireman.model.PlaceRequest.destinations">
 <span class="sig-name descname"><span class="pre">destinations</span></span><a class="headerlink" href="#fireman.model.PlaceRequest.destinations" title="Link to this definition">#</a></dt>
-<dd><p>1 to 100 unique destination values.</p>
+<dd><p>1 to 512 unique destination values.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#fireman.model.types.RuleRefsT" title="fireman.model.types.RuleRefsT"><em>RuleRefsT</em></a></p>
@@ -1296,7 +1297,7 @@ the inventory. Instances are immutable and hashable, and unknown fields are reje
 <dl class="py attribute">
 <dt class="sig sig-object py" id="fireman.model.PlaceRequest.services">
 <span class="sig-name descname"><span class="pre">services</span></span><a class="headerlink" href="#fireman.model.PlaceRequest.services" title="Link to this definition">#</a></dt>
-<dd><p>1 to 100 unique service names or entries.</p>
+<dd><p>1 to 512 unique service names or entries.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference internal" href="#fireman.model.service_object.ServiceRefT" title="fireman.model.service_object.ServiceRefT"><em>ServiceRefT</em></a>, …]</p>
@@ -1478,7 +1479,7 @@ Instances are immutable and hashable, and unknown fields are rejected.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="fireman.model.PortEntry">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.model.</span></span><span class="sig-name descname"><span class="pre">PortEntry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">protocol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ports</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.model.PortEntry" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.model.</span></span><span class="sig-name descname"><span class="pre">PortEntry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">protocol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ports</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_ports</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.model.PortEntry" title="Link to this definition">#</a></dt>
 <dd><p>A port-based protocol (TCP, UDP, DCCP or SCTP) with a port range.</p>
 <dl class="field-list simple">
 </dl>
@@ -1496,11 +1497,23 @@ Instances are immutable and hashable, and unknown fields are rejected.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="fireman.model.PortEntry.ports">
 <span class="sig-name descname"><span class="pre">ports</span></span><a class="headerlink" href="#fireman.model.PortEntry.ports" title="Link to this definition">#</a></dt>
-<dd><p>Inclusive <code class="docutils literal notranslate"><span class="pre">(low,</span> <span class="pre">high)</span></code> port range, each 0 to 65535. A
-single port is <code class="docutils literal notranslate"><span class="pre">(80,</span> <span class="pre">80)</span></code>.</p>
+<dd><p>Inclusive <code class="docutils literal notranslate"><span class="pre">(low,</span> <span class="pre">high)</span></code> destination port range, each 0 to
+65535. A single port is <code class="docutils literal notranslate"><span class="pre">(80,</span> <span class="pre">80)</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#fireman.model.types.PortRangeT" title="fireman.model.types.PortRangeT"><em>PortRangeT</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.model.PortEntry.source_ports">
+<span class="sig-name descname"><span class="pre">source_ports</span></span><a class="headerlink" href="#fireman.model.PortEntry.source_ports" title="Link to this definition">#</a></dt>
+<dd><p>Source port range, written like <code class="docutils literal notranslate"><span class="pre">ports</span></code>. <code class="docutils literal notranslate"><span class="pre">None</span></code>
+matches every source port.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#fireman.model.types.PortRangeT" title="fireman.model.types.PortRangeT"><em>PortRangeT</em></a> | <em>None</em></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1843,7 +1856,7 @@ matched first.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="fireman.model.ServiceGroup.include">
 <span class="sig-name descname"><span class="pre">include</span></span><a class="headerlink" href="#fireman.model.ServiceGroup.include" title="Link to this definition">#</a></dt>
-<dd><p>1 to 100 unique service names it matches.</p>
+<dd><p>1 to 512 unique service names it matches.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference internal" href="#fireman.model.types.NameT" title="fireman.model.types.NameT"><em>NameT</em></a>, …]</p>
@@ -1854,7 +1867,7 @@ matched first.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="fireman.model.ServiceGroup.exclude">
 <span class="sig-name descname"><span class="pre">exclude</span></span><a class="headerlink" href="#fireman.model.ServiceGroup.exclude" title="Link to this definition">#</a></dt>
-<dd><p>0 to 100 unique service names taken back out. Defaults to none.</p>
+<dd><p>0 to 512 unique service names taken back out. Defaults to none.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference internal" href="#fireman.model.types.NameT" title="fireman.model.types.NameT"><em>NameT</em></a>, …]</p>
@@ -1897,7 +1910,7 @@ trailing whitespace.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="fireman.model.ServiceObject.entries">
 <span class="sig-name descname"><span class="pre">entries</span></span><a class="headerlink" href="#fireman.model.ServiceObject.entries" title="Link to this definition">#</a></dt>
-<dd><p>1 to 100 entries. Each is a <a class="reference internal" href="#fireman.model.PortEntry" title="fireman.model.PortEntry"><code class="xref py py-class docutils literal notranslate"><span class="pre">PortEntry</span></code></a>,
+<dd><p>1 to 512 entries. Each is a <a class="reference internal" href="#fireman.model.PortEntry" title="fireman.model.PortEntry"><code class="xref py py-class docutils literal notranslate"><span class="pre">PortEntry</span></code></a>,
 <a class="reference internal" href="#fireman.model.IcmpEntry" title="fireman.model.IcmpEntry"><code class="xref py py-class docutils literal notranslate"><span class="pre">IcmpEntry</span></code></a> or <a class="reference internal" href="#fireman.model.ProtocolEntry" title="fireman.model.ProtocolEntry"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProtocolEntry</span></code></a>, chosen by its
 <code class="docutils literal notranslate"><span class="pre">protocol</span></code>.</p>
 <dl class="field-list simple">
@@ -1912,7 +1925,7 @@ trailing whitespace.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="fireman.model.TrafficSet">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.model.</span></span><span class="sig-name descname"><span class="pre">TrafficSet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bdd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.model.TrafficSet" title="Link to this definition">#</a></dt>
-<dd><p>A set of traffic, stored as one BDD over the <code class="docutils literal notranslate"><span class="pre">src</span></code>, <code class="docutils literal notranslate"><span class="pre">dst</span></code>, <code class="docutils literal notranslate"><span class="pre">port</span></code> and <code class="docutils literal notranslate"><span class="pre">protocol</span></code> axes.</p>
+<dd><p>A set of traffic, stored as one BDD over the <code class="docutils literal notranslate"><span class="pre">src</span></code>, <code class="docutils literal notranslate"><span class="pre">dst</span></code>, <code class="docutils literal notranslate"><span class="pre">sport</span></code>, <code class="docutils literal notranslate"><span class="pre">port</span></code> and <code class="docutils literal notranslate"><span class="pre">protocol</span></code> axes.</p>
 <p>Build a set with <a class="reference internal" href="#fireman.model.TrafficSet.from_blocks" title="fireman.model.TrafficSet.from_blocks"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_blocks()</span></code></a>. An axis the set does not constrain
 matches every value. Sets combine with <a class="reference internal" href="#fireman.model.TrafficSet.union" title="fireman.model.TrafficSet.union"><code class="xref py py-meth docutils literal notranslate"><span class="pre">union()</span></code></a>, <a class="reference internal" href="#fireman.model.TrafficSet.intersection" title="fireman.model.TrafficSet.intersection"><code class="xref py py-meth docutils literal notranslate"><span class="pre">intersection()</span></code></a>
 and <a class="reference internal" href="#fireman.model.TrafficSet.difference" title="fireman.model.TrafficSet.difference"><code class="xref py py-meth docutils literal notranslate"><span class="pre">difference()</span></code></a>, or the operators <code class="docutils literal notranslate"><span class="pre">|</span></code>, <code class="docutils literal notranslate"><span class="pre">&amp;</span></code> and <code class="docutils literal notranslate"><span class="pre">-</span></code>; both sides
@@ -2050,8 +2063,8 @@ the empty set. Values are the already validated
 <span class="sig-name descname"><span class="pre">project</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">axis</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.model.TrafficSet.project" title="Link to this definition">#</a></dt>
 <dd><p>Keep only <code class="docutils literal notranslate"><span class="pre">axis</span></code> and leave the others free.</p>
 <p>Exact for a product of axes, which every <a class="reference internal" href="#fireman.model.TrafficSet.from_blocks" title="fireman.model.TrafficSet.from_blocks"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_blocks()</span></code></a> set is.
-<code class="docutils literal notranslate"><span class="pre">&quot;service&quot;</span></code> keeps port and protocol together, since ICMP stores type
-and code in the port bits.</p>
+<code class="docutils literal notranslate"><span class="pre">&quot;service&quot;</span></code> keeps both ports and protocol together, since ports only
+mean something for their protocol.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>axis</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><em>Literal</em></a><em>[</em><em>'src'</em><em>, </em><em>'dst'</em><em>, </em><em>'service'</em><em>]</em>) – Axis to keep.</p>
@@ -2218,7 +2231,7 @@ only sees global objects. <code class="docutils literal notranslate"><span class
 <dl class="py type">
 <dt class="sig sig-object py" id="fireman.model.types.RuleRefsT">
 <span class="property"><span class="k"><span class="pre">type</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.model.types.</span></span><span class="sig-name descname"><span class="pre">RuleRefsT</span></span><a class="headerlink" href="#fireman.model.types.RuleRefsT" title="Link to this definition">#</a></dt>
-<dd><p>1 to 100 unique names or address literals, which may include <code class="xref py py-data docutils literal notranslate"><span class="pre">ANY</span></code>.</p>
+<dd><p>1 to 512 unique names or address literals, which may include <code class="xref py py-data docutils literal notranslate"><span class="pre">ANY</span></code>.</p>
 </dd></dl>
 
 <dl class="py type">

@@ -448,15 +448,18 @@ matches is then left undecided, and <code class="docutils literal notranslate"><
 </section>
 <section id="traffic-as-bdds">
 <h2>Traffic as BDDs<a class="headerlink" href="#traffic-as-bdds" title="Link to this heading">#</a></h2>
-<p>Each rule’s traffic is a set of packets, and a packet here is 88 bits: source
-address (32), destination address (32), port (16) and protocol (8). Fireman
+<p>Each rule’s traffic is a set of packets, and a packet here is 104 bits: source
+address (32), destination address (32), source port (16), destination port (16)
+and protocol (8). Fireman
 stores these sets as binary decision diagrams (BDDs, through the
 <a class="reference external" href="https://oxidd.net">oxidd</a> library), which keep large sets small and make union,
 intersection, difference and the “is it empty?” test exact and fast. That is why
 groups with excludes, negated fields, port ranges and overlapping prefixes need
-no special cases. ICMP keeps its type and code in the port bits; other
-protocols without ports leave them free. For very large estates the
-<code class="docutils literal notranslate"><span class="pre">--bdd-nodes</span></code> option sets the node ceiling.</p>
+no special cases. ICMP keeps its type and code in the destination port bits;
+other protocols without ports leave them free, and only port protocols ever
+limit the source port. Reports show such a limit as <code class="docutils literal notranslate"><span class="pre">sport</span></code>, as in
+<code class="docutils literal notranslate"><span class="pre">tcp</span> <span class="pre">443</span> <span class="pre">sport</span> <span class="pre">1024-65535</span></code>. For very large estates the <code class="docutils literal notranslate"><span class="pre">--bdd-nodes</span></code> option sets
+the node ceiling.</p>
 </section>
 <section id="scopes-and-name-lookup">
 <h2>Scopes and name lookup<a class="headerlink" href="#scopes-and-name-lookup" title="Link to this heading">#</a></h2>

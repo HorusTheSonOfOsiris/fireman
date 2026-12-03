@@ -153,15 +153,18 @@ matches is then left undecided, and `place` and `covered` show it as
 
 ## Traffic as BDDs
 
-Each rule's traffic is a set of packets, and a packet here is 88 bits: source
-address (32), destination address (32), port (16) and protocol (8). Fireman
+Each rule's traffic is a set of packets, and a packet here is 104 bits: source
+address (32), destination address (32), source port (16), destination port (16)
+and protocol (8). Fireman
 stores these sets as binary decision diagrams (BDDs, through the
 [oxidd](https://oxidd.net) library), which keep large sets small and make union,
 intersection, difference and the "is it empty?" test exact and fast. That is why
 groups with excludes, negated fields, port ranges and overlapping prefixes need
-no special cases. ICMP keeps its type and code in the port bits; other
-protocols without ports leave them free. For very large estates the
-`--bdd-nodes` option sets the node ceiling.
+no special cases. ICMP keeps its type and code in the destination port bits;
+other protocols without ports leave them free, and only port protocols ever
+limit the source port. Reports show such a limit as `sport`, as in
+`tcp 443 sport 1024-65535`. For very large estates the `--bdd-nodes` option sets
+the node ceiling.
 
 ## Scopes and name lookup
 

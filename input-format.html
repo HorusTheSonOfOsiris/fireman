@@ -130,6 +130,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#fqdns">FQDNs</a></li>
 <li><a class="reference internal" href="#service-objects">Service objects</a><ul>
 <li><a class="reference internal" href="#service-entries">Service entries</a></li>
+<li><a class="reference internal" href="#source-ports">Source ports</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#groups">Groups</a></li>
@@ -456,17 +457,17 @@ may be named <code class="docutils literal notranslate"><span class="pre">global
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sources</span></code></p></td>
 <td><p>list</p></td>
 <td><p></p></td>
-<td><p>required, 1 to 100 unique address values</p></td>
+<td><p>required, 1 to 512 unique address values</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">destinations</span></code></p></td>
 <td><p>list</p></td>
 <td><p></p></td>
-<td><p>required, 1 to 100 unique address values</p></td>
+<td><p>required, 1 to 512 unique address values</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">services</span></code></p></td>
 <td><p>list</p></td>
 <td><p></p></td>
-<td><p>required, 1 to 100 unique service values</p></td>
+<td><p>required, 1 to 512 unique service values</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">source_negate</span></code></p></td>
 <td><p>boolean</p></td>
@@ -506,7 +507,7 @@ valid literal is an error.</p>
 <h3>Service values<a class="headerlink" href="#service-values" title="Link to this heading">#</a></h3>
 <p>An item in <code class="docutils literal notranslate"><span class="pre">services</span></code> is one of:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">any</span></code>, which matches every protocol and port;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">any</span></code>, which matches every protocol, port and source port;</p></li>
 <li><p>the name of a service object or service group;</p></li>
 <li><p>an inline <a class="reference internal" href="#service-entries">entry</a>, written like the entries of a service
 object: <code class="docutils literal notranslate"><span class="pre">{protocol:</span> <span class="pre">6,</span> <span class="pre">ports:</span> <span class="pre">[443,</span> <span class="pre">443]}</span></code>.</p></li>
@@ -550,7 +551,7 @@ and DMZ:</p>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">values</span></code></p></td>
 <td><p>list</p></td>
-<td><p>required, 1 to 100 IPv4 addresses (<code class="docutils literal notranslate"><span class="pre">10.0.0.1</span></code>) or networks (<code class="docutils literal notranslate"><span class="pre">10.0.0.0/24</span></code>)</p></td>
+<td><p>required, 1 to 512 IPv4 addresses (<code class="docutils literal notranslate"><span class="pre">10.0.0.1</span></code>) or networks (<code class="docutils literal notranslate"><span class="pre">10.0.0.0/24</span></code>)</p></td>
 </tr>
 </tbody>
 </table>
@@ -593,7 +594,7 @@ never looks names up: you, or the firewall export, supply the addresses.</p>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">addresses</span></code></p></td>
 <td><p>list</p></td>
 <td><p></p></td>
-<td><p>required, 1 to 100 IPv4 addresses or networks</p></td>
+<td><p>required, 1 to 512 IPv4 addresses or networks</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">resolved_at</span></code></p></td>
 <td><p>datetime</p></td>
@@ -635,7 +636,7 @@ and edit what uses it.</p>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">entries</span></code></p></td>
 <td><p>list</p></td>
-<td><p>required, 1 to 100 <a class="reference internal" href="#service-entries">entries</a></p></td>
+<td><p>required, 1 to 512 <a class="reference internal" href="#service-entries">entries</a></p></td>
 </tr>
 </tbody>
 </table>
@@ -644,12 +645,14 @@ and edit what uses it.</p>
 <h3>Service entries<a class="headerlink" href="#service-entries" title="Link to this heading">#</a></h3>
 <p>The <code class="docutils literal notranslate"><span class="pre">protocol</span></code> number decides the kind of entry.</p>
 <dl class="simple myst">
-<dt>Port entry</dt><dd><p>For TCP (6), UDP (17), DCCP (33) and SCTP (132). <code class="docutils literal notranslate"><span class="pre">ports</span></code> is a required,
-inclusive <code class="docutils literal notranslate"><span class="pre">[low,</span> <span class="pre">high]</span></code> range, each 0 to 65535. One port is written
-<code class="docutils literal notranslate"><span class="pre">[443,</span> <span class="pre">443]</span></code>.</p>
+<dt>Port entry</dt><dd><p>For TCP (6), UDP (17), DCCP (33) and SCTP (132). <code class="docutils literal notranslate"><span class="pre">ports</span></code> is the destination
+port: a required, inclusive <code class="docutils literal notranslate"><span class="pre">[low,</span> <span class="pre">high]</span></code> range, each 0 to 65535. One port is
+written <code class="docutils literal notranslate"><span class="pre">[443,</span> <span class="pre">443]</span></code>. <code class="docutils literal notranslate"><span class="pre">source_ports</span></code> is an optional range written the same way;
+left out, every source port matches.</p>
 </dd>
 </dl>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p p-Indicator">{</span><span class="nt"> protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">8000</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">8080</span><span class="p p-Indicator">]</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">8000</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">8080</span><span class="p p-Indicator">]}</span><span class="w">                             </span><span class="c1"># any source port</span>
+</span><span data-line="2"><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">443</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">443</span><span class="p p-Indicator">],</span><span class="nt"> source_ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">1024</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">65535</span><span class="p p-Indicator">]}</span><span class="w">  </span><span class="c1"># high source ports only</span>
 </span></pre></div>
 </div>
 <dl class="simple myst">
@@ -671,6 +674,38 @@ type. A code without a type is rejected.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p p-Indicator">{</span><span class="nt"> protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">47</span><span class="w"> </span><span class="p p-Indicator">}</span>
 </span></pre></div>
 </div>
+</section>
+<section id="source-ports">
+<h3>Source ports<a class="headerlink" href="#source-ports" title="Link to this heading">#</a></h3>
+<p>A source port belongs to the entry, next to the destination port, so one
+service can pair different source ports with different destinations. Only port
+entries have one. Map your firewall like this:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Where the firewall sets the source port</p></th>
+<th class="head"><p>For example</p></th>
+<th class="head"><p>In Fireman</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>In the service object</p></td>
+<td><p>PAN-OS, FortiOS, Check Point, Junos applications, ASA <code class="docutils literal notranslate"><span class="pre">object</span> <span class="pre">service</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">source_ports</span></code> on that entry</p></td>
+</tr>
+<tr class="row-odd"><td><p>On the rule line</p></td>
+<td><p>ACLs, iptables, Azure network security groups</p></td>
+<td><p>the same <code class="docutils literal notranslate"><span class="pre">source_ports</span></code> on each of the rule’s port entries</p></td>
+</tr>
+<tr class="row-even"><td><p>Nowhere</p></td>
+<td><p>AWS security groups</p></td>
+<td><p>leave <code class="docutils literal notranslate"><span class="pre">source_ports</span></code> out</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>An entry holds one range of each kind. Several source port ranges need one entry
+per pair of source and destination ranges.</p>
 </section>
 </section>
 <section id="groups">
@@ -707,12 +742,12 @@ match.</p>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">include</span></code></p></td>
 <td><p>list</p></td>
 <td><p></p></td>
-<td><p>required, 1 to 100 unique names</p></td>
+<td><p>required, 1 to 512 unique names</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exclude</span></code></p></td>
 <td><p>list</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
-<td><p>up to 100 unique names</p></td>
+<td><p>up to 512 unique names</p></td>
 </tr>
 </tbody>
 </table>
