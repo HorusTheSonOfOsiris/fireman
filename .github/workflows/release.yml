@@ -1,14 +1,8 @@
 name: Release
 
+# Manual only: run it from main (Actions tab, or `gh workflow run release.yml`). Everything since the
+# last tag is counted. Anyone with write access can start it; the release and pypi environments need approval.
 on:
-  push:
-    branches: [main]
-    # Only what ships in the package. Commits skipped here are still counted at the next release.
-    paths:
-      - src/**
-      - pyproject.toml
-      - LICENSE
-  # Manual retry, e.g. after a run failed because main moved.
   workflow_dispatch:
 
 permissions: {}
@@ -20,9 +14,7 @@ concurrency:
 jobs:
   # Builds the dists for the next version without writing anything: no token, nothing pushed.
   build:
-    # The app's own release push triggers this workflow again. Skip it by actor, not by commit
-    # message, so a human PR titled "build(release): ..." still releases.
-    if: github.ref == 'refs/heads/main' && github.actor != 'fireman-release[bot]'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
