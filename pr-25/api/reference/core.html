@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="violet" data-content_root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>fireman.core - fireman 0.4.0</title>
+  <meta name="robots" content="noindex"><link rel="shortcut icon" href="../../_static/fireman-mark.svg"/><link rel="index" title="Index" href="../../genindex.html" /><link rel="search" title="Search" href="../../search.html" /><link rel="next" title="fireman.bdd" href="bdd.html" /><link rel="prev" title="fireman.model" href="model.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="fireman.core"/>
+    <meta name="twitter:card" content="summary"/>
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../index.html">
+      <img class="light-logo" src="../../_static/fireman-lockup-light.svg" alt="fireman" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../_static/fireman-lockup-dark.svg" alt="fireman" height="28" loading="lazy" />
+      <strong>fireman</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials"></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../concepts.html">Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../input-format.html">Input format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli/index.html">Command line</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/load.html">fireman load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/list.html">fireman list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/classify.html">fireman classify</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/place.html">fireman place</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/covered.html">fireman covered</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/usage.html">fireman usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/cache.html">fireman cache</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Python API</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../loading.html">Loading an estate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../compiling.html">Compiling and classifying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../classify-cache.html">Classifying with the cache</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../placement.html">Placing and checking requests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../traffic-sets.html">Traffic sets by hand</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../usage-reports.html">Usage and reports</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Reference</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="fireman.html">fireman</a></li>
+<li class="toctree-l3"><a class="reference internal" href="load.html">fireman.load</a></li>
+<li class="toctree-l3"><a class="reference internal" href="model.html">fireman.model</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">fireman.core</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bdd.html">fireman.bdd</a></li>
+<li class="toctree-l3"><a class="reference internal" href="report.html">fireman.report</a></li>
+<li class="toctree-l3"><a class="reference internal" href="store.html">fireman.store</a></li>
+<li class="toctree-l3"><a class="reference internal" href="logging.html">fireman.logging</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../extending/index.html">Extending</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/resources.html">Resources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/sources.html">Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/csv-example.html">Example: CSV exports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/xml-example.html">Example: an XML export</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#module-fireman.core.compiler">fireman.core.compiler</a><ul>
+<li><a class="reference internal" href="#fireman.core.compiler.CompiledInventory"><code class="docutils literal notranslate"><span class="pre">CompiledInventory</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.core.compiler.CompiledInventory.bdd"><code class="docutils literal notranslate"><span class="pre">CompiledInventory.bdd</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiler.CompiledInventory.catalogs"><code class="docutils literal notranslate"><span class="pre">CompiledInventory.catalogs</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiler.CompiledInventory.policies"><code class="docutils literal notranslate"><span class="pre">CompiledInventory.policies</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiler.CompiledInventory.rules"><code class="docutils literal notranslate"><span class="pre">CompiledInventory.rules</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiler.CompiledInventory.request"><code class="docutils literal notranslate"><span class="pre">CompiledInventory.request()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fireman.core.compiler.compile_inventory"><code class="docutils literal notranslate"><span class="pre">compile_inventory()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-fireman.core.compiled">fireman.core.compiled</a><ul>
+<li><a class="reference internal" href="#fireman.core.compiled.TrafficRule"><code class="docutils literal notranslate"><span class="pre">TrafficRule</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.core.compiled.TrafficRule.action"><code class="docutils literal notranslate"><span class="pre">TrafficRule.action</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.TrafficRule.traffic"><code class="docutils literal notranslate"><span class="pre">TrafficRule.traffic</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.TrafficRule.id"><code class="docutils literal notranslate"><span class="pre">TrafficRule.id</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.TrafficRule.negated"><code class="docutils literal notranslate"><span class="pre">TrafficRule.negated</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fireman.core.compiled.State"><code class="docutils literal notranslate"><span class="pre">State</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.core.compiled.State.accept"><code class="docutils literal notranslate"><span class="pre">State.accept</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.State.deny"><code class="docutils literal notranslate"><span class="pre">State.deny</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.State.effective"><code class="docutils literal notranslate"><span class="pre">State.effective</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.State.residual"><code class="docutils literal notranslate"><span class="pre">State.residual</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.State.rule"><code class="docutils literal notranslate"><span class="pre">State.rule</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.State.id"><code class="docutils literal notranslate"><span class="pre">State.id</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.bdd"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.bdd</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.rules"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.rules</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.universe"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.universe</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.implicit_deny"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.implicit_deny</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.states"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.states</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.is_covered"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.is_covered()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.classify"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.classify()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.coverage"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.coverage()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.place"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.place()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../index.html"><span itemprop="name">fireman</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">Python API</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">Reference</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="3" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">fireman.core</strong>
+        <meta itemprop="position" content="4" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <section id="fireman-core">
+<span id="firemancore"></span><h1>fireman.core<a class="headerlink" href="#fireman-core" title="Link to this heading">#</a></h1>
+<p>The compiler and the compiled policy. The analyses <code class="docutils literal notranslate"><span class="pre">classify</span></code>, <code class="docutils literal notranslate"><span class="pre">place</span></code>,
+<code class="docutils literal notranslate"><span class="pre">coverage</span></code> and <code class="docutils literal notranslate"><span class="pre">is_covered</span></code> are methods of <a class="reference internal" href="#fireman.core.compiled.CompiledPolicy" title="fireman.core.compiled.CompiledPolicy"><code class="xref py py-class docutils literal notranslate"><span class="pre">CompiledPolicy</span></code></a>.</p>
+<section id="module-fireman.core.compiler">
+<span id="fireman-core-compiler"></span><span id="firemancorecompiler"></span><h2>fireman.core.compiler<a class="headerlink" href="#module-fireman.core.compiler" title="Link to this heading">#</a></h2>
+<p>Compile an inventory into catalogs and one compiled policy per firewall policy.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="fireman.core.compiler.CompiledInventory">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.core.compiler.</span></span><span class="sig-name descname"><span class="pre">CompiledInventory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bdd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">catalogs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">policies</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rules</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resolver</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiler.CompiledInventory" title="Link to this definition">#</a></dt>
+<dd><p>An inventory turned into catalogs and compiled policies.</p>
+<p>Mappings are stored as read-only views of copies. <a class="reference internal" href="#fireman.core.compiler.CompiledInventory.request" title="fireman.core.compiler.CompiledInventory.request"><code class="xref py py-meth docutils literal notranslate"><span class="pre">request()</span></code></a> resolves
+names through a private resolver, kept in the <code class="docutils literal notranslate"><span class="pre">resolver</span></code> field.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiler.CompiledInventory.bdd">
+<span class="sig-name descname"><span class="pre">bdd</span></span><a class="headerlink" href="#fireman.core.compiler.CompiledInventory.bdd" title="Link to this definition">#</a></dt>
+<dd><p>Manager every traffic set was built in.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="bdd.html#fireman.bdd.BDD" title="fireman.bdd.manager.BDD"><em>BDD</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiler.CompiledInventory.catalogs">
+<span class="sig-name descname"><span class="pre">catalogs</span></span><a class="headerlink" href="#fireman.core.compiler.CompiledInventory.catalogs" title="Link to this definition">#</a></dt>
+<dd><p>Catalog per scope: <code class="docutils literal notranslate"><span class="pre">None</span></code> for global, else the firewall name.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><em>Mapping</em></a>[<a class="reference internal" href="model.html#fireman.model.usage.ScopeT" title="fireman.model.usage.ScopeT"><em>ScopeT</em></a>, <a class="reference internal" href="model.html#fireman.model.catalog.Catalog" title="fireman.model.catalog.Catalog"><em>Catalog</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiler.CompiledInventory.policies">
+<span class="sig-name descname"><span class="pre">policies</span></span><a class="headerlink" href="#fireman.core.compiler.CompiledInventory.policies" title="Link to this definition">#</a></dt>
+<dd><p>Compiled policy by <code class="docutils literal notranslate"><span class="pre">(firewall,</span> <span class="pre">policy)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><em>Mapping</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>], <a class="reference internal" href="#fireman.core.compiled.CompiledPolicy" title="fireman.core.compiled.CompiledPolicy"><em>CompiledPolicy</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiler.CompiledInventory.rules">
+<span class="sig-name descname"><span class="pre">rules</span></span><a class="headerlink" href="#fireman.core.compiler.CompiledInventory.rules" title="Link to this definition">#</a></dt>
+<dd><p>Rules by <code class="docutils literal notranslate"><span class="pre">(firewall,</span> <span class="pre">policy)</span></code>, sorted by <code class="docutils literal notranslate"><span class="pre">order_id</span></code>, so
+<code class="docutils literal notranslate"><span class="pre">rules[key][i]</span></code> is the rule behind <code class="docutils literal notranslate"><span class="pre">policies[key].states[i]</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><em>Mapping</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>], <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference internal" href="model.html#fireman.model.Rule" title="fireman.model.rule.Rule"><em>Rule</em></a>, …]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.core.compiler.CompiledInventory.request">
+<span class="sig-name descname"><span class="pre">request</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">firewall</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sources</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">destinations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">services</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiler.CompiledInventory.request" title="Link to this definition">#</a></dt>
+<dd><p>Turn a request’s values into one traffic set, ready for <code class="docutils literal notranslate"><span class="pre">place</span></code>.</p>
+<p>Address values are <code class="docutils literal notranslate"><span class="pre">ANY</span></code>, a name visible from <code class="docutils literal notranslate"><span class="pre">firewall</span></code> (its own
+objects first, then global ones) or an address or network literal,
+validated like <code class="docutils literal notranslate"><span class="pre">AddressObject.values</span></code>; a name wins over a literal that
+looks the same. Service values are <code class="docutils literal notranslate"><span class="pre">ANY</span></code>, a visible service name or a
+service entry. Each list is unioned, then the three are intersected.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>firewall</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Firewall whose names apply.</p></li>
+<li><p><strong>sources</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><em>Iterable</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – Source names or address literals.</p></li>
+<li><p><strong>destinations</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><em>Iterable</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – Destination names or address literals.</p></li>
+<li><p><strong>services</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><em>Iterable</em></a><em>[</em><em>TypeAliasForwardRef</em><em>(</em><em>'fireman.model.service_object.ServiceRefT'</em><em>)</em><em>]</em>) – Service names or entries.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The requested traffic.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">firewall</span></code> is unknown.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If any value is unknown or has the wrong kind. One line per
+    problem, led by its field (<code class="docutils literal notranslate"><span class="pre">sources:</span> <span class="pre">...</span></code>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="model.html#fireman.model.TrafficSet" title="fireman.model.TrafficSet"><em>TrafficSet</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.core.compiler.compile_inventory">
+<span class="sig-prename descclassname"><span class="pre">fireman.core.compiler.</span></span><span class="sig-name descname"><span class="pre">compile_inventory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inventory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bdd</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">implicit_deny</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiler.compile_inventory" title="Link to this definition">#</a></dt>
+<dd><p>Resolve an inventory into catalogs and one compiled policy per firewall policy.</p>
+<p>The inventory is trusted: names, kinds and cycles were checked by
+<a class="reference internal" href="model.html#fireman.model.Inventory" title="fireman.model.Inventory"><code class="xref py py-class docutils literal notranslate"><span class="pre">Inventory</span></code></a>. A firewall sees its own objects
+first, then global ones; a global group only sees global objects.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inventory</strong> (<a class="reference internal" href="model.html#fireman.model.Inventory" title="fireman.model.Inventory"><em>Inventory</em></a>) – Validated inventory.</p></li>
+<li><p><strong>bdd</strong> (<a class="reference internal" href="bdd.html#fireman.bdd.BDD" title="fireman.bdd.manager.BDD"><em>BDD</em></a>) – Manager to build every traffic set in.</p></li>
+<li><p><strong>implicit_deny</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Add a final deny-all rule to each compiled policy.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Catalogs, compiled policies and the rules sorted by <code class="docutils literal notranslate"><span class="pre">order_id</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#fireman.core.compiler.CompiledInventory" title="fireman.core.compiler.CompiledInventory"><em>CompiledInventory</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-fireman.core.compiled">
+<span id="fireman-core-compiled"></span><span id="firemancorecompiled"></span><h2>fireman.core.compiled<a class="headerlink" href="#module-fireman.core.compiled" title="Link to this heading">#</a></h2>
+<p>A policy compiled into BDD sets, plus its rule walk.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="fireman.core.compiled.TrafficRule">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.core.compiled.</span></span><span class="sig-name descname"><span class="pre">TrafficRule</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">action</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">traffic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">negated</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiled.TrafficRule" title="Link to this definition">#</a></dt>
+<dd><p>One policy rule as the compiled policy sees it.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiled.TrafficRule.action">
+<span class="sig-name descname"><span class="pre">action</span></span><a class="headerlink" href="#fireman.core.compiled.TrafficRule.action" title="Link to this definition">#</a></dt>
+<dd><p>What the rule does with matching traffic.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="model.html#fireman.model.types.ActionT" title="fireman.model.types.ActionT"><em>ActionT</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiled.TrafficRule.traffic">
+<span class="sig-name descname"><span class="pre">traffic</span></span><a class="headerlink" href="#fireman.core.compiled.TrafficRule.traffic" title="Link to this definition">#</a></dt>
+<dd><p>Traffic the rule matches.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="model.html#fireman.model.TrafficSet" title="fireman.model.traffic_set.TrafficSet"><em>TrafficSet</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiled.TrafficRule.id">
+<span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#fireman.core.compiled.TrafficRule.id" title="Link to this definition">#</a></dt>
+<dd><p>How reports name it; without one the rule’s 1-based position stands in as <code class="docutils literal notranslate"><span class="pre">order_id</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="model.html#fireman.model.RuleId" title="fireman.model.rule_id.RuleId"><em>RuleId</em></a> | <em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiled.TrafficRule.negated">
+<span class="sig-name descname"><span class="pre">negated</span></span><a class="headerlink" href="#fireman.core.compiled.TrafficRule.negated" title="Link to this definition">#</a></dt>
+<dd><p>A source, destination or service list is negated, so the rule can’t be widened.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fireman.core.compiled.State">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.core.compiled.</span></span><span class="sig-name descname"><span class="pre">State</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">accept</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deny</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">effective</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">residual</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rule</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiled.State" title="Link to this definition">#</a></dt>
+<dd><p>Traffic totals after one rule.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiled.State.accept">
+<span class="sig-name descname"><span class="pre">accept</span></span><a class="headerlink" href="#fireman.core.compiled.State.accept" title="Link to this definition">#</a></dt>
+<dd><p>Traffic accepted so far.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="model.html#fireman.model.TrafficSet" title="fireman.model.TrafficSet"><em>TrafficSet</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiled.State.deny">
+<span class="sig-name descname"><span class="pre">deny</span></span><a class="headerlink" href="#fireman.core.compiled.State.deny" title="Link to this definition">#</a></dt>
+<dd><p>Traffic denied so far.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="model.html#fireman.model.TrafficSet" title="fireman.model.TrafficSet"><em>TrafficSet</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiled.State.effective">
+<span class="sig-name descname"><span class="pre">effective</span></span><a class="headerlink" href="#fireman.core.compiled.State.effective" title="Link to this definition">#</a></dt>
+<dd><p>Traffic this rule decided.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="model.html#fireman.model.TrafficSet" title="fireman.model.TrafficSet"><em>TrafficSet</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiled.State.residual">
+<span class="sig-name descname"><span class="pre">residual</span></span><a class="headerlink" href="#fireman.core.compiled.State.residual" title="Link to this definition">#</a></dt>
+<dd><p>Traffic no rule has matched yet.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="model.html#fireman.model.TrafficSet" title="fireman.model.TrafficSet"><em>TrafficSet</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiled.State.rule">
+<span class="sig-name descname"><span class="pre">rule</span></span><a class="headerlink" href="#fireman.core.compiled.State.rule" title="Link to this definition">#</a></dt>
+<dd><p>The rule itself.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#fireman.core.compiled.TrafficRule" title="fireman.core.compiled.TrafficRule"><em>TrafficRule</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiled.State.id">
+<span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#fireman.core.compiled.State.id" title="Link to this definition">#</a></dt>
+<dd><p>How reports name the rule: its own <code class="docutils literal notranslate"><span class="pre">id</span></code>, else its 1-based position.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="model.html#fireman.model.RuleId" title="fireman.model.RuleId"><em>RuleId</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fireman.core.compiled.CompiledPolicy">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.core.compiled.</span></span><span class="sig-name descname"><span class="pre">CompiledPolicy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bdd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rules</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">universe</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">implicit_deny</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiled.CompiledPolicy" title="Link to this definition">#</a></dt>
+<dd><p>Walks a policy’s rules in order, built in one BDD manager.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiled.CompiledPolicy.bdd">
+<span class="sig-name descname"><span class="pre">bdd</span></span><a class="headerlink" href="#fireman.core.compiled.CompiledPolicy.bdd" title="Link to this definition">#</a></dt>
+<dd><p>Manager every rule’s traffic set comes from.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="bdd.html#fireman.bdd.BDD" title="fireman.bdd.manager.BDD"><em>BDD</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiled.CompiledPolicy.rules">
+<span class="sig-name descname"><span class="pre">rules</span></span><a class="headerlink" href="#fireman.core.compiled.CompiledPolicy.rules" title="Link to this definition">#</a></dt>
+<dd><p>Rules in policy order. Init only: <a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.states" title="fireman.core.compiled.CompiledPolicy.states"><code class="xref py py-attr docutils literal notranslate"><span class="pre">states</span></code></a> keeps each one.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/dataclasses.html#dataclasses.InitVar" title="(in Python v3.15)"><em>InitVar</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[’fireman.core.compiled.TrafficRule’, …]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiled.CompiledPolicy.universe">
+<span class="sig-name descname"><span class="pre">universe</span></span><a class="headerlink" href="#fireman.core.compiled.CompiledPolicy.universe" title="Link to this definition">#</a></dt>
+<dd><p>Traffic to consider; <code class="docutils literal notranslate"><span class="pre">None</span></code> means all traffic.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="model.html#fireman.model.TrafficSet" title="fireman.model.traffic_set.TrafficSet"><em>TrafficSet</em></a> | <em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiled.CompiledPolicy.implicit_deny">
+<span class="sig-name descname"><span class="pre">implicit_deny</span></span><a class="headerlink" href="#fireman.core.compiled.CompiledPolicy.implicit_deny" title="Link to this definition">#</a></dt>
+<dd><p>Add a final deny-all rule, as most firewalls do. It gets
+its own <a class="reference internal" href="#fireman.core.compiled.State" title="fireman.core.compiled.State"><code class="xref py py-class docutils literal notranslate"><span class="pre">State</span></code></a> at the end of <a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.states" title="fireman.core.compiled.CompiledPolicy.states"><code class="xref py py-attr docutils literal notranslate"><span class="pre">states</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.core.compiled.CompiledPolicy.states">
+<span class="sig-name descname"><span class="pre">states</span></span><a class="headerlink" href="#fireman.core.compiled.CompiledPolicy.states" title="Link to this definition">#</a></dt>
+<dd><p>The running totals after each rule, walked once at init.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference internal" href="#fireman.core.compiled.State" title="fireman.core.compiled.State"><em>State</em></a>, …]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.core.compiled.CompiledPolicy.is_covered">
+<span class="sig-name descname"><span class="pre">is_covered</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rule</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiled.CompiledPolicy.is_covered" title="Link to this definition">#</a></dt>
+<dd><p>Whether the policy already gives all of <code class="docutils literal notranslate"><span class="pre">rule</span></code>’s traffic the same action.</p>
+<p>Checked against the last state, so <code class="docutils literal notranslate"><span class="pre">rule</span></code> need not be in the policy:
+it answers “is this already allowed (or blocked)?”. Traffic no rule
+decides, possible with <code class="docutils literal notranslate"><span class="pre">implicit_deny=False</span></code>, is not covered. Traffic
+outside <a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.universe" title="fireman.core.compiled.CompiledPolicy.universe"><code class="xref py py-attr docutils literal notranslate"><span class="pre">universe</span></code></a> is ignored.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>rule</strong> (<a class="reference internal" href="#fireman.core.compiled.TrafficRule" title="fireman.core.compiled.TrafficRule"><em>TrafficRule</em></a>) – Rule to check, built in <a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.bdd" title="fireman.core.compiled.CompiledPolicy.bdd"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bdd</span></code></a>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if every packet of <code class="docutils literal notranslate"><span class="pre">traffic</span></code> already gets <code class="docutils literal notranslate"><span class="pre">action</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.core.compiled.CompiledPolicy.classify">
+<span class="sig-name descname"><span class="pre">classify</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiled.CompiledPolicy.classify" title="Link to this definition">#</a></dt>
+<dd><p>Find every anomaly in the policy, in rule order.</p>
+<p>The implicit deny is never classified and never shows up in <code class="docutils literal notranslate"><span class="pre">related</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The findings, several per rule at most; a clean policy gives none.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[TypeAliasForwardRef(’fireman.model.Finding’), …]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.core.compiled.CompiledPolicy.coverage">
+<span class="sig-name descname"><span class="pre">coverage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rule</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiled.CompiledPolicy.coverage" title="Link to this definition">#</a></dt>
+<dd><p>Check whether the policy already gives <code class="docutils literal notranslate"><span class="pre">rule</span></code>’s traffic its action.</p>
+<p>Like <a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.place" title="fireman.core.compiled.CompiledPolicy.place"><code class="xref py py-meth docutils literal notranslate"><span class="pre">place()</span></code></a> without the options, so it is cheap.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>rule</strong> (<a class="reference internal" href="#fireman.core.compiled.TrafficRule" title="fireman.core.compiled.TrafficRule"><em>TrafficRule</em></a>) – The request, built in <a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.bdd" title="fireman.core.compiled.CompiledPolicy.bdd"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bdd</span></code></a>; need not be in the policy.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Whether it is covered, and which rules decide each part.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="model.html#fireman.model.Coverage" title="fireman.model.Coverage"><em>Coverage</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.core.compiled.CompiledPolicy.place">
+<span class="sig-name descname"><span class="pre">place</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rule</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiled.CompiledPolicy.place" title="Link to this definition">#</a></dt>
+<dd><p>Find how to give <code class="docutils literal notranslate"><span class="pre">rule</span></code>’s traffic its action.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>rule</strong> (<a class="reference internal" href="#fireman.core.compiled.TrafficRule" title="fireman.core.compiled.TrafficRule"><em>TrafficRule</em></a>) – The request, built in <a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.bdd" title="fireman.core.compiled.CompiledPolicy.bdd"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bdd</span></code></a>; need not be in the policy.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>What is already granted, what is missing, and the options.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="model.html#fireman.model.Placement" title="fireman.model.Placement"><em>Placement</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="model.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">fireman.model</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="bdd.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">fireman.bdd</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Jay</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials"></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../_static/documentation_options.js?v=6c02275b"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=6dbb43f8"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../../_static/shibuya.js?v=50760d75"></script></body>
+</html>
