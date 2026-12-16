@@ -2,8 +2,8 @@
 
 A resource is one stream of raw items for one section in one scope. This page
 builds resources step by step. Every snippet comes from one script,
-`resources.py`, which reads `hosts.csv` and `excel-hosts.csv`. Put the three
-files in one folder and run `python resources.py` to see the same output:
+`resources.py`, which reads `hosts.csv`, `excel-hosts.csv` and `networks.csv`.
+Put the four files in one folder and run `python resources.py` to see the same output:
 
 :::{dropdown} `resources.py`
 
@@ -24,6 +24,14 @@ files in one folder and run `python resources.py` to see the same output:
 :::{dropdown} `excel-hosts.csv`
 
 ```{literalinclude} ../../examples/extending/excel-hosts.csv
+:language: text
+```
+
+:::
+
+:::{dropdown} `networks.csv`
+
+```{literalinclude} ../../examples/extending/networks.csv
 :language: text
 ```
 
@@ -236,6 +244,17 @@ Every cell is a string, an empty cell is `""`, and index 0 is the first row
 after the header, so the item at index _n_ is on line _n_ + 2 of the file. The
 file is opened when the resource is extracted, not when you call `csv_file`, so
 a missing file is a problem, not an exception.
+
+A row must have as many cells as the header. Any other row is a problem, and the
+rest of the file is still read:
+
+```text
+global/addresses[1]: line 3 has 4 cells, the header has 3
+```
+
+A comma in an unquoted cell is the usual cause. Fireman doesn't guess which cell it
+belongs to, since every later column would be off by one.
+
 Since cells are text, you'll nearly always add a schema or a converter;
 {doc}`csv-example` shows both.
 
@@ -275,6 +294,7 @@ arguments, wrap the function with `functools.partial`:
 ```{literalinclude} ../../examples/extending/resources.py
 :language: python
 :start-after: "# 7. A Resource built directly"
+:end-before: "# 8. Declaring"
 ```
 
 ```text
@@ -294,6 +314,7 @@ new resource with the files added (repeats are dropped):
 ```{literalinclude} ../../examples/extending/resources.py
 :language: python
 :start-after: "# 8. Declaring the files a resource reads"
+:end-before: "# 9. Several rows"
 ```
 
 ```text
@@ -305,5 +326,40 @@ new resource with the files added (repeats are dropped):
 known only when the resource is built, like the path given to `branch(path)`
 in {doc}`xml-example`. A `Source` exposes the union of its resources' files as
 `Source.paths`.
+
+## Several rows per item
+
+`csv_file` makes one item of every row. Some exports spread an item over
+several rows, like `networks.csv` with one row per network. Read those with
+`csv_rows(path, *, delimiter=",", encoding="utf-8-sig")` in a resource of your
+own, which can gather rows before it yields:
+
+```{literalinclude} ../../examples/extending/resources.py
+:language: python
+:start-after: "# 9. Several rows per item"
+```
+
+```text
+0 {'name': 'berlin-1', 'values': ('10.20.0.0/24', '10.20.8.0/24')}
+1 {'name': 'oslo-1', 'values': ('10.30.0.0/24',)}
+```
+
+`csv_rows` yields the same rows as `csv_file`, and opens the file when the
+resource is extracted, so a missing file is still a problem. A row with the wrong
+number of cells raises a `ValueError`, which stops the resource there with one
+problem. `csv_rows` doesn't know the resource it's used in, so declare the file
+with `reads`.
+
+Lists have a limit, and an export may go past it. Split a long list into several
+objects, as above, and put those in a group to use them under one name. Import the
+limits rather than writing the numbers out:
+
+**`MAX_MEMBERS`**
+: 512, the most items one list in an object, group or rule may hold.
+
+**`MAX_GROUP_DEPTH`**
+: 64, the most groups a chain of nested groups may hold in one scope.
+
+Both come from `fireman`.
 
 Next, {doc}`sources` puts resources together and loads them.

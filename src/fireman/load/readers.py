@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import functools
 import json
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import field
 from pathlib import Path
 from typing import cast
@@ -210,10 +210,42 @@ def file_source(path: Path) -> Source:
     )
 
 
-def _rows(path: Path, delimiter: str, encoding: str) -> Iterable[object]:
-    """Yield CSV rows one at a time, keeping the file open only while reading."""
+def _read_csv(path: Path, delimiter: str, encoding: str) -> Iterator[dict[str, str] | ValueError]:
+    """Yield CSV rows one at a time, with an error in place of a row whose cells don't match the header.
+
+    Blank lines are skipped. The file is open only while reading.
+    """
     with path.open(newline="", encoding=encoding) as handle:
-        yield from csv.DictReader(handle, delimiter=delimiter)
+        reader = csv.reader(handle, delimiter=delimiter)
+        header = next(reader, [])
+        for cells in reader:
+            if cells and len(cells) != len(header):
+                found = f"{len(cells)} cell{'s' * (len(cells) != 1)}"
+                yield ValueError(f"line {reader.line_num} has {found}, the header has {len(header)}")
+            elif cells:
+                yield dict(zip(header, cells, strict=True))
+
+
+def csv_rows(path: Path, *, delimiter: str = ",", encoding: str = "utf-8-sig") -> Iterator[dict[str, str]]:
+    """Yield the rows of a CSV file as dicts keyed by the header, for a resource of your own.
+
+    Use it when one row is not one item, say to gather several rows into one object;
+    otherwise :func:`csv_file` is shorter. The file is opened on the first row and closed after
+    the last. Inside a resource, a missing or unreadable file becomes a problem. Add
+    ``reads(path)`` to the resource so a later change to the file is noticed.
+
+    Args:
+        path: The CSV file; its first row is the header.
+        delimiter: What separates the cells.
+        encoding: The default reads plain UTF-8 and drops the byte order mark Excel adds.
+
+    Raises:
+        ValueError: At the first row with more or fewer cells than the header.
+    """
+    for row in _read_csv(path, delimiter, encoding):
+        if isinstance(row, ValueError):
+            raise row
+        yield row
 
 
 def csv_file(
@@ -230,13 +262,14 @@ def csv_file(
 
     Cells are strings, so a schema or converter is expected. The default
     ``utf-8-sig`` reads plain UTF-8 and drops the byte order mark Excel adds.
-    A missing or unreadable file becomes a problem when the resource is extracted. The file
+    A row with more or fewer cells than the header is a problem, and so is a missing or
+    unreadable file; both are found when the resource is extracted. The file
     is listed in ``paths``, so a later change to it is noticed.
     """
     logger.debug("csv resource", path=str(path), name=name, firewall=firewall, policy=policy)
     return Resource(
         name,
-        functools.partial(_rows, path, delimiter, encoding),
+        functools.partial(_read_csv, path, delimiter, encoding),
         schema,
         firewall=firewall,
         policy=policy,

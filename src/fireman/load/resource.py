@@ -123,10 +123,15 @@ class Resource:
         return Extracted(tuple(items), tuple(problems))
 
     def _run(self, items: list[tuple[int, object]], problems: list[m.Problem]) -> None:
-        """Fill ``items`` and ``problems``; an error from the generator escapes."""
+        """Fill ``items`` and ``problems``; an error from the generator escapes.
+
+        A ``ValueError`` yielded as an item is that item's problem, so a reader can reject one and go on.
+        """
         for index, raw in enumerate(self.fn()):
             item: Any = raw
             try:
+                if isinstance(raw, ValueError):
+                    raise raw
                 if self.schema is not None:
                     item = self.schema.model_validate(item)
                 for fn in self.maps:

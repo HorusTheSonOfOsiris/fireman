@@ -1,17 +1,19 @@
 """A tour of resources: decorators, scopes, schemas, converters and problems.
 
 Each numbered part is shown on the Resources page with its output. Run it with
-`python resources.py`; it reads hosts.csv and excel-hosts.csv next to it.
+`python resources.py`; it reads the three CSV files next to it.
 """
 
 import functools
+from itertools import batched, groupby
+from operator import itemgetter
 from pathlib import Path
 from typing import Any
 
 import click
 from pydantic import BaseModel
 
-from fireman import LoadError, Pipeline, Resource, Source, csv_file, resource
+from fireman import MAX_MEMBERS, LoadError, Pipeline, Resource, Source, csv_file, csv_rows, resource
 
 HERE = Path(__file__).parent
 
@@ -164,3 +166,19 @@ click.echo([p.name for p in csv_file(HERE / "hosts.csv", "addresses").paths])
 export = HERE / "excel-hosts.csv"  # a file your own generator reads
 watched = direct.reads(export)
 click.echo([p.name for p in watched.paths])
+
+# 9. Several rows per item
+
+by_name = itemgetter("Site")
+
+
+@resource("addresses")
+def networks(path: Path):
+    for name, rows in groupby(sorted(csv_rows(path), key=by_name), key=by_name):
+        for part, values in enumerate(batched((row["Network"] for row in rows), MAX_MEMBERS), 1):
+            yield {"name": f"{name}-{part}", "values": values}
+
+
+sites = networks(HERE / "networks.csv").reads(HERE / "networks.csv")
+for index, item in sites.extract().items:
+    click.echo(f"{index} {item}")
