@@ -41,9 +41,10 @@ def docs_dir(cli_runner: CliRunner, tmp_path: Path) -> CliRunner:
         # load.md
         ("load estate.yaml", 0, "Loaded workspace 'default': 1 firewalls, 2 policies, 10 rules, 10 objects."),
         ("load estate.yaml --name lab", 0, "Loaded workspace 'lab'"),
-        ("load bad.yaml", 1, "unknown address name or invalid address 'dmz-host'"),
+        ("load bad.yaml", 1, "allow-admin-ssh (order_id 60)"),
         ("load bad.yaml", 1, "unknown service name 'ntp'"),
-        ("load bad-action.yaml", 1, "edge/inbound/rules[0].action: Input should be 'accept' or 'deny'"),
+        ("load bad-action.yaml", 1, "block-abusers (order_id 10)"),
+        ("load bad-action.yaml", 1, "Input should be 'accept' or 'deny'"),
         ("load", 2, "Give at least one file or --source"),
         ("load missing.yaml", 2, "File 'missing.yaml' does not exist."),
         (

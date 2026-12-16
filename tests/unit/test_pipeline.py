@@ -11,6 +11,7 @@ from fireman import LoadError, Pipeline, Resource, Source, file_source, pipeline
 from fireman.bdd import BDD
 from fireman.model import Anomaly, Finding, Inventory, PolicyFindings, RuleId
 from fireman.store import Store
+from fireman.util.validators import MAX_MEMBERS
 
 YAML = """\
 addresses:
@@ -112,6 +113,40 @@ def test_bad_scopes_are_problems_collected_with_the_rest(bdd: BDD) -> None:
     assert str(info.value.problems[0]) == "rules: need both a firewall and a policy"
 
 
+@pytest.mark.parametrize(
+    ("changes", "order_id", "name"),
+    [
+        ({}, 10, "r"),
+        ({"order_id": "10"}, None, "r"),
+        ({"order_id": True}, None, "r"),
+        ({"order_id": -1, "name": " r"}, None, None),
+        ({"order_id": 0, "name": None}, 0, None),
+    ],
+)
+def test_rejected_rule_keeps_only_valid_identity(changes: dict, order_id: int | None, name: str | None) -> None:
+    with pytest.raises(LoadError) as info:
+        Pipeline().load(Source((rules([{**rule(10), "action": "drop", **changes}, "not a mapping"]),)))
+    first, *_, last = info.value.problems
+    assert (first.index, first.order_id, first.name) == (0, order_id, name)
+    assert (last.index, last.order_id, last.name) == (1, None, None)
+
+
+def test_list_limit_error_names_the_rule() -> None:
+    sources = [f"10.0.{i // 256}.{i % 256}" for i in range(MAX_MEMBERS + 1)]
+    with pytest.raises(LoadError) as info:
+        Pipeline().load(Source((rules([{**rule(30), "sources": sources}]),)))
+    assert str(info.value.problems[0]) == (
+        f"edge/inbound rule 'r' (order_id 30) sources: Tuple should have at most {MAX_MEMBERS} items "
+        f"after validation, not {MAX_MEMBERS + 1} [rules[0]]"
+    )
+
+
+def test_rejected_object_keeps_only_its_name() -> None:
+    with pytest.raises(LoadError) as info:
+        Pipeline().load(Source((addresses([{"name": "lan", "order_id": 1, "values": ["nope"]}]),)))
+    assert {(p.order_id, p.name) for p in info.value.problems} == {(None, "lan")}
+
+
 def test_problem_messages_drop_pydantic_prefix(bdd: BDD) -> None:
     bad = Resource("services", lambda: [{"name": "s", "entries": [{"protocol": 6, "ports": [1, 70000]}]}])
     with pytest.raises(LoadError) as info:
@@ -123,8 +158,10 @@ def test_unknown_name_is_an_inventory_problem(bdd: BDD) -> None:
     with pytest.raises(LoadError) as info:
         Pipeline().run(Source((rules([rule(0, src="ghost")]),)), bdd=bdd)
     (problem,) = info.value.problems
-    assert problem.resource == "inventory"
-    assert "unknown address name or invalid address 'ghost'" in problem.message
+    assert (problem.resource, problem.index, problem.loc) == ("rules", None, ("sources",))
+    assert (problem.scope, problem.order_id, problem.name) == ("edge/inbound", 0, "r")
+    assert problem.message == "unknown address name or invalid address 'ghost'"
+    assert str(problem) == "edge/inbound rule 'r' (order_id 0) sources: unknown address name or invalid address 'ghost'"
 
 
 def test_duplicate_order_id_across_resources(bdd: BDD) -> None:
@@ -322,7 +359,7 @@ def test_cross_check_problems_are_scoped(bdd: BDD) -> None:
     )
     assert found == {
         ("global", "address group 'g' include: unknown address name 'nosuch'"),
-        ("edge/inbound", "rule 'r' sources: unknown address name or invalid address 'nosuch'"),
+        ("edge/inbound", "unknown address name or invalid address 'nosuch'"),
         ("edge", "overrides 'lan' (address) with service"),
     }
 
@@ -338,7 +375,7 @@ def test_group_cycle_is_scoped(bdd: BDD) -> None:
 
 def test_model_validate_keeps_full_text() -> None:
     data = {"firewalls": [{"name": "edge", "policies": [{"name": "inbound", "rules": [rule(10, src="nosuch")]}]}]}
-    with pytest.raises(ValueError, match="firewall 'edge' policy 'inbound' rule 'r' sources: unknown address name"):
+    with pytest.raises(ValueError, match=r"policy 'inbound' rule 'r' \(order_id 10\) sources: unknown address name"):
         Inventory.model_validate(data)
 
 

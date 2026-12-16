@@ -8,14 +8,15 @@ every problem, exits 1 and stores nothing.
 ## Synopsis
 
 ```text
-fireman load [--name WORKSPACE] [--source MODULE.FUNC]... [FILES]...
+fireman load [--name WORKSPACE] [--source MODULE.FUNC]... [--format table|json|yaml] [FILES]...
 ```
 
-| Option                 | Meaning                                                                            | Default   |
-| ---------------------- | ---------------------------------------------------------------------------------- | --------- |
-| `FILES`                | YAML (`.yaml`, `.yml`) or JSON (`.json`) files; merged in order                    |           |
-| `--source MODULE.FUNC` | Import the module `MODULE` and call `FUNC()`, which returns a `Source`; repeatable |           |
-| `--name WORKSPACE`     | Workspace to store into; replaces one with the same name                           | `default` |
+| Option                 | Meaning                                                                                                    | Default   |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------- | --------- |
+| `FILES`                | YAML (`.yaml`, `.yml`) or JSON (`.json`) files; merged in order                                            |           |
+| `--source MODULE.FUNC` | Import the module `MODULE` and call `FUNC()`, which returns a `Source`; repeatable                         |           |
+| `--name WORKSPACE`     | Workspace to store into; replaces one with the same name                                                   | `default` |
+| `--format FORMAT`      | How problems are shown: `table` on stderr, or `json` or `yaml` on stdout (`[]` when the load succeeds)     | `table`   |
 
 Give at least one file or `--source`. The file format is in {doc}`../input-format`.
 
@@ -68,23 +69,97 @@ fireman load bad.yaml
 ```
 
 ```text
-edge/inbound/inventory: rule 'allow-admin-ssh' destinations: unknown address name or invalid address 'dmz-host'
-edge/outbound/inventory: rule 'allow-dns' services: unknown service name 'ntp'
+                                                        Problems
+┏━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Scope         ┃ Kind ┃ Name                          ┃ Field        ┃ Problem                                        ┃
+┡━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ edge/inbound  │ rule │ allow-admin-ssh (order_id 60) │ destinations │ unknown address name or invalid address        │
+│               │      │                               │              │ 'dmz-host'                                     │
+├───────────────┼──────┼───────────────────────────────┼──────────────┼────────────────────────────────────────────────┤
+│ edge/outbound │ rule │ allow-dns (order_id 10)       │ services     │ unknown service name 'ntp'                     │
+└───────────────┴──────┴───────────────────────────────┴──────────────┴────────────────────────────────────────────────┘
+2 problems; nothing was loaded.
 ```
 
-The exit code is 1, and the `default` workspace still holds the last good load.
+Each row is one problem: its scope, its kind (`rule`, `address`, `service`, and
+so on), its name, the field and the message. A rule is named `web (order_id 10)`.
+An item without a name shows its position instead, as `index 1`, counted from 0
+in its section. The last line counts the problems. The table and that line
+both go to stderr. The exit code is 1, and the `default` workspace still holds
+the last good load.
 
 Names are only checked once every item is valid on its own. With a typo in a
-field value, say `action: drop` in place of both `deny`s, you get those first:
+field value, say `action: drop` in place of both `deny`s, you get those first,
+and the table lists only them:
 
 ```text
-edge/inbound/rules[0].action: Input should be 'accept' or 'deny'
-edge/inbound/rules[3].action: Input should be 'accept' or 'deny'
+                                              Problems
+┏━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Scope        ┃ Kind ┃ Name                         ┃ Field  ┃ Problem                            ┃
+┡━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ edge/inbound │ rule │ block-abusers (order_id 10)  │ action │ Input should be 'accept' or 'deny' │
+├──────────────┼──────┼──────────────────────────────┼────────┼────────────────────────────────────┤
+│ edge/inbound │ rule │ block-scanners (order_id 40) │ action │ Input should be 'accept' or 'deny' │
+└──────────────┴──────┴──────────────────────────────┴────────┴────────────────────────────────────┘
+2 problems; nothing was loaded.
 ```
 
-Each line starts with the scope, the section and the item's index (from 0).
+A row with no kind is a cross-check problem that is not in a rule, such as a
+group, an override or a cycle; its message names the subject.
 [Load errors](../input-format.md#load-errors) lists the three stages and their
 messages.
+
+For a script, `--format json` prints the same problems on stdout instead, as a
+list. Stdout holds nothing else, so it can be piped straight into a reader:
+
+```sh
+fireman load bad.yaml --format json
+```
+
+```json
+[
+  {
+    "resource": "rules",
+    "index": null,
+    "loc": [
+      "destinations"
+    ],
+    "message": "unknown address name or invalid address 'dmz-host'",
+    "scope": "edge/inbound",
+    "order_id": 60,
+    "name": "allow-admin-ssh"
+  },
+  {
+    "resource": "rules",
+    "index": null,
+    "loc": [
+      "services"
+    ],
+    "message": "unknown service name 'ntp'",
+    "scope": "edge/outbound",
+    "order_id": 10,
+    "name": "allow-dns"
+  }
+]
+```
+
+Each object has the `scope`, the `name` (`null` when the item has none), a rule's
+`order_id` (`null` for other items), the `loc` path to the field as a list, the
+`message`, and `index`. `index` is the item's position from 0 for a problem
+with one item, and `null` for a cross-check problem, which spans the whole
+estate. To print one line per problem with `jq`:
+
+```sh
+fireman load bad.yaml --format json | jq -r '.[] | "\(.scope) \(.name) \(.loc | join(".")): \(.message)"'
+```
+
+```text
+edge/inbound allow-admin-ssh destinations: unknown address name or invalid address 'dmz-host'
+edge/outbound allow-dns services: unknown service name 'ntp'
+```
+
+On success, `--format json` prints `[]` on stdout, and the "Loaded workspace"
+line goes to stderr.
 
 ## Your own formats
 

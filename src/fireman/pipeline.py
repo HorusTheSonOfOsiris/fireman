@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from typing import TYPE_CHECKING, Any
 
 import structlog
@@ -15,7 +15,7 @@ from fireman import model as m
 from fireman.bdd import BDD
 from fireman.core.compiler import CompiledInventory, compile_inventory
 from fireman.load import LoadError, Resource, ResourceNameT, Source
-from fireman.model.types import NameT
+from fireman.model.types import NameT, OrderIdT
 from fireman.util.errors import error_message
 from fireman.util.validators import GLOBAL
 
@@ -54,6 +54,20 @@ _ADAPTERS: dict[ResourceNameT, TypeAdapter[Any]] = {
     "groups": TypeAdapter(m.GroupT),
     "rules": TypeAdapter(m.Rule),
 }
+_NAME: dict[str, TypeAdapter[Any]] = {"name": TypeAdapter(NameT)}
+_RULE_IDENTITY: dict[str, TypeAdapter[Any]] = {"order_id": TypeAdapter(OrderIdT), **_NAME}
+
+
+def _identity(resource: ResourceNameT, item: object) -> dict[str, Any]:
+    """The ``name`` of a rejected item, and a rule's ``order_id``, keeping only values its model would accept."""
+    found: dict[str, Any] = {}
+    if isinstance(item, Mapping):
+        for key, adapter in (_RULE_IDENTITY if resource == "rules" else _NAME).items():
+            try:
+                found[key] = adapter.validate_python(item[key])
+            except (KeyError, ValidationError):
+                continue
+    return found
 
 
 @dataclass(frozen=True, config=ConfigDict(arbitrary_types_allowed=True, extra="forbid"))
@@ -193,9 +207,15 @@ class Pipeline:
             try:
                 models.append(_ADAPTERS[res.name].validate_python(item))
             except ValidationError as exc:
+                identity = _identity(res.name, item)
                 problems.extend(
                     m.Problem(
-                        resource=res.name, index=index, loc=tuple(e["loc"]), message=error_message(e), scope=res.scope
+                        resource=res.name,
+                        index=index,
+                        loc=tuple(e["loc"]),
+                        message=error_message(e),
+                        scope=res.scope,
+                        **identity,
                     )
                     for e in _real_errors(exc)
                 )

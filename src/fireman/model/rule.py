@@ -2,10 +2,10 @@
 
 from typing import Annotated, Self
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StrictBool, StrictStr, model_validator
 
 from fireman.model.service_object import ServiceRefT
-from fireman.model.types import ActionT, NameT, RuleRefsT
+from fireman.model.types import ActionT, NameT, OrderIdT, RuleRefsT
 from fireman.util.validators import MAX_MEMBERS, not_negated_any, unique_validator
 
 
@@ -43,7 +43,7 @@ class Rule(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    order_id: Annotated[StrictInt, Field(ge=0)]
+    order_id: OrderIdT
     name: NameT | None = None
     action: ActionT
     description: Annotated[StrictStr, Field(max_length=1024)] = ""
@@ -58,8 +58,9 @@ class Rule(BaseModel):
 
     @property
     def label(self) -> str:
-        """How messages name the rule, ``'name'`` in quotes or else its ``order_id``."""
-        return repr(self.name) if self.name is not None else str(self.order_id)
+        """How messages name the rule: ``'name' (order_id 10)``, or ``(order_id 10)`` without a name."""
+        order = f"(order_id {self.order_id})"
+        return f"{self.name!r} {order}" if self.name is not None else order
 
     @model_validator(mode="after")
     def _no_negated_any(self) -> Self:

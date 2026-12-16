@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import runpy
 import shutil
 from pathlib import Path
@@ -11,6 +12,7 @@ import pytest
 
 from fireman import BDDManager, LoadError, Pipeline
 from fireman.main import cli
+from fireman.model import Problem
 
 if TYPE_CHECKING:
     from click.testing import CliRunner
@@ -77,11 +79,12 @@ def test_cli(
     result = cli_runner.invoke(cli, ["classify", "--format", "json"])
     assert result.exit_code == 0
     assert f'"anomaly": "{finding[3]}"' in result.output
-    failed = cli_runner.invoke(cli, ["load", "--source", f"{module.stem}.{bad}"])
+    failed = cli_runner.invoke(cli, ["load", "--format", "json", "--source", f"{module.stem}.{bad}"])
     assert failed.exit_code == 1
-    assert problem in failed.output
-    assert len(failed.output.splitlines()) == count
-    assert "at least 1 item" not in failed.output
+    lines = [str(Problem(**p)) for p in json.loads(failed.stdout)]
+    assert problem in lines
+    assert len(lines) == count
+    assert "at least 1 item" not in failed.stdout
 
 
 @pytest.mark.parametrize(

@@ -44,10 +44,12 @@ your data → schema → converters → Fireman's models → merge by scope → 
 ```
 
 Every bad item is reported, not just the first. A problem names the scope,
-the section, the item's index and the field:
+the section, the item's index and the field. A rule that Fireman's models reject
+is also named by its `name` and `order_id`:
 
 ```text
 dc/inbound/rules[2]: port 'postgres' is not a number
+dc/inbound rule 'allow-admin' (order_id 40) services.0.entry.port.ports: port 70000 is outside 0-65535 [rules[3]]
 ```
 
 If anything is wrong you get a `LoadError` holding every `Problem`, and nothing
@@ -86,6 +88,8 @@ classDiagram
         loc: tuple
         message: str
         scope: str or None
+        order_id: int or None
+        name: str or None
     }
     class LoadError {
         <<Exception>>

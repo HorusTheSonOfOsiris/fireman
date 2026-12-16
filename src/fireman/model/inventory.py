@@ -17,9 +17,7 @@ from fireman.model.types import ADDRESS_LITERAL, NameT
 from fireman.util.validators import ANY, GLOBAL, acyclic_validator, duplicates
 
 
-def _check_refs(
-    kinds: Mapping[str, str], owner: str, field: str, names: Iterable[str], kind: str, *, literals: bool = False
-) -> list[str]:
+def _check_refs(kinds: Mapping[str, str], names: Iterable[str], kind: str, *, literals: bool = False) -> list[str]:
     """Check each name exists in ``kinds`` with ``kind``; ``ANY`` is skipped.
 
     With ``literals``, an unknown string is fine if it is a valid address literal.
@@ -30,14 +28,14 @@ def _check_refs(
             continue
         if name not in kinds:
             if not literals:
-                problems.append(f"{owner} {field}: unknown {kind} name {name!r}")
+                problems.append(f"unknown {kind} name {name!r}")
                 continue
             try:
                 ADDRESS_LITERAL.validate_python(name)
             except ValidationError:
-                problems.append(f"{owner} {field}: unknown {kind} name or invalid {kind} {name!r}")
+                problems.append(f"unknown {kind} name or invalid {kind} {name!r}")
         elif kinds[name] != kind:
-            problems.append(f"{owner} {field}: {name!r} is {kinds[name]}, expected {kind}")
+            problems.append(f"{name!r} is {kinds[name]}, expected {kind}")
     return problems
 
 
@@ -101,8 +99,8 @@ class Objects(BaseModel):
         problems: list[str] = []
         for group in self.groups:
             owner = f"{group.kind} group {group.name!r}"
-            problems += _check_refs(kinds, owner, "include", group.include, group.kind)
-            problems += _check_refs(kinds, owner, "exclude", group.exclude, group.kind)
+            for field, names in (("include", group.include), ("exclude", group.exclude)):
+                problems += [f"{owner} {field}: {msg}" for msg in _check_refs(kinds, names, group.kind)]
         return problems
 
     def cycle_problems(self) -> list[str]:
@@ -159,30 +157,29 @@ class Firewall(BaseModel):
             raise ValueError("\n".join(problems))
         return self
 
-    def rule_problems(self, kinds: Mapping[str, str]) -> list[tuple[str, str]]:
+    def rule_problems(self, kinds: Mapping[str, str]) -> list[Issue]:
         """Check rules use address names or literals in sources and destinations, service names or entries in services.
 
         Args:
             kinds: Kind of every name visible to this firewall.
 
         Returns:
-            A ``(policy name, message)`` pair per problem.
+            One issue per problem, naming its rule and field.
         """
-        problems: list[tuple[str, str]] = []
+        issues: list[Issue] = []
         for policy in self.policies:
+            scope = f"{self.name}/{policy.name}"
+            where = f"firewall {self.name!r} policy {policy.name!r}"
             for rule in policy.rules:
-                owner = f"rule {rule.label}"
-                found = _check_refs(kinds, owner, "sources", rule.sources, "address", literals=True)
-                found += _check_refs(kinds, owner, "destinations", rule.destinations, "address", literals=True)
-                found += _check_refs(
-                    kinds,
-                    owner,
-                    "services",
-                    (s for s in rule.services if isinstance(s, str)),
-                    "service",
+                checks = (
+                    ("sources", rule.sources, "address", True),
+                    ("destinations", rule.destinations, "address", True),
+                    ("services", (s for s in rule.services if isinstance(s, str)), "service", False),
                 )
-                problems += [(policy.name, message) for message in found]
-        return problems
+                for field, names, kind, literals in checks:
+                    found = _check_refs(kinds, names, kind, literals=literals)
+                    issues += [Issue(scope, where, msg, rule, field) for msg in found]
+        return issues
 
 
 class Inventory(BaseModel):
@@ -224,10 +221,7 @@ class Inventory(BaseModel):
                 if global_kinds.get(name, kind) != kind
             ]
             issues += [Issue(firewall.name, where, msg) for msg in firewall.objects.group_problems(kinds)]
-            issues += [
-                Issue(f"{firewall.name}/{policy}", f"{where} policy {policy!r}", msg)
-                for policy, msg in firewall.rule_problems(kinds)
-            ]
+            issues += firewall.rule_problems(kinds)
             issues += [Issue(firewall.name, where, msg) for msg in firewall.objects.cycle_problems()]
         if issues:
             raise InventoryError(issues)

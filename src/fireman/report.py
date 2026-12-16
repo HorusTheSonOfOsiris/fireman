@@ -14,10 +14,18 @@ from fireman.bdd import FormattedTraffic, IcmpCodec
 from fireman.bdd.ranges import span
 from fireman.util.validators import GLOBAL, PROTOCOL_NAMES
 
-type ReportT = tuple[m.PolicyFindings, ...] | m.NameUsage | tuple[m.PlacedRequest, ...] | tuple[m.CoveredRequest, ...]
-"""What the commands print: findings, one name's usage, placed requests or coverage."""
+type ReportT = (
+    tuple[m.PolicyFindings, ...]
+    | m.NameUsage
+    | tuple[m.PlacedRequest, ...]
+    | tuple[m.CoveredRequest, ...]
+    | tuple[m.Problem, ...]
+)
+"""What the commands print: findings, one name's usage, placed requests, coverage or load problems."""
 
 _REPORT: TypeAdapter[ReportT] = TypeAdapter(ReportT)
+
+_KINDS = {"addresses": "address", "fqdns": "fqdn", "services": "service", "groups": "group", "rules": "rule"}
 
 
 def to_json(report: ReportT) -> str:
@@ -51,6 +59,36 @@ def to_table(report: tuple[m.PolicyFindings, ...]) -> Table:
             related = ", ".join(map(label, finding.related))
             cells = (entry.firewall, entry.policy, label(finding.rule), finding.anomaly, related)
             table.add_row(*map(_text, cells))
+    return table
+
+
+def _problem_subject(problem: m.Problem) -> tuple[str, str]:
+    """Kind and name of what a problem is about, e.g. ``rule`` and ``web (order_id 10)``.
+
+    Without a name or ``order_id`` the position stands in, as ``index 3``. Cross-checks of
+    anything but a rule name it in their message, so both are empty.
+    """
+    if problem.resource == "inventory":
+        return "", ""
+    kind = _KINDS.get(problem.resource)
+    if kind is None:
+        return "file", problem.resource
+    if problem.order_id is not None:
+        return kind, _label(problem.order_id, problem.name)
+    position = "" if problem.index is None else f"index {problem.index}"
+    return kind, position if problem.name is None else problem.name
+
+
+def to_problems_table(problems: tuple[m.Problem, ...]) -> Table:
+    """Load problems as a rich table, by scope and then rule order; the given order is kept otherwise."""
+    table = Table("Scope", "Kind", "Name", "Field", "Problem", title="Problems", show_lines=True)
+    ordered = sorted(
+        problems,
+        key=lambda p: (p.scope is not None, p.scope or "", p.order_id is None, p.order_id or 0),
+    )
+    for problem in ordered:
+        cells = (problem.scope or "", *_problem_subject(problem), ".".join(map(str, problem.loc)))
+        table.add_row(*map(_text, cells), _text(problem.message))
     return table
 
 

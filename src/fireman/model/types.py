@@ -32,6 +32,9 @@ type NameT = Annotated[StrictStr, StringConstraints(min_length=1, max_length=102
 type ActionT = Literal["accept", "deny"]
 """Rule action."""
 
+type OrderIdT = Annotated[StrictInt, Field(ge=0)]
+"""A rule's ``order_id``: an integer, 0 or more."""
+
 type RuleRefsT = Annotated[
     tuple[NameT, ...], Field(min_length=1, max_length=MAX_MEMBERS), AfterValidator(unique_validator)
 ]

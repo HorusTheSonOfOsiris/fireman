@@ -127,6 +127,25 @@ def test_problem_and_load_error_str() -> None:
     assert str(err) == "a[0]: m\nb: n"
 
 
+@pytest.mark.parametrize(
+    ("fields", "text"),
+    [
+        (
+            {"name": "x", "order_id": 30, "loc": ("sources",)},
+            "edge/inbound rule 'x' (order_id 30) sources: bad [rules[120]]",
+        ),
+        ({"name": "a\nb", "loc": ("sources", 0)}, "edge/inbound rule 'a\\nb' sources.0: bad [rules[120]]"),
+        ({"order_id": 0}, "edge/inbound rule (order_id 0): bad [rules[120]]"),
+        ({"order_id": 0, "scope": None}, "rule (order_id 0): bad [rules[120]]"),
+        ({"name": "x", "resource": "addresses"}, "edge/inbound/addresses[120]: bad"),
+        ({"name": "x", "index": None}, "edge/inbound rule 'x': bad"),
+    ],
+)
+def test_rule_problem_names_the_rule(fields: dict, text: str) -> None:
+    base = {"resource": "rules", "index": 120, "scope": "edge/inbound", "message": "bad"}
+    assert str(Problem.model_validate({**base, **fields})) == text
+
+
 def test_resource_and_source_decorators() -> None:
     @resource("rules", firewall="edge", policy="p")
     def rules(start: int, stop: int):

@@ -104,15 +104,17 @@ def test_global_group_ignores_firewall_names():
         ({"firewalls": _edge(name="global")}, "firewall name 'global' is reserved"),
         (
             {"firewalls": _edge(policies=[{"name": "inbound", "rules": [_rule(sources=["nope"])]}])},
-            "firewall 'edge' policy 'inbound' rule 'r' sources: unknown address name or invalid address 'nope'",
+            "firewall 'edge' policy 'inbound' rule 'r' \\(order_id 0\\) sources: "
+            "unknown address name or invalid address 'nope'",
         ),
         (
             {"firewalls": _edge(policies=[{"name": "inbound", "rules": [_rule(30, None, sources=["nope"])]}])},
-            "firewall 'edge' policy 'inbound' rule 30 sources: unknown address name or invalid address 'nope'",
+            "firewall 'edge' policy 'inbound' rule \\(order_id 30\\) sources: "
+            "unknown address name or invalid address 'nope'",
         ),
         (
             {"firewalls": _edge(policies=[{"name": "inbound", "rules": [_rule(services=["web"])]}])},
-            "rule 'r' services: 'web' is address, expected service",
+            "rule 'r' \\(order_id 0\\) services: 'web' is address, expected service",
         ),
         (
             {"firewalls": _edge(objects={"groups": [_group("g", "nothere", kind="service")]})},

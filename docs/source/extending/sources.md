@@ -148,7 +148,7 @@ Things to know about `--source`:
 - Find data files relative to the module, with
   `Path(__file__).with_name("rules.csv")`, not relative to the current
   directory, so the source works from wherever `fireman` runs.
-- A `LoadError` raised by your function is printed like any other load
+- A `LoadError` raised by your function is shown like any other load
   problem and exits 1. Any other exception is reported as
   `Error: --source MODULE.FUNC: Type: message` and exits 1.
 - Later commands warn when a loaded file has changed. Fireman watches the
@@ -188,8 +188,10 @@ except LoadError as exc:
         click.echo(problem)
 ```
 
-A `Problem` has the fields `resource`, `index`, `loc`, `message` and `scope`,
-so you can also sort or filter problems rather than print them.
+A `Problem` has the fields `resource`, `index`, `loc`, `message`, `scope`,
+`name` and `order_id`, so you can also sort or filter problems rather than print
+them. `name` is set for any named item that was rejected, and `order_id` for a
+rule.
 
 The two worked examples put all of this together: {doc}`csv-example` and
 {doc}`xml-example`.
