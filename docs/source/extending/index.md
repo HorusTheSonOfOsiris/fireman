@@ -153,7 +153,7 @@ was skipped would otherwise show up as a confusing "unknown name".
 
 {doc}`resources`
 : Writing resources: scopes, schemas, converters, which errors become
-problems, and `csv_file`.
+problems, reading CSV files, and the size limits.
 
 {doc}`sources`
 : Grouping resources into a source, mixing it with YAML files, merge order,

@@ -181,10 +181,10 @@ from fireman.model import Finding, Inventory, Placement, Rule  # the data models
 **Root `fireman`**
 : `Pipeline`, `BDDManager`, `compile_inventory`, `CompiledInventory`,
   `CompiledPolicy`, `State`, `TrafficRule`, `Store`; the load API (`yaml_file`,
-  `json_file`, `file_source`, `csv_file`, `Source`, `source`, `Resource`,
+  `json_file`, `file_source`, `csv_file`, `csv_rows`, `Source`, `source`, `Resource`,
   `resource`, `LoadError`); the builders `traffic`, `tcp`, `udp`, `icmp` and the
-  constants `ANY`, `TCP_ANY`, `UDP_ANY`, `ICMP_ANY`; and `FormattedTraffic`
-  from `fireman.bdd`.
+  constants `ANY`, `TCP_ANY`, `UDP_ANY`, `ICMP_ANY`; the limits `MAX_MEMBERS`
+  and `MAX_GROUP_DEPTH`; and `FormattedTraffic` from `fireman.bdd`.
 
 **`fireman.model`**
 : Plain data: the input models (`Inventory`, `Firewall`, `Policy`,

@@ -5,10 +5,10 @@ from __future__ import annotations
 import csv
 import functools
 import json
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import field
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 import structlog
 import yaml
@@ -210,8 +210,22 @@ def file_source(path: Path) -> Source:
     )
 
 
-def _rows(path: Path, delimiter: str, encoding: str) -> Iterable[object]:
-    """Yield CSV rows one at a time, keeping the file open only while reading."""
+def csv_rows(path: Path, *, delimiter: str = ",", encoding: str = "utf-8-sig") -> Iterator[dict[str | Any, str | Any]]:
+    """Yield the rows of a CSV file as dicts keyed by the header, for a resource of your own.
+
+    Use it when one row is not one item, say to gather several rows into one object;
+    otherwise :func:`csv_file` is shorter. The file is opened on the first row and closed after
+    the last. Inside a resource, a missing or unreadable file becomes a problem. Add
+    ``reads(path)`` to the resource so a later change to the file is noticed.
+
+    Cells are strings, but as in :class:`csv.DictReader` a row that is too short has ``None``
+    for the missing cells, and one that is too long lists the extra cells under the key ``None``.
+
+    Args:
+        path: The CSV file; its first row is the header.
+        delimiter: What separates the cells.
+        encoding: The default reads plain UTF-8 and drops the byte order mark Excel adds.
+    """
     with path.open(newline="", encoding=encoding) as handle:
         yield from csv.DictReader(handle, delimiter=delimiter)
 
@@ -236,7 +250,7 @@ def csv_file(
     logger.debug("csv resource", path=str(path), name=name, firewall=firewall, policy=policy)
     return Resource(
         name,
-        functools.partial(_rows, path, delimiter, encoding),
+        functools.partial(csv_rows, path, delimiter=delimiter, encoding=encoding),
         schema,
         firewall=firewall,
         policy=policy,

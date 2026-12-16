@@ -93,6 +93,7 @@ def test_cli(
         ("resources.py", "global/addresses[3]: unsupported operand type(s) for +: 'NoneType' and 'str'"),
         ("resources.py", "global/addresses[1]: missing key 'ip'"),
         ("resources.py", "global/addresses: [Errno 2] No such file or directory: 'missing.csv'"),
+        ("resources.py", "0 {'name': 'berlin-1', 'values': ('10.20.0.0/24', '10.20.8.0/24')}"),
         ("mix.py", "lab/inbound allow-demo-web: shadowed (isolate-bench)"),
         ("csv/classify_csv.py", "dc/inbound allow-partner-https: redundant (allow-web)"),
         ("xml/classify_xml.py", "branch/lan-out allow-hq-print: redundant (allow-hq)"),

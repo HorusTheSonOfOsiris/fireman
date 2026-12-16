@@ -13,6 +13,7 @@ from fireman.load import (
     Resource,
     Source,
     csv_file,
+    csv_rows,
     file_source,
     json_file,
     resource,
@@ -316,6 +317,18 @@ def test_missing_csv_is_a_problem(tmp_path: Path) -> None:
     out = csv_file(tmp_path / "nope.csv", "addresses").extract()
     assert out.items == ()
     assert "No such file or directory" in str(out.problems[0])
+
+
+def test_csv_rows_in_a_resource(tmp_path: Path) -> None:
+    """Rows come as ``csv_file`` gives them; the file is only opened once the resource is extracted."""
+    f = tmp_path / "r.csv"
+    res = Resource("addresses", lambda: (row["ip"] for row in csv_rows(f, delimiter=";")))
+    assert "No such file or directory" in str(res.extract().problems[0])
+    f.write_text("\ufeffname;ip\na;10.0.0.1\nb;\n", encoding="utf-8")
+    assert res.extract().items == ((0, "10.0.0.1"), (1, ""))
+    assert tuple(csv_rows(f, delimiter=";")) == tuple(
+        row for _, row in csv_file(f, "addresses", delimiter=";").extract().items
+    )
 
 
 def test_csv_error_is_a_problem(tmp_path: Path) -> None:

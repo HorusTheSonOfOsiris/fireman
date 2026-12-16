@@ -10,6 +10,7 @@ from fireman.load import (
     Resource,
     Source,
     csv_file,
+    csv_rows,
     file_source,
     json_file,
     resource,
@@ -37,10 +38,13 @@ from fireman.model import (
 )
 from fireman.pipeline import Pipeline
 from fireman.store import Store
+from fireman.util.validators import MAX_GROUP_DEPTH, MAX_MEMBERS
 
 __all__ = (
     "ANY",
     "ICMP_ANY",
+    "MAX_GROUP_DEPTH",
+    "MAX_MEMBERS",
     "TCP_ANY",
     "UDP_ANY",
     "Anomaly",
@@ -70,6 +74,7 @@ __all__ = (
     "Widen",
     "compile_inventory",
     "csv_file",
+    "csv_rows",
     "file_source",
     "icmp",
     "json_file",
