@@ -498,7 +498,8 @@ you look up on the firewall. JSON and YAML carry both as separate fields, with
 </tbody>
 </table>
 </div>
-<p>Errors go to stderr, results to stdout.</p>
+<p>Errors go to stderr, results to stdout. The one exception is <code class="docutils literal notranslate"><span class="pre">load</span> <span class="pre">--format</span> <span class="pre">json</span></code> or <code class="docutils literal notranslate"><span class="pre">yaml</span></code>, which
+prints the problems of a failed load on stdout, so a script can read them.</p>
 <div class="toctree-wrapper compound">
 </div>
 </section>

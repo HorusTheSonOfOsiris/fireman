@@ -538,7 +538,8 @@ joined.</p>
 <code class="docutils literal notranslate"><span class="pre">problems</span></code> attribute is a tuple of <code class="docutils literal notranslate"><span class="pre">Problem</span></code> models:</p>
 <dl class="simple myst">
 <dt><strong>Resource</strong></dt><dd><p>The resource name (<code class="docutils literal notranslate"><span class="pre">rules</span></code>, <code class="docutils literal notranslate"><span class="pre">addresses</span></code>, …), a file path for a problem in
-the file’s structure, or <code class="docutils literal notranslate"><span class="pre">inventory</span></code> for a cross-check.</p>
+the file’s structure, or <code class="docutils literal notranslate"><span class="pre">inventory</span></code> for a cross-check of groups or the whole
+estate. A rule’s cross-check problem is <code class="docutils literal notranslate"><span class="pre">rules</span></code>.</p>
 </dd>
 <dt><strong>Scope</strong></dt><dd><p>Where the resource lives: <code class="docutils literal notranslate"><span class="pre">global</span></code>, <code class="docutils literal notranslate"><span class="pre">edge</span></code> or <code class="docutils literal notranslate"><span class="pre">edge/inbound</span></code>. <code class="docutils literal notranslate"><span class="pre">None</span></code> for
 a problem in a file’s structure or a resource created with a bad scope.</p>
@@ -546,13 +547,17 @@ a problem in a file’s structure or a resource created with a bad scope.</p>
 <dt><strong>Index</strong></dt><dd><p>The item’s position in its resource, counted from 0, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when the
 problem is not tied to one item.</p>
 </dd>
+<dt><strong>Name and order id</strong></dt><dd><p>The <code class="docutils literal notranslate"><span class="pre">name</span></code> of an item that has a valid one (a rule, an address, a service, a
+group, …), and for a rule also its <code class="docutils literal notranslate"><span class="pre">order_id</span></code>. <code class="docutils literal notranslate"><span class="pre">None</span></code> when there is none.</p>
+</dd>
 <dt><strong>Loc</strong></dt><dd><p>The field path inside the item, as in pydantic’s <code class="docutils literal notranslate"><span class="pre">errors()</span></code>.</p>
 </dd>
 <dt><strong>Message</strong></dt><dd><p>What is wrong, in words.</p>
 </dd>
 </dl>
 <p><code class="docutils literal notranslate"><span class="pre">str(problem)</span></code> joins them into one line, and <code class="docutils literal notranslate"><span class="pre">str(exc)</span></code> is every problem, one
-per line, the same lines <code class="docutils literal notranslate"><span class="pre">fireman</span> <span class="pre">load</span></code> prints.</p>
+per line. <code class="docutils literal notranslate"><span class="pre">fireman</span> <span class="pre">load</span></code> shows the same problems as a table, or as JSON with
+<code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">json</span></code>.</p>
 <p>The script adds a rule to <code class="docutils literal notranslate"><span class="pre">edge/inbound</span></code> from a small in-code resource (see
 <a class="reference internal" href="../extending/index.html"><span class="doc">Extending</span></a> for writing your own) to show both kinds of failure:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nd">@resource</span><span class="p">(</span><span class="s2">"rules"</span><span class="p">,</span> <span class="n">firewall</span><span class="o">=</span><span class="s2">"edge"</span><span class="p">,</span> <span class="n">policy</span><span class="o">=</span><span class="s2">"inbound"</span><span class="p">)</span>
@@ -619,12 +624,14 @@ per line, the same lines <code class="docutils literal notranslate"><span class=
 </span></pre></div>
 </div>
 <p>There are two passes. First every item is checked against its model on its
-own; a bad item is reported with its index and field, and the second pass does
-not run, since a skipped item would show up as an unknown name. Then the whole
-estate is cross-checked: names exist and have the right kind, groups have no
-cycles, and so on. Cross-check problems have no <code class="docutils literal notranslate"><span class="pre">index</span></code>; their
-<code class="docutils literal notranslate"><span class="pre">scope</span></code> is <code class="docutils literal notranslate"><span class="pre">global</span></code>, the firewall or <code class="docutils literal notranslate"><span class="pre">firewall/policy</span></code>, and the message names
-the rule or group and the field.</p>
+own; a bad item is reported with its index and field (a named item also with
+its <code class="docutils literal notranslate"><span class="pre">name</span></code>, and a rule with its <code class="docutils literal notranslate"><span class="pre">order_id</span></code>, both kept when they are valid), and the second
+pass does not run, since a skipped item would show up as an unknown name. Then
+the whole estate is cross-checked: names exist and have the right kind, groups
+have no cycles, and so on. Cross-check problems have no <code class="docutils literal notranslate"><span class="pre">index</span></code>; their
+<code class="docutils literal notranslate"><span class="pre">scope</span></code> is <code class="docutils literal notranslate"><span class="pre">global</span></code>, the firewall or <code class="docutils literal notranslate"><span class="pre">firewall/policy</span></code>. A rule’s problem carries
+its <code class="docutils literal notranslate"><span class="pre">name</span></code> and <code class="docutils literal notranslate"><span class="pre">order_id</span></code> and gives the field in <code class="docutils literal notranslate"><span class="pre">loc</span></code>; a group’s message names
+the group.</p>
 <p>Reading a file can fail too: <code class="docutils literal notranslate"><span class="pre">yaml_file</span></code>, <code class="docutils literal notranslate"><span class="pre">json_file</span></code> and <code class="docutils literal notranslate"><span class="pre">file_source</span></code> raise
 <code class="docutils literal notranslate"><span class="pre">LoadError</span></code> straight away for a parse error, an unknown section or an
 unsupported suffix, with the file path as <code class="docutils literal notranslate"><span class="pre">resource</span></code>.</p>
@@ -640,14 +647,14 @@ unsupported suffix, with the file path as <code class="docutils literal notransl
 </span><span data-line="7">firewall branch: own objects ['branch-lan']; policies outbound (3 rules)
 </span><span data-line="8">== a rule with a bad action
 </span><span data-line="9">LoadError with 1 problem(s):
-</span><span data-line="10">  edge/inbound/rules[0].action: Input should be 'accept' or 'deny'
+</span><span data-line="10">  edge/inbound rule 'drop-telnet' (order_id 70) action: Input should be 'accept' or 'deny' [rules[0]]
 </span><span data-line="11">    resource='rules' scope='edge/inbound' index=0 loc=('action',)
 </span><span data-line="12">== a rule with unknown service names
 </span><span data-line="13">LoadError with 2 problem(s):
-</span><span data-line="14">  edge/inbound/inventory: rule 'allow-monitoring' services: unknown service name 'ntp'
-</span><span data-line="15">    resource='inventory' scope='edge/inbound' index=None loc=()
-</span><span data-line="16">  edge/inbound/inventory: rule 'allow-monitoring' services: unknown service name 'snmp'
-</span><span data-line="17">    resource='inventory' scope='edge/inbound' index=None loc=()
+</span><span data-line="14">  edge/inbound rule 'allow-monitoring' (order_id 70) services: unknown service name 'ntp'
+</span><span data-line="15">    resource='rules' scope='edge/inbound' index=None loc=('services',)
+</span><span data-line="16">  edge/inbound rule 'allow-monitoring' (order_id 70) services: unknown service name 'snmp'
+</span><span data-line="17">    resource='rules' scope='edge/inbound' index=None loc=('services',)
 </span></pre></div>
 </div>
 <p>The bad rule is <code class="docutils literal notranslate"><span class="pre">rules[0]</span></code> because it is the first item of its own resource,
@@ -677,7 +684,7 @@ inventory, dump it, edit the plain data and validate it again:
 </div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">== editing an inventory
 </span><span data-line="2">block-abusers: deny -&gt; accept
-</span><span data-line="3">Value error, firewall 'edge' policy 'inbound' rule 'block-abusers' services: unknown service name 'ntp'
+</span><span data-line="3">Value error, firewall 'edge' policy 'inbound' rule 'block-abusers' (order_id 10) services: unknown service name 'ntp'
 </span></pre></div>
 </div>
 </section>

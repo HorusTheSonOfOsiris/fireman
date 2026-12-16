@@ -197,19 +197,29 @@ fireman load --source xml_source.branch_bad
 ```
 
 ```text
-global/addresses[4]: <host name="nas"> has no 'ip' attribute
-global/services[4].entries.0.icmp.icmp_type: ICMP value 300 is outside 0-255
-branch/services[0]: <tcp> port 'http' is not a number
-branch/wan-in/rules[1]: <rule name="block-spam-net"> verdict 'deny' is not one of allow, block
+                                                        Problems
+┏━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Scope         ┃ Kind    ┃ Name    ┃ Field                    ┃ Problem                                               ┃
+┡━━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ branch        │ service │ index 0 │                          │ <tcp> port 'http' is not a number                     │
+├───────────────┼─────────┼─────────┼──────────────────────────┼───────────────────────────────────────────────────────┤
+│ branch/wan-in │ rule    │ index 1 │                          │ <rule name="block-spam-net"> verdict 'deny' is not    │
+│               │         │         │                          │ one of allow, block                                   │
+├───────────────┼─────────┼─────────┼──────────────────────────┼───────────────────────────────────────────────────────┤
+│ global        │ address │ index 4 │                          │ <host name="nas"> has no 'ip' attribute               │
+├───────────────┼─────────┼─────────┼──────────────────────────┼───────────────────────────────────────────────────────┤
+│ global        │ service │ ping    │ entries.0.icmp.icmp_type │ ICMP value 300 is outside 0-255                       │
+└───────────────┴─────────┴─────────┴──────────────────────────┴───────────────────────────────────────────────────────┘
+4 problems; nothing was loaded.
 ```
 
 All four come out in one run, and the command exits 1 and stores nothing.
 Three come from the converters and carry their own messages. The ICMP type
 passed the converter, which only checks that it is a number, and Fireman's
-`ServiceObject` rejected it; its path points into the converted item.
+`ServiceObject` rejected it; its field points into the converted item.
 
-Every line starts with the scope, so you can tell the global `services[4]`
-(`ping`, the fifth global service) from the device's `services[0]`.
+The scope and kind tell the rows apart: `ping` is the global service that
+failed, and `index 0` in `branch` is the device's first service.
 
 ## A broken file
 

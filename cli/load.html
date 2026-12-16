@@ -195,7 +195,7 @@ run it once, and again whenever the files change. If anything is wrong it lists
 every problem, exits 1 and stores nothing.</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">#</a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman load [--name WORKSPACE] [--source MODULE.FUNC]... [FILES]...
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman load [--name WORKSPACE] [--source MODULE.FUNC]... [--format table|json|yaml] [FILES]...
 </span></pre></div>
 </div>
 <div class="table-wrapper colwidths-auto docutils container">
@@ -218,6 +218,10 @@ every problem, exits 1 and stores nothing.</p>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--name</span> <span class="pre">WORKSPACE</span></code></p></td>
 <td><p>Workspace to store into; replaces one with the same name</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">default</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">FORMAT</span></code></p></td>
+<td><p>How problems are shown: <code class="docutils literal notranslate"><span class="pre">table</span></code> on stderr, or <code class="docutils literal notranslate"><span class="pre">json</span></code> or <code class="docutils literal notranslate"><span class="pre">yaml</span></code> on stdout (<code class="docutils literal notranslate"><span class="pre">[]</span></code> when the load succeeds)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">table</span></code></p></td>
 </tr>
 </tbody>
 </table>
@@ -377,20 +381,87 @@ that doesn’t exist.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman<span class="w"> </span>load<span class="w"> </span>bad.yaml
 </span></pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">edge/inbound/inventory: rule 'allow-admin-ssh' destinations: unknown address name or invalid address 'dmz-host'
-</span><span data-line="2">edge/outbound/inventory: rule 'allow-dns' services: unknown service name 'ntp'
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">                                                        Problems
+</span><span data-line="2">┏━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+</span><span data-line="3">┃ Scope         ┃ Kind ┃ Name                          ┃ Field        ┃ Problem                                        ┃
+</span><span data-line="4">┡━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+</span><span data-line="5">│ edge/inbound  │ rule │ allow-admin-ssh (order_id 60) │ destinations │ unknown address name or invalid address        │
+</span><span data-line="6">│               │      │                               │              │ 'dmz-host'                                     │
+</span><span data-line="7">├───────────────┼──────┼───────────────────────────────┼──────────────┼────────────────────────────────────────────────┤
+</span><span data-line="8">│ edge/outbound │ rule │ allow-dns (order_id 10)       │ services     │ unknown service name 'ntp'                     │
+</span><span data-line="9">└───────────────┴──────┴───────────────────────────────┴──────────────┴────────────────────────────────────────────────┘
+</span><span data-line="10">2 problems; nothing was loaded.
 </span></pre></div>
 </div>
-<p>The exit code is 1, and the <code class="docutils literal notranslate"><span class="pre">default</span></code> workspace still holds the last good load.</p>
+<p>Each row is one problem: its scope, its kind (<code class="docutils literal notranslate"><span class="pre">rule</span></code>, <code class="docutils literal notranslate"><span class="pre">address</span></code>, <code class="docutils literal notranslate"><span class="pre">service</span></code>, and
+so on), its name, the field and the message. A rule is named <code class="docutils literal notranslate"><span class="pre">web</span> <span class="pre">(order_id</span> <span class="pre">10)</span></code>.
+An item without a name shows its position instead, as <code class="docutils literal notranslate"><span class="pre">index</span> <span class="pre">1</span></code>, counted from 0
+in its section. The last line counts the problems. The table and that line
+both go to stderr. The exit code is 1, and the <code class="docutils literal notranslate"><span class="pre">default</span></code> workspace still holds
+the last good load.</p>
 <p>Names are only checked once every item is valid on its own. With a typo in a
-field value, say <code class="docutils literal notranslate"><span class="pre">action:</span> <span class="pre">drop</span></code> in place of both <code class="docutils literal notranslate"><span class="pre">deny</span></code>s, you get those first:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">edge/inbound/rules[0].action: Input should be 'accept' or 'deny'
-</span><span data-line="2">edge/inbound/rules[3].action: Input should be 'accept' or 'deny'
+field value, say <code class="docutils literal notranslate"><span class="pre">action:</span> <span class="pre">drop</span></code> in place of both <code class="docutils literal notranslate"><span class="pre">deny</span></code>s, you get those first,
+and the table lists only them:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">                                              Problems
+</span><span data-line="2">┏━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+</span><span data-line="3">┃ Scope        ┃ Kind ┃ Name                         ┃ Field  ┃ Problem                            ┃
+</span><span data-line="4">┡━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+</span><span data-line="5">│ edge/inbound │ rule │ block-abusers (order_id 10)  │ action │ Input should be 'accept' or 'deny' │
+</span><span data-line="6">├──────────────┼──────┼──────────────────────────────┼────────┼────────────────────────────────────┤
+</span><span data-line="7">│ edge/inbound │ rule │ block-scanners (order_id 40) │ action │ Input should be 'accept' or 'deny' │
+</span><span data-line="8">└──────────────┴──────┴──────────────────────────────┴────────┴────────────────────────────────────┘
+</span><span data-line="9">2 problems; nothing was loaded.
 </span></pre></div>
 </div>
-<p>Each line starts with the scope, the section and the item’s index (from 0).
+<p>A row with no kind is a cross-check problem that is not in a rule, such as a
+group, an override or a cycle; its message names the subject.
 <a class="reference internal" href="../input-format.html#load-errors"><span class="std std-ref">Load errors</span></a> lists the three stages and their
 messages.</p>
+<p>For a script, <code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">json</span></code> prints the same problems on stdout instead, as a
+list. Stdout holds nothing else, so it can be piped straight into a reader:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman<span class="w"> </span>load<span class="w"> </span>bad.yaml<span class="w"> </span>--format<span class="w"> </span>json
+</span></pre></div>
+</div>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">[</span>
+</span><span data-line="2"><span class="w">  </span><span class="p">{</span>
+</span><span data-line="3"><span class="w">    </span><span class="nt">"resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rules"</span><span class="p">,</span>
+</span><span data-line="4"><span class="w">    </span><span class="nt">"index"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+</span><span data-line="5"><span class="w">    </span><span class="nt">"loc"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span data-line="6"><span class="w">      </span><span class="s2">"destinations"</span>
+</span><span data-line="7"><span class="w">    </span><span class="p">],</span>
+</span><span data-line="8"><span class="w">    </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"unknown address name or invalid address 'dmz-host'"</span><span class="p">,</span>
+</span><span data-line="9"><span class="w">    </span><span class="nt">"scope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"edge/inbound"</span><span class="p">,</span>
+</span><span data-line="10"><span class="w">    </span><span class="nt">"order_id"</span><span class="p">:</span><span class="w"> </span><span class="mi">60</span><span class="p">,</span>
+</span><span data-line="11"><span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"allow-admin-ssh"</span>
+</span><span data-line="12"><span class="w">  </span><span class="p">},</span>
+</span><span data-line="13"><span class="w">  </span><span class="p">{</span>
+</span><span data-line="14"><span class="w">    </span><span class="nt">"resource"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rules"</span><span class="p">,</span>
+</span><span data-line="15"><span class="w">    </span><span class="nt">"index"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+</span><span data-line="16"><span class="w">    </span><span class="nt">"loc"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span data-line="17"><span class="w">      </span><span class="s2">"services"</span>
+</span><span data-line="18"><span class="w">    </span><span class="p">],</span>
+</span><span data-line="19"><span class="w">    </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"unknown service name 'ntp'"</span><span class="p">,</span>
+</span><span data-line="20"><span class="w">    </span><span class="nt">"scope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"edge/outbound"</span><span class="p">,</span>
+</span><span data-line="21"><span class="w">    </span><span class="nt">"order_id"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+</span><span data-line="22"><span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"allow-dns"</span>
+</span><span data-line="23"><span class="w">  </span><span class="p">}</span>
+</span><span data-line="24"><span class="p">]</span>
+</span></pre></div>
+</div>
+<p>Each object has the <code class="docutils literal notranslate"><span class="pre">scope</span></code>, the <code class="docutils literal notranslate"><span class="pre">name</span></code> (<code class="docutils literal notranslate"><span class="pre">null</span></code> when the item has none), a rule’s
+<code class="docutils literal notranslate"><span class="pre">order_id</span></code> (<code class="docutils literal notranslate"><span class="pre">null</span></code> for other items), the <code class="docutils literal notranslate"><span class="pre">loc</span></code> path to the field as a list, the
+<code class="docutils literal notranslate"><span class="pre">message</span></code>, and <code class="docutils literal notranslate"><span class="pre">index</span></code>. <code class="docutils literal notranslate"><span class="pre">index</span></code> is the item’s position from 0 for a problem
+with one item, and <code class="docutils literal notranslate"><span class="pre">null</span></code> for a cross-check problem, which spans the whole
+estate. To print one line per problem with <code class="docutils literal notranslate"><span class="pre">jq</span></code>:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman<span class="w"> </span>load<span class="w"> </span>bad.yaml<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.[] | "\(.scope) \(.name) \(.loc | join(".")): \(.message)"'</span>
+</span></pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">edge/inbound allow-admin-ssh destinations: unknown address name or invalid address 'dmz-host'
+</span><span data-line="2">edge/outbound allow-dns services: unknown service name 'ntp'
+</span></pre></div>
+</div>
+<p>On success, <code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">json</span></code> prints <code class="docutils literal notranslate"><span class="pre">[]</span></code> on stdout, and the “Loaded workspace”
+line goes to stderr.</p>
 </section>
 <section id="your-own-formats">
 <h2>Your own formats<a class="headerlink" href="#your-own-formats" title="Link to this heading">#</a></h2>

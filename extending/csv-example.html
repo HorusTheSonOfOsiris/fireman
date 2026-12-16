@@ -733,7 +733,7 @@ tries the broken variant:</p>
 </span><span data-line="6">bad-rules.csv: 3 problems
 </span><span data-line="7">  dc/inbound/rules[1].Action: Input should be 'permit' or 'deny'
 </span><span data-line="8">  dc/inbound/rules[2]: port 'postgres' is not a number
-</span><span data-line="9">  dc/inbound/rules[3].services.0.entry.port.ports: port 70000 is outside 0-65535
+</span><span data-line="9">  dc/inbound rule 'allow-admin' (order_id 40) services.0.entry.port.ports: port 70000 is outside 0-65535 [rules[3]]
 </span></pre></div>
 </div>
 </section>
@@ -751,22 +751,34 @@ layer that checks it:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman<span class="w"> </span>load<span class="w"> </span>--source<span class="w"> </span>csv_source.dc_bad
 </span></pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">dc/inbound/rules[1].Action: Input should be 'permit' or 'deny'
-</span><span data-line="2">dc/inbound/rules[2]: port 'postgres' is not a number
-</span><span data-line="3">dc/inbound/rules[3].services.0.entry.port.ports: port 70000 is outside 0-65535
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">                                                      Problems
+</span><span data-line="2">┏━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+</span><span data-line="3">┃ Scope      ┃ Kind ┃ Name                      ┃ Field                       ┃ Problem                            ┃
+</span><span data-line="4">┡━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+</span><span data-line="5">│ dc/inbound │ rule │ allow-admin (order_id 40) │ services.0.entry.port.ports │ port 70000 is outside 0-65535      │
+</span><span data-line="6">├────────────┼──────┼───────────────────────────┼─────────────────────────────┼────────────────────────────────────┤
+</span><span data-line="7">│ dc/inbound │ rule │ index 1                   │ Action                      │ Input should be 'permit' or 'deny' │
+</span><span data-line="8">├────────────┼──────┼───────────────────────────┼─────────────────────────────┼────────────────────────────────────┤
+</span><span data-line="9">│ dc/inbound │ rule │ index 2                   │                             │ port 'postgres' is not a number    │
+</span><span data-line="10">└────────────┴──────┴───────────────────────────┴─────────────────────────────┴────────────────────────────────────┘
+</span><span data-line="11">3 problems; nothing was loaded.
 </span></pre></div>
 </div>
-<p>The command exits 1 and stores nothing. Every line starts with the scope and
-the row’s index (from 0, so <code class="docutils literal notranslate"><span class="pre">rules[1]</span></code> is line 3 of the file):</p>
+<p>The command exits 1 and stores nothing. Each row is one problem, with its scope,
+its kind, its name, the field and the message. A rule that gets as far as
+Fireman’s models is shown by its name and <code class="docutils literal notranslate"><span class="pre">order_id</span></code>, as <code class="docutils literal notranslate"><span class="pre">allow-admin</span> <span class="pre">(order_id</span> <span class="pre">40)</span></code>.
+A row without a name is shown by its position, counted from 0, so <code class="docutils literal notranslate"><span class="pre">index</span> <span class="pre">1</span></code> is
+the second data row, line 3 of the file. Rows with a name come first in their
+scope:</p>
 <dl class="simple myst">
-<dt><strong>The schema</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">rules[1]</span></code> says <code class="docutils literal notranslate"><span class="pre">allow</span></code>. The path ends in <code class="docutils literal notranslate"><span class="pre">Action</span></code>, the export’s own column
+<dt><strong>The schema</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">index</span> <span class="pre">1</span></code> says <code class="docutils literal notranslate"><span class="pre">allow</span></code>. The field is <code class="docutils literal notranslate"><span class="pre">Action</span></code>, the export’s own column
 name, because the schema found it.</p>
 </dd>
-<dt><strong>The converter</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">rules[2]</span></code> has <code class="docutils literal notranslate"><span class="pre">tcp/postgres</span></code>. <code class="docutils literal notranslate"><span class="pre">entry</span></code> raised a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, so the
+<dt><strong>The converter</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">index</span> <span class="pre">2</span></code> has <code class="docutils literal notranslate"><span class="pre">tcp/postgres</span></code>. <code class="docutils literal notranslate"><span class="pre">entry</span></code> raised a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, so the
 message is the converter’s own, with no field path.</p>
 </dd>
-<dt><strong>Fireman’s models</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">rules[3]</span></code> has <code class="docutils literal notranslate"><span class="pre">tcp/70000</span></code>. The converter passed it on, and Fireman’s
-<code class="docutils literal notranslate"><span class="pre">Rule</span></code> rejected it. The path is in Fireman’s format: the first service,
+<dt><strong>Fireman’s models</strong></dt><dd><p>The <code class="docutils literal notranslate"><span class="pre">allow-admin</span></code> row has <code class="docutils literal notranslate"><span class="pre">tcp/70000</span></code>. The converter passed it on, and Fireman’s
+<code class="docutils literal notranslate"><span class="pre">Rule</span></code> rejected it. The field is in Fireman’s format: the first service,
 read as a port entry.</p>
 </dd>
 </dl>

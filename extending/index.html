@@ -218,8 +218,10 @@ whole estate is cross-checked: names exist, kinds match, groups don’t loop.</p
 </span></pre></div>
 </div>
 <p>Every bad item is reported, not just the first. A problem names the scope,
-the section, the item’s index and the field:</p>
+the section, the item’s index and the field. A rule that Fireman’s models reject
+is also named by its <code class="docutils literal notranslate"><span class="pre">name</span></code> and <code class="docutils literal notranslate"><span class="pre">order_id</span></code>:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">dc/inbound/rules[2]: port 'postgres' is not a number
+</span><span data-line="2">dc/inbound rule 'allow-admin' (order_id 40) services.0.entry.port.ports: port 70000 is outside 0-65535 [rules[3]]
 </span></pre></div>
 </div>
 <p>If anything is wrong you get a <code class="docutils literal notranslate"><span class="pre">LoadError</span></code> holding every <code class="docutils literal notranslate"><span class="pre">Problem</span></code>, and nothing
@@ -257,6 +259,8 @@ is loaded.</p>
         loc: tuple
         message: str
         scope: str or None
+        order_id: int or None
+        name: str or None
     }
     class LoadError {
         &lt;&lt;Exception&gt;&gt;

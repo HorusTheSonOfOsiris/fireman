@@ -514,7 +514,7 @@ Call it <code class="docutils literal notranslate"><span class="pre">csv_source.
 <li><p>Find data files relative to the module, with
 <code class="docutils literal notranslate"><span class="pre">Path(__file__).with_name(&quot;rules.csv&quot;)</span></code>, not relative to the current
 directory, so the source works from wherever <code class="docutils literal notranslate"><span class="pre">fireman</span></code> runs.</p></li>
-<li><p>A <code class="docutils literal notranslate"><span class="pre">LoadError</span></code> raised by your function is printed like any other load
+<li><p>A <code class="docutils literal notranslate"><span class="pre">LoadError</span></code> raised by your function is shown like any other load
 problem and exits 1. Any other exception is reported as
 <code class="docutils literal notranslate"><span class="pre">Error:</span> <span class="pre">--source</span> <span class="pre">MODULE.FUNC:</span> <span class="pre">Type:</span> <span class="pre">message</span></code> and exits 1.</p></li>
 <li><p>Later commands warn when a loaded file has changed. Fireman watches the
@@ -570,8 +570,10 @@ compile the estate in one BDD manager.</p>
 </span><span data-line="11">        <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="n">problem</span><span class="p">)</span>
 </span></pre></div>
 </div>
-<p>A <code class="docutils literal notranslate"><span class="pre">Problem</span></code> has the fields <code class="docutils literal notranslate"><span class="pre">resource</span></code>, <code class="docutils literal notranslate"><span class="pre">index</span></code>, <code class="docutils literal notranslate"><span class="pre">loc</span></code>, <code class="docutils literal notranslate"><span class="pre">message</span></code> and <code class="docutils literal notranslate"><span class="pre">scope</span></code>,
-so you can also sort or filter problems rather than print them.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">Problem</span></code> has the fields <code class="docutils literal notranslate"><span class="pre">resource</span></code>, <code class="docutils literal notranslate"><span class="pre">index</span></code>, <code class="docutils literal notranslate"><span class="pre">loc</span></code>, <code class="docutils literal notranslate"><span class="pre">message</span></code>, <code class="docutils literal notranslate"><span class="pre">scope</span></code>,
+<code class="docutils literal notranslate"><span class="pre">name</span></code> and <code class="docutils literal notranslate"><span class="pre">order_id</span></code>, so you can also sort or filter problems rather than print
+them. <code class="docutils literal notranslate"><span class="pre">name</span></code> is set for any named item that was rejected, and <code class="docutils literal notranslate"><span class="pre">order_id</span></code> for a
+rule.</p>
 <p>The two worked examples put all of this together: <a class="reference internal" href="csv-example.html"><span class="doc">Example: CSV exports</span></a> and
 <a class="reference internal" href="xml-example.html"><span class="doc">Example: an XML export</span></a>.</p>
 </section>

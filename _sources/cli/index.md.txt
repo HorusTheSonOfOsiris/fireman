@@ -182,7 +182,8 @@ rule:
 | 1    | `load` found problems in the input (nothing stored); a `load --source` module or function raised (`Error: --source SPEC: Type: message`); a file `load` watches can't be read when it stores the workspace (`Error: cannot read recorded file 'PATH': reason`, nothing stored); the BDD ran out of nodes; `covered`: at least one request is not covered; a `cache clear` prompt was answered no. |
 | 2    | Usage error: a bad option or value, no workspace (run `fireman load`), an unknown firewall, policy or name, or a bad request for `place` or `covered`.                                                                                                                                                                                                                                            |
 
-Errors go to stderr, results to stdout.
+Errors go to stderr, results to stdout. The one exception is `load --format json` or `yaml`, which
+prints the problems of a failed load on stdout, so a script can read them.
 
 ```{toctree}
 :hidden:

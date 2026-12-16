@@ -1046,18 +1046,28 @@ be blocked, the rule has to come first.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman<span class="w"> </span>load<span class="w"> </span>--source<span class="w"> </span>xml_source.branch_bad
 </span></pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">global/addresses[4]: &lt;host name="nas"&gt; has no 'ip' attribute
-</span><span data-line="2">global/services[4].entries.0.icmp.icmp_type: ICMP value 300 is outside 0-255
-</span><span data-line="3">branch/services[0]: &lt;tcp&gt; port 'http' is not a number
-</span><span data-line="4">branch/wan-in/rules[1]: &lt;rule name="block-spam-net"&gt; verdict 'deny' is not one of allow, block
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">                                                        Problems
+</span><span data-line="2">┏━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+</span><span data-line="3">┃ Scope         ┃ Kind    ┃ Name    ┃ Field                    ┃ Problem                                               ┃
+</span><span data-line="4">┡━━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+</span><span data-line="5">│ branch        │ service │ index 0 │                          │ &lt;tcp&gt; port 'http' is not a number                     │
+</span><span data-line="6">├───────────────┼─────────┼─────────┼──────────────────────────┼───────────────────────────────────────────────────────┤
+</span><span data-line="7">│ branch/wan-in │ rule    │ index 1 │                          │ &lt;rule name="block-spam-net"&gt; verdict 'deny' is not    │
+</span><span data-line="8">│               │         │         │                          │ one of allow, block                                   │
+</span><span data-line="9">├───────────────┼─────────┼─────────┼──────────────────────────┼───────────────────────────────────────────────────────┤
+</span><span data-line="10">│ global        │ address │ index 4 │                          │ &lt;host name="nas"&gt; has no 'ip' attribute               │
+</span><span data-line="11">├───────────────┼─────────┼─────────┼──────────────────────────┼───────────────────────────────────────────────────────┤
+</span><span data-line="12">│ global        │ service │ ping    │ entries.0.icmp.icmp_type │ ICMP value 300 is outside 0-255                       │
+</span><span data-line="13">└───────────────┴─────────┴─────────┴──────────────────────────┴───────────────────────────────────────────────────────┘
+</span><span data-line="14">4 problems; nothing was loaded.
 </span></pre></div>
 </div>
 <p>All four come out in one run, and the command exits 1 and stores nothing.
 Three come from the converters and carry their own messages. The ICMP type
 passed the converter, which only checks that it is a number, and Fireman’s
-<code class="docutils literal notranslate"><span class="pre">ServiceObject</span></code> rejected it; its path points into the converted item.</p>
-<p>Every line starts with the scope, so you can tell the global <code class="docutils literal notranslate"><span class="pre">services[4]</span></code>
-(<code class="docutils literal notranslate"><span class="pre">ping</span></code>, the fifth global service) from the device’s <code class="docutils literal notranslate"><span class="pre">services[0]</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">ServiceObject</span></code> rejected it; its field points into the converted item.</p>
+<p>The scope and kind tell the rows apart: <code class="docutils literal notranslate"><span class="pre">ping</span></code> is the global service that
+failed, and <code class="docutils literal notranslate"><span class="pre">index</span> <span class="pre">0</span></code> in <code class="docutils literal notranslate"><span class="pre">branch</span></code> is the device’s first service.</p>
 </section>
 <section id="a-broken-file">
 <h2>A broken file<a class="headerlink" href="#a-broken-file" title="Link to this heading">#</a></h2>

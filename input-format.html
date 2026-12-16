@@ -868,9 +868,11 @@ rather than dropping them.</p></li>
 </section>
 <section id="load-errors">
 <h2>Load errors<a class="headerlink" href="#load-errors" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">fireman</span> <span class="pre">load</span></code> reports every problem it finds in one go, one per line, and
-stores nothing. It checks in three stages, and a later stage only runs once the
-earlier ones pass:</p>
+<p><code class="docutils literal notranslate"><span class="pre">fireman</span> <span class="pre">load</span></code> reports every problem it finds in one go, and stores nothing. The
+command shows them as a table, or as JSON with <code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">json</span></code> (see <a class="reference internal" href="cli/load.html"><span class="doc">fireman load</span></a>).
+The lines below are how each problem reads as text, in the <code class="docutils literal notranslate"><span class="pre">LoadError</span></code> message.
+It checks in three stages, and a later stage only runs once the earlier ones
+pass:</p>
 <ol class="arabic">
 <li><p><strong>File structure</strong>: parse errors, repeated keys, unknown sections,
 sections that aren’t lists, firewalls or policies without a name or
@@ -886,7 +888,10 @@ in the file. Repeated keys are reported on their own, by line in YAML.</p>
 </div>
 </li>
 <li><p><strong>Each item on its own</strong>: fields, types and values. These lines start with
-the scope, the section and the item’s index in it (from 0), then the field.</p>
+the scope, the section and the item’s index in it (from 0), then the field.
+A rule is named by its <code class="docutils literal notranslate"><span class="pre">name</span></code> and <code class="docutils literal notranslate"><span class="pre">order_id</span></code> when they are valid, and its
+index comes at the end, as <code class="docutils literal notranslate"><span class="pre">[rules[0]]</span></code>. A rule with neither reads like any
+other item.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">global/addresses[0].values.0.network: Input is not a valid IPv4 network
 </span><span data-line="2">global/fqdns[0].fqdn: invalid FQDN '*.example.com'
 </span><span data-line="3">global/fqdns[1].resolved_at: Input should have timezone info
@@ -894,10 +899,11 @@ the scope, the section and the item’s index in it (from 0), then the field.</p
 </span><span data-line="5">global/services[1].entries.0.icmp: icmp_code 0 needs an icmp_type
 </span><span data-line="6">global/services[2].entries.0.protocol.protocol: protocol 58 is IPv6-only, and IPv6 is not supported
 </span><span data-line="7">global/groups[0]: Unable to extract tag using discriminator 'kind'
-</span><span data-line="8">edge/inbound/rules[0].order_id: Input should be a valid integer
-</span><span data-line="9">edge/inbound/rules[0].colour: Extra inputs are not permitted
-</span><span data-line="10">edge/inbound/rules[1].sources: duplicate values: 'any'
-</span><span data-line="11">edge/inbound/rules[2]: sources cannot negate 'any', it would match nothing
+</span><span data-line="8">edge/inbound rule 'web' order_id: Input should be a valid integer [rules[0]]
+</span><span data-line="9">edge/inbound rule 'mail' (order_id 20) colour: Extra inputs are not permitted [rules[1]]
+</span><span data-line="10">edge/inbound rule (order_id 30) sources: duplicate values: 'lan' [rules[2]]
+</span><span data-line="11">edge/inbound rule 'block' (order_id 40): sources cannot negate 'any', it would match nothing [rules[3]]
+</span><span data-line="12">edge/inbound/rules[4].order_id: Input should be greater than or equal to 0
 </span></pre></div>
 </div>
 <p>The entry kind (<code class="docutils literal notranslate"><span class="pre">port</span></code>, <code class="docutils literal notranslate"><span class="pre">icmp</span></code>, <code class="docutils literal notranslate"><span class="pre">protocol</span></code>, or <code class="docutils literal notranslate"><span class="pre">network</span></code>/<code class="docutils literal notranslate"><span class="pre">address</span></code> for
@@ -912,10 +918,10 @@ changes in overrides, group cycles and groups nested too deep.</p>
 </span><span data-line="3">edge/inbound/inventory: duplicate rule order_id 10
 </span><span data-line="4">global/inventory: group cycle: a -&gt; b -&gt; a
 </span><span data-line="5">edge/inventory: overrides 'lan' (address) with service
-</span><span data-line="6">edge/inbound/inventory: rule 10 sources: unknown address name or invalid address 'lna'
-</span><span data-line="7">edge/inbound/inventory: rule 10 services: unknown service name 'ssh'
-</span><span data-line="8">edge/inbound/inventory: rule 30 sources: 'lan' is service, expected address
-</span><span data-line="9">edge/inbound/inventory: rule 'web' destinations: unknown address name or invalid address '10.0.0.1/8'
+</span><span data-line="6">edge/inbound rule (order_id 210) sources: unknown address name or invalid address 'lna'
+</span><span data-line="7">edge/inbound rule (order_id 230) services: unknown service name 'ntp'
+</span><span data-line="8">edge/inbound rule (order_id 240) sources: 'ssh' is service, expected address
+</span><span data-line="9">edge/inbound rule 'web' (order_id 250) destinations: unknown address name or invalid address '10.0.0.1/8'
 </span></pre></div>
 </div>
 <p>Duplicates inside one scope are reported first; the cross-checks on names

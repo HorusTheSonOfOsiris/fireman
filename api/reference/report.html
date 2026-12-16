@@ -117,6 +117,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#fireman.report.to_json"><code class="docutils literal notranslate"><span class="pre">to_json()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.report.to_yaml"><code class="docutils literal notranslate"><span class="pre">to_yaml()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.report.to_table"><code class="docutils literal notranslate"><span class="pre">to_table()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.report.to_problems_table"><code class="docutils literal notranslate"><span class="pre">to_problems_table()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.report.to_usage_table"><code class="docutils literal notranslate"><span class="pre">to_usage_table()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.report.to_firewalls_table"><code class="docutils literal notranslate"><span class="pre">to_firewalls_table()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.report.to_policies_table"><code class="docutils literal notranslate"><span class="pre">to_policies_table()</span></code></a></li>
@@ -203,7 +204,7 @@ data-aria-dark="Switch to auto color mode">
 <dl class="py type">
 <dt class="sig sig-object py" id="fireman.report.ReportT">
 <span class="property"><span class="k"><span class="pre">type</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.report.</span></span><span class="sig-name descname"><span class="pre">ReportT</span></span><a class="headerlink" href="#fireman.report.ReportT" title="Link to this definition">#</a></dt>
-<dd><p>What the commands print: findings, one name’s usage, placed requests or coverage.</p>
+<dd><p>What the commands print: findings, one name’s usage, placed requests, coverage or load problems.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -226,6 +227,14 @@ data-aria-dark="Switch to auto color mode">
 <dt class="sig sig-object py" id="fireman.report.to_table">
 <span class="sig-prename descclassname"><span class="pre">fireman.report.</span></span><span class="sig-name descname"><span class="pre">to_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">report</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.report.to_table" title="Link to this definition">#</a></dt>
 <dd><p>Findings as a rich table, one row per finding; print it with a rich <code class="docutils literal notranslate"><span class="pre">Console</span></code>.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.report.to_problems_table">
+<span class="sig-prename descclassname"><span class="pre">fireman.report.</span></span><span class="sig-name descname"><span class="pre">to_problems_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">problems</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.report.to_problems_table" title="Link to this definition">#</a></dt>
+<dd><p>Load problems as a rich table, by scope and then rule order; the given order is kept otherwise.</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
