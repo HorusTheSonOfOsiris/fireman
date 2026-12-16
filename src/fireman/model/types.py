@@ -32,6 +32,9 @@ type NameT = Annotated[StrictStr, StringConstraints(min_length=1, max_length=102
 type ActionT = Literal["accept", "deny"]
 """Rule action."""
 
+type DefaultActionT = Literal["accept", "deny", "unknown"]
+"""What a policy does with traffic no rule matches; ``unknown`` leaves it undecided."""
+
 type OrderIdT = Annotated[StrictInt, Field(ge=0)]
 """A rule's ``order_id``: an integer, 0 or more."""
 

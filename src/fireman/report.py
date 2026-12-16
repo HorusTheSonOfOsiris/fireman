@@ -114,12 +114,15 @@ def to_firewalls_table(inventory: m.Inventory) -> Table:
 
 
 def to_policies_table(inventory: m.Inventory) -> Table:
-    """Policies as a rich table, one row per policy, with its rule count."""
-    table = Table("Firewall", "Policy", "Rules", title="Policies", show_lines=True)
+    """Policies as a rich table, one row per policy, with its rule count and default action."""
+    table = Table("Firewall", "Policy", "Rules", "Default action", title="Policies", show_lines=True)
     for firewall in inventory.firewalls:
         for policy in firewall.policies:
             table.add_row(
-                _text(firewall.name, "cyan"), _text(policy.name, "blue"), _text(str(len(policy.rules)), "dim")
+                _text(firewall.name, "cyan"),
+                _text(policy.name, "blue"),
+                _text(str(len(policy.rules)), "dim"),
+                _text(policy.default_action),
             )
     return table
 
@@ -208,10 +211,13 @@ def _rules(decisions: tuple[m.Decision, ...]) -> str:
 
 
 def label(rule: m.RuleId | None) -> str:
-    """Name a rule the way reports do: ``order_id 20``, ``web-in (order_id 20)``, ``implicit deny`` or ``undecided``."""
+    """Name a rule the way reports do: ``order_id 20`` or ``web-in (order_id 20)``.
+
+    Traffic no rule matches reads ``default action``, or ``undecided (default action unknown)``.
+    """
     if rule is None:
-        return "undecided"
-    return "implicit deny" if rule.order_id is None else _label(rule.order_id, rule.name)
+        return "undecided (default action unknown)"
+    return "default action" if rule.order_id is None else _label(rule.order_id, rule.name)
 
 
 def _label(order_id: int, name: str | None) -> str:

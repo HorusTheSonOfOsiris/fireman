@@ -395,7 +395,7 @@ def test_place_raw_flags(cli_runner: CliRunner, tmp_path: Path):
     [entry] = json.loads(result.stdout)
     placement = entry["placement"]
     assert [d["rule"]["name"] for d in placement["granted"]] == ["wide"]  # the TCP 443 part, via `web`
-    assert [d["rule"]["name"] for d in placement["missing"]] == ["narrow"]  # UDP and ICMP fall to the implicit deny
+    assert [d["rule"]["name"] for d in placement["missing"]] == ["narrow"]  # UDP and ICMP fall to the default action
     assert placement["options"]
 
 
@@ -523,7 +523,7 @@ def test_place_requests_file(cli_runner: CliRunner, tmp_path: Path):
     first, second = json.loads(result.output)
     assert (first["name"], first["placement"]["action"]) == ("a", "accept")
     assert (second["name"], second["placement"]["action"]) == ("b", "deny")
-    assert second["placement"]["granted"][0]["rule"] == {"order_id": None, "name": None}  # the implicit deny
+    assert second["placement"]["granted"][0]["rule"] == {"order_id": None, "name": None}  # the default action
 
 
 def test_covered_exit_codes(cli_runner: CliRunner, tmp_path: Path):
@@ -642,7 +642,7 @@ firewalls:
 
 
 def test_unnamed_rules_are_labelled_by_order_id(cli_runner: CliRunner, tmp_path: Path):
-    """Rules without a name show their order_id, a named one its name, and the implicit deny is spelled out."""
+    """Rules without a name show their order_id, a named one its name, and the default action is spelled out."""
     _load(cli_runner, tmp_path, UNNAMED_YAML)
     result = cli_runner.invoke(cli, ["classify", "--format", "json"])
     assert result.exit_code == 0, result.output
@@ -655,7 +655,7 @@ def test_unnamed_rules_are_labelled_by_order_id(cli_runner: CliRunner, tmp_path:
     args = ["place", *BASE, "--action", "accept", "--src", "192.168.0.0/16", "--dst", "any", "--service", "any"]
     placed = cli_runner.invoke(cli, args)
     assert placed.exit_code == 0, placed.output
-    assert "implicit deny" in placed.output
+    assert "default" in placed.output  # the table wraps "default action" at this width
     assert "insert" in placed.output
     assert "top" in placed.output
     assert cli_runner.invoke(cli, ["usage", "lan"]).exit_code == 0
@@ -768,3 +768,29 @@ def test_log_level_bad_value(cli_runner: CliRunner):
     result = cli_runner.invoke(cli, ["--log-level", "loud", "cache", "clear"])
     assert result.exit_code == 2
     assert "--log-level" in result.stderr
+
+
+def test_no_implicit_deny_flag_is_gone(cli_runner: CliRunner, tmp_path: Path):
+    """The old flag is a usage error; the default action lives in the policy."""
+    _load(cli_runner, tmp_path)
+    result = cli_runner.invoke(cli, ["classify", "--no-implicit-deny"])
+    assert result.exit_code == 2
+    assert "--no-implicit-deny" in result.output
+
+
+def test_covered_with_an_accepting_policy(cli_runner: CliRunner, tmp_path: Path):
+    """With ``default_action: accept``, traffic no rule matches is covered for accept, not for deny."""
+    rule = "{order_id: 1, name: block, action: deny, sources: [lan], destinations: [any], services: [any]}"
+    text = YAML.split("firewalls:")[0] + (
+        f"firewalls:\n  - name: edge\n    policies:\n      - name: inbound\n        default_action: accept\n"
+        f"        rules:\n          - {rule}\n"
+    )
+    _load(cli_runner, tmp_path, text)
+    args = ["covered", *BASE, "--src", "192.168.0.0/16", "--dst", "any", "--service", "any", "--format", "json"]
+    ok = cli_runner.invoke(cli, [*args, "--action", "accept"])
+    assert ok.exit_code == 0, ok.output
+    assert json.loads(ok.output)[0]["coverage"]["covered"] is True
+    bad = cli_runner.invoke(cli, [*args, "--action", "deny"])
+    assert bad.exit_code == 1
+    [missing] = json.loads(bad.output)[0]["coverage"]["missing"]
+    assert missing["rule"] == {"order_id": None, "name": None}  # the default action decides

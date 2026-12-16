@@ -41,3 +41,13 @@ def test_empty_rules_allowed():
 def test_policy_problem(rules, message):
     with pytest.raises(ValidationError, match=message):
         Policy.model_validate({"name": "in", "rules": rules})
+
+
+def test_default_action():
+    """A policy denies unmatched traffic unless told otherwise; only the three actions are accepted."""
+    assert Policy(name="in").default_action == "deny"
+    for value in ("accept", "deny", "unknown"):
+        assert Policy.model_validate({"name": "in", "default_action": value}).default_action == value
+    for bad in ("allow", "ACCEPT", None, True):
+        with pytest.raises(ValidationError, match="default_action"):
+            Policy.model_validate({"name": "in", "default_action": bad})

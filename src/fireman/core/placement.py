@@ -89,7 +89,7 @@ class PlacementMixin(PolicyBase):
         comes with its position, which only the ranking uses.
         """
         bounds = [i for i, state in enumerate(self.states) if not (request & state.effective).is_empty]
-        # Traffic left undecided (no implicit deny) closes a last band at the end.
+        # Traffic left undecided (default action unknown) closes a last band at the end.
         if not (request & self._residual_before(len(self.states))).is_empty:
             bounds.append(len(self.states))
         out: list[tuple[int, m.OptionT]] = []

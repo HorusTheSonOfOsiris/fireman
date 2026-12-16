@@ -27,15 +27,18 @@ pipeline = Pipeline()
 # run() is load() followed by compile_inventory(), in one manager.
 compiled = pipeline.run(file_source(Path("estate.yaml")), bdd=bdd)
 
-# The same in two steps, keeping the validated inventory. Here without the implicit
-# deny, in a fresh manager: sets from different managers never mix.
+# The same in two steps, keeping the validated inventory. Here with edge/inbound's
+# default action set to unknown, in a fresh manager: sets from different managers never mix.
 inventory = pipeline.load(file_source(Path("estate.yaml")))
-open_ended = compile_inventory(inventory, BDDManager(), implicit_deny=False)
+edge = inventory.firewalls[0]
+inbound = edge.policies[0].model_copy(update={"default_action": "unknown"})
+edge = edge.model_copy(update={"policies": (inbound,)})
+open_ended = compile_inventory(inventory.model_copy(update={"firewalls": (edge,)}), BDDManager())
 
 click.echo("== compiled policies")
 for (firewall, policy), comp in compiled.policies.items():
     click.echo(f"{firewall}/{policy}: {len(compiled.rules[firewall, policy])} rules, {len(comp.states)} states")
-click.echo(f"edge/inbound without the implicit deny: {len(open_ended.policies['edge', 'inbound'].states)} states")
+click.echo(f"edge/inbound with an unknown default action: {len(open_ended.policies['edge', 'inbound'].states)} states")
 
 click.echo("== findings")
 for key, comp in compiled.policies.items():
@@ -56,8 +59,8 @@ for key, comp in compiled.policies.items():
 click.echo("== the walk of edge/inbound")
 for state in compiled.policies["edge", "inbound"].states:
     name, action = report.label(state.id), state.rule.action
-    if name == "implicit deny":
-        click.echo(f"  implicit deny takes the rest: {len(state.effective.rows)} row(s)")
+    if name == "default action":
+        click.echo(f"  default action takes the rest: {len(state.effective.rows)} row(s)")
         continue
     if state.effective.is_empty:
         click.echo(f"  {name:<20} {action:<6} never fires")

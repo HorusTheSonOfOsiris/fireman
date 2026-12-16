@@ -44,7 +44,7 @@ def inventory(lan: str = "10.0.0.0/8", b_src: str = "any") -> Inventory:
 def test_save_and_find(tmp_path: Path) -> None:
     store = Store(tmp_path / "s")
     inv = inventory()
-    digest = store.digest(inv, inv.firewalls[0], True)
+    digest = store.digest(inv, inv.firewalls[0])
     report = (
         PolicyFindings(
             firewall="a",
@@ -114,28 +114,30 @@ def test_old_row_without_cached_field_validates(tmp_path: Path) -> None:
 def test_digest_tracks_input(tmp_path: Path) -> None:
     store = Store(tmp_path)
     base = inventory()
-    a, b = (store.digest(base, fw, True) for fw in base.firewalls)
+    a, b = (store.digest(base, fw) for fw in base.firewalls)
     assert a != b
     other_global = inventory(lan="10.0.0.0/16")
-    assert store.digest(other_global, other_global.firewalls[0], True) != a
+    assert store.digest(other_global, other_global.firewalls[0]) != a
     other_fw = inventory(b_src="lan")
-    assert store.digest(other_fw, other_fw.firewalls[1], True) != b
-    assert store.digest(other_fw, other_fw.firewalls[0], True) == a
-    assert store.digest(base, base.firewalls[0], False) != a
+    assert store.digest(other_fw, other_fw.firewalls[1]) != b
+    assert store.digest(other_fw, other_fw.firewalls[0]) == a
+    fw = base.firewalls[0]
+    changed = fw.model_copy(
+        update={"policies": tuple(p.model_copy(update={"default_action": "accept"}) for p in fw.policies)}
+    )
+    assert store.digest(base, changed) != a
 
 
 def test_digests_equal_the_original_formula(tmp_path: Path) -> None:
     inv = inventory()
-    for implicit_deny in (True, False):
-        digests = Store(tmp_path).digests(inv, implicit_deny)
-        for fw in inv.firewalls:
-            payload = {
-                "version": version("fireman"),
-                "implicit_deny": implicit_deny,
-                "objects": inv.objects.model_dump(mode="json"),
-                "firewall": fw.model_dump(mode="json"),
-            }
-            assert digests[fw.name] == hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+    digests = Store(tmp_path).digests(inv)
+    for fw in inv.firewalls:
+        payload = {
+            "version": version("fireman"),
+            "objects": inv.objects.model_dump(mode="json"),
+            "firewall": fw.model_dump(mode="json"),
+        }
+        assert digests[fw.name] == hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
 
 def test_fresh_store_migrates_to_head(tmp_path: Path) -> None:

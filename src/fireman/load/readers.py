@@ -20,15 +20,17 @@ from fireman.load.errors import DuplicateKeyError, LoadError, NestingError
 from fireman.load.parsing import load_json, load_yaml
 from fireman.load.resource import Resource, ResourceNameT
 from fireman.load.source import Source
-from fireman.model.types import NameT
+from fireman.model.types import DefaultActionT, NameT
 from fireman.util.errors import error_message
 
 logger = structlog.get_logger()
 
 _OBJECTS: tuple[ResourceNameT, ...] = ("addresses", "fqdns", "services", "groups")
 _NAME = TypeAdapter(NameT)
+_DEFAULT_ACTION: TypeAdapter[DefaultActionT] = TypeAdapter(DefaultActionT)
 _TOP = frozenset((*_OBJECTS, "firewalls"))
 _FIREWALL = frozenset((*_OBJECTS, "name", "policies"))
+_POLICY = frozenset(("name", "default_action", "rules"))
 
 
 def _items(data: list[object]) -> Iterable[object]:
@@ -49,9 +51,24 @@ class _Reader:
         """Record a file-level problem at ``loc``."""
         self.problems.append(m.Problem(resource=self.path, index=None, loc=loc, message=message))
 
-    def add(self, key: ResourceNameT, data: list[object], firewall: str | None, policy: str | None) -> None:
+    def add(
+        self,
+        key: ResourceNameT,
+        data: list[object],
+        firewall: str | None,
+        policy: str | None,
+        default_action: DefaultActionT | None = None,
+    ) -> None:
         """Add one section's items as a resource."""
-        self.resources.append(Resource(key, functools.partial(_items, data), firewall=firewall, policy=policy))
+        self.resources.append(
+            Resource(
+                key,
+                functools.partial(_items, data),
+                firewall=firewall,
+                policy=policy,
+                default_action=default_action,
+            )
+        )
 
     def section(
         self,
@@ -60,6 +77,7 @@ class _Reader:
         loc: tuple[str | int, ...],
         firewall: str | None,
         policy: str | None,
+        default_action: DefaultActionT | None = None,
     ) -> None:
         """Add one list section as a resource, if present."""
         if key not in node:
@@ -68,7 +86,7 @@ class _Reader:
         if not isinstance(data, list):
             self.problem((*loc, key), "Section must be a list")
             return
-        self.add(key, data, firewall, policy)
+        self.add(key, data, firewall, policy, default_action)
 
     def unknown(self, node: dict[object, object], allowed: frozenset[str], loc: tuple[str | int, ...]) -> None:
         """Report keys outside ``allowed``; ``rules`` gets its own hint."""
@@ -143,12 +161,23 @@ class _Reader:
                 self.problem((*ploc, "name"), f"duplicate policy {name!r}")
             seen.add(name)
             for key in pol:
-                if key not in ("name", "rules"):
+                if key not in _POLICY:
                     self.problem((*ploc, str(key)), "Unknown section")
+            default = self.default_action(pol, ploc)
             if "rules" in pol:
-                self.section(pol, "rules", ploc, firewall, name)
+                self.section(pol, "rules", ploc, firewall, name, default)
             else:
-                self.add("rules", [], firewall, name)
+                self.add("rules", [], firewall, name, default)
+
+    def default_action(self, node: dict[object, object], loc: tuple[str | int, ...]) -> DefaultActionT | None:
+        """A policy's ``default_action``, or ``None`` if it is absent or bad; a bad one is reported."""
+        if "default_action" not in node:
+            return None
+        try:
+            return _DEFAULT_ACTION.validate_python(node["default_action"])
+        except ValidationError as exc:
+            self.problem((*loc, "default_action"), error_message(exc.errors()[0]))
+            return None
 
 
 def _source(path: Path, data: object) -> Source:
@@ -255,6 +284,7 @@ def csv_file(
     schema: type[BaseModel] | None = None,
     firewall: NameT | None = None,
     policy: NameT | None = None,
+    default_action: DefaultActionT | None = None,
     delimiter: str = ",",
     encoding: str = "utf-8-sig",
 ) -> Resource:
@@ -274,4 +304,5 @@ def csv_file(
         firewall=firewall,
         policy=policy,
         paths=(path,),
+        default_action=default_action,
     )

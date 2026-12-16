@@ -10,6 +10,7 @@ import yaml
 from fireman import LoadError, Pipeline, Resource, Source, file_source, pipeline
 from fireman.bdd import BDD
 from fireman.model import Anomaly, Finding, Inventory, PolicyFindings, RuleId
+from fireman.model.types import DefaultActionT
 from fireman.store import Store
 from fireman.util.validators import MAX_MEMBERS
 
@@ -56,8 +57,10 @@ def rule(order_id: int, name: str = "r", src: str = "any") -> dict:
     }
 
 
-def rules(items: list[object], firewall: str = "edge", policy: str = "inbound") -> Resource:
-    return Resource("rules", lambda: items, firewall=firewall, policy=policy)
+def rules(
+    items: list[object], firewall: str = "edge", policy: str = "inbound", default_action: DefaultActionT | None = None
+) -> Resource:
+    return Resource("rules", lambda: items, firewall=firewall, policy=policy, default_action=default_action)
 
 
 def addresses(items: list[object], firewall: str | None = None) -> Resource:
@@ -257,9 +260,9 @@ def _spy(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
     calls: list[list[str]] = []
     real = pipeline.compile_inventory
 
-    def spy(inventory: Inventory, bdd: BDD, *, implicit_deny: bool = True) -> object:
+    def spy(inventory: Inventory, bdd: BDD) -> object:
         calls.append([fw.name for fw in inventory.firewalls])
-        return real(inventory, bdd, implicit_deny=implicit_deny)
+        return real(inventory, bdd)
 
     monkeypatch.setattr(pipeline, "compile_inventory", spy)
     return calls
@@ -388,3 +391,77 @@ def test_bad_only_value_gives_one_problem(tmp_path: Path) -> None:
         "global/addresses[0].values.0.network: Input is not a valid IPv4 network",
         "global/addresses[1].values: Tuple should have at least 1 item after validation, not 0",
     ]
+
+
+def _defaults(inventory: Inventory) -> dict[tuple[str, str], str]:
+    return {(fw.name, p.name): p.default_action for fw in inventory.firewalls for p in fw.policies}
+
+
+def test_default_action_comes_from_whichever_part_states_it(bdd: BDD) -> None:
+    """One part of a policy may state it, or several may agree; a policy that states none denies."""
+    stated = rules([rule(1)], default_action="accept")
+    same = rules([rule(2, name="s")], default_action="accept")
+    silent = rules([rule(3, name="t")])
+    other = rules([rule(1)], policy="outbound")
+    inventory = Pipeline().load(Source((silent, stated)), Source((same, other)))
+    assert _defaults(inventory) == {("edge", "inbound"): "accept", ("edge", "outbound"): "deny"}
+    assert Pipeline().run(Source((silent, stated)), bdd=bdd).policies["edge", "inbound"].default_action == "accept"
+
+
+def test_parts_that_disagree_are_a_problem_reported_with_the_rest() -> None:
+    parts = (
+        rules([rule(1)], default_action="accept"),
+        rules([rule(2, name="s")], default_action="deny"),
+        rules([rule(3, name="t")], default_action="deny"),
+        rules([rule(4, name="u")], default_action="unknown"),
+        addresses([{"name": "a", "values": ["10.0.0.1/24"]}]),
+    )
+    with pytest.raises(LoadError) as info:
+        Pipeline().load(Source(parts))
+    found = {(p.resource, p.scope, p.loc, p.message) for p in info.value.problems}
+    assert found == {
+        ("addresses", "global", ("values", 0, "network"), "Input is not a valid IPv4 network"),
+        (
+            "inventory",
+            "edge/inbound",
+            ("default_action",),
+            "parts of this policy disagree: 'accept', 'deny', 'unknown'",
+        ),
+    }
+
+
+def test_only_rules_in_a_valid_scope_take_part_in_a_disagreement() -> None:
+    """Scopes that print alike stay apart, and a misplaced resource gets its own problem only."""
+    parts = (
+        rules([], firewall="a/b", policy="c", default_action="accept"),
+        rules([], firewall="a/b", policy="c", default_action="deny"),
+        rules([], firewall="a", policy="b/c", default_action="accept"),
+        rules([], firewall="a", policy="b/c", default_action="unknown"),
+        rules([], default_action="deny"),
+        Resource("addresses", list, firewall="edge", policy="inbound", default_action="accept"),
+    )
+    with pytest.raises(LoadError) as info:
+        Pipeline().load(Source(parts))
+    assert [p.message for p in info.value.problems] == [
+        "cannot have a policy",
+        "parts of this policy disagree: 'accept', 'deny'",
+        "parts of this policy disagree: 'accept', 'unknown'",
+    ]
+
+
+def test_same_policy_name_on_two_firewalls_does_not_conflict() -> None:
+    one = rules([rule(1)], firewall="a", default_action="accept")
+    two = rules([rule(1)], firewall="b", default_action="unknown")
+    assert _defaults(Pipeline().load(Source((one, two)))) == {("a", "inbound"): "accept", ("b", "inbound"): "unknown"}
+
+
+def test_disagreement_across_files(tmp_path: Path) -> None:
+    files = []
+    for name, value in (("a.yaml", "accept"), ("b.yaml", "deny")):
+        f = tmp_path / name
+        f.write_text(
+            f"firewalls:\n  - name: e\n    policies: [{{name: p, default_action: {value}}}]\n", encoding="utf-8"
+        )
+        files.append(file_source(f))
+    with pytest.raises(LoadError, match="parts of this policy disagree"):
+        Pipeline().load(*files)

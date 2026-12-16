@@ -32,6 +32,7 @@ firewalls:
   - name: dmz
     policies:
       - name: web
+        default_action: accept
         rules:
           - {order_id: 1, name: http, action: accept, sources: [any], destinations: [any], services: [any]}
 """
@@ -55,9 +56,9 @@ def test_list_firewalls_and_policies(cli_runner: CliRunner, tmp_path: Path):
     rows = [line.split("│")[1:-1] for line in policies.output.splitlines() if "│" in line]
     cells = [[c.strip() for c in row] for row in rows]
     assert [c for c in cells if c[0] in ("edge", "dmz")] == [
-        ["edge", "inbound", "2"],
-        ["edge", "outbound", "1"],
-        ["dmz", "web", "1"],
+        ["edge", "inbound", "2", "deny"],
+        ["edge", "outbound", "1", "deny"],
+        ["dmz", "web", "1", "accept"],
     ]
 
 

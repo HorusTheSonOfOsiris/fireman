@@ -8,10 +8,10 @@ from pydantic import BaseModel, ConfigDict
 class RuleId(BaseModel):
     """A rule as the firewall knows it, never as a position.
 
-    Both ``None`` is the implicit deny.
+    Both ``None`` is the policy's default action.
 
     Attributes:
-        order_id: The rule's ``order_id``; ``None`` for the implicit deny.
+        order_id: The rule's ``order_id``; ``None`` for the default action.
         name: The rule's name; ``None`` if it has none.
     """
 

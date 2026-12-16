@@ -68,7 +68,6 @@ class Query:
     typed: tuple[tuple[str, tuple[int, ...]], ...]
     src_ports: tuple[tuple[int, int], ...]
     requests: Path | None
-    implicit_deny: bool
 
 
 class Item(NamedTuple):
@@ -97,7 +96,6 @@ def request_options(command: Callable[..., None]) -> Callable[..., None]:
         service: tuple[str, ...],
         src_ports: tuple[tuple[int, int], ...],
         requests: Path | None,
-        no_implicit_deny: bool,
         workspace: str,
         **rest: object,
     ) -> None:
@@ -106,9 +104,7 @@ def request_options(command: Callable[..., None]) -> Callable[..., None]:
             for flag in _ENTRIES
             for args in cast("tuple[tuple[int, ...] | int, ...]", rest.pop(flag.replace("-", "_")))
         )
-        query = Query(
-            workspace, firewall, policy, action, src, dst, service, typed, src_ports, requests, not no_implicit_deny
-        )
+        query = Query(workspace, firewall, policy, action, src, dst, service, typed, src_ports, requests)
         command(make_bdd, query=query, **rest)
 
     functools.update_wrapper(wrapper, command)
@@ -116,7 +112,6 @@ def request_options(command: Callable[..., None]) -> Callable[..., None]:
         click.option(
             "--format", "fmt", type=click.Choice(["table", "json", "yaml"]), default="table", show_default=True
         ),
-        click.option("--no-implicit-deny", is_flag=True, help="Do not add a final deny-all rule."),
         click.option(
             "--requests",
             type=click.Path(exists=True, dir_okay=False, path_type=Path),
@@ -290,7 +285,7 @@ def load_requests(make_bdd: Callable[[], BDD], query: Query) -> tuple[CompiledPo
         raise click.UsageError("\n".join(problems))
     logger.debug("requests read", workspace=query.workspace, requests=len(requests), problems=len(problems))
     only = m.Inventory(objects=inventory.objects, firewalls=(firewall.model_copy(update={"policies": (policy,)}),))
-    compiled = compile_inventory(only, make_bdd(), implicit_deny=query.implicit_deny)
+    compiled = compile_inventory(only, make_bdd())
     logger.info("request policy compiled", firewall=firewall.name, policy=policy.name, rules=len(policy.rules))
     items: list[Item] = []
     for index, (request, action) in enumerate(zip(requests, actions, strict=True)):
