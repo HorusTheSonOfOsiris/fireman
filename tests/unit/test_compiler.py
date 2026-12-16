@@ -310,5 +310,5 @@ def test_invalid_literal_reports_context():
             {"firewalls": [fw("f", [rule(0, src="10.0.0.1/24", dst="not-a-name")])]},
         )
     message = str(e.value)
-    assert "firewall 'f' policy 'p' rule 'r0' sources: unknown address name or invalid address '10.0.0.1/24'" in message
+    assert "rule 'r0' (order_id 0) sources: unknown address name or invalid address '10.0.0.1/24'" in message
     assert "destinations: unknown address name or invalid address 'not-a-name'" in message

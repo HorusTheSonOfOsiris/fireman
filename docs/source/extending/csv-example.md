@@ -219,7 +219,7 @@ dc/inbound allow-partner-db: shadowed (block-partner-backend)
 bad-rules.csv: 3 problems
   dc/inbound/rules[1].Action: Input should be 'permit' or 'deny'
   dc/inbound/rules[2]: port 'postgres' is not a number
-  dc/inbound/rules[3].services.0.entry.port.ports: port 70000 is outside 0-65535
+  dc/inbound rule 'allow-admin' (order_id 40) services.0.entry.port.ports: port 70000 is outside 0-65535 [rules[3]]
 ```
 
 ## A broken export

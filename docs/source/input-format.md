@@ -411,6 +411,9 @@ earlier ones pass:
    the scope, the section and the item's index in it (from 0), then the field.
 
    ```text
+   A rule is named by its `name` and `order_id` when they are valid, and its
+   index comes at the end, as `[rules[0]]`. A rule with neither reads like any
+   other item.
    global/addresses[0].values.0.network: Input is not a valid IPv4 network
    global/fqdns[0].fqdn: invalid FQDN '*.example.com'
    global/fqdns[1].resolved_at: Input should have timezone info
@@ -418,10 +421,11 @@ earlier ones pass:
    global/services[1].entries.0.icmp: icmp_code 0 needs an icmp_type
    global/services[2].entries.0.protocol.protocol: protocol 58 is IPv6-only, and IPv6 is not supported
    global/groups[0]: Unable to extract tag using discriminator 'kind'
-   edge/inbound/rules[0].order_id: Input should be a valid integer
-   edge/inbound/rules[0].colour: Extra inputs are not permitted
-   edge/inbound/rules[1].sources: duplicate values: 'any'
-   edge/inbound/rules[2]: sources cannot negate 'any', it would match nothing
+   edge/inbound rule 'web' order_id: Input should be a valid integer [rules[0]]
+   edge/inbound rule 'mail' (order_id 20) colour: Extra inputs are not permitted [rules[1]]
+   edge/inbound rule (order_id 30) sources: duplicate values: 'lan' [rules[2]]
+   edge/inbound rule 'block' (order_id 40): sources cannot negate 'any', it would match nothing [rules[3]]
+   edge/inbound/rules[4].order_id: Input should be greater than or equal to 0
    ```
 
    The entry kind (`port`, `icmp`, `protocol`, or `network`/`address` for
@@ -439,10 +443,10 @@ validation, not 0`.
    edge/inbound/inventory: duplicate rule order_id 10
    global/inventory: group cycle: a -> b -> a
    edge/inventory: overrides 'lan' (address) with service
-   edge/inbound/inventory: rule 10 sources: unknown address name or invalid address 'lna'
-   edge/inbound/inventory: rule 10 services: unknown service name 'ssh'
-   edge/inbound/inventory: rule 30 sources: 'lan' is service, expected address
-   edge/inbound/inventory: rule 'web' destinations: unknown address name or invalid address '10.0.0.1/8'
+   edge/inbound rule (order_id 210) sources: unknown address name or invalid address 'lna'
+   edge/inbound rule (order_id 230) services: unknown service name 'ntp'
+   edge/inbound rule (order_id 240) sources: 'ssh' is service, expected address
+   edge/inbound rule 'web' (order_id 250) destinations: unknown address name or invalid address '10.0.0.1/8'
    ```
 
    Duplicates inside one scope are reported first; the cross-checks on names

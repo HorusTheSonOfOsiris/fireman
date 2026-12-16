@@ -80,7 +80,8 @@ joined.
 
 **Resource**
 : The resource name (`rules`, `addresses`, ...), a file path for a problem in
-the file's structure, or `inventory` for a cross-check.
+the file's structure, or `inventory` for a cross-check of groups or the whole
+estate. A rule's cross-check problem is `rules`.
 
 **Scope**
 : Where the resource lives: `global`, `edge` or `edge/inbound`. `None` for
@@ -89,6 +90,10 @@ a problem in a file's structure or a resource created with a bad scope.
 **Index**
 : The item's position in its resource, counted from 0, or `None` when the
 problem is not tied to one item.
+
+**Name and order id**
+: The `name` of an item that has a valid one (a rule, an address, a service, a
+group, ...), and for a rule also its `order_id`. `None` when there is none.
 
 **Loc**
 : The field path inside the item, as in pydantic's `errors()`.
@@ -114,12 +119,14 @@ The script adds a rule to `edge/inbound` from a small in-code resource (see
 ```
 
 There are two passes. First every item is checked against its model on its
-own; a bad item is reported with its index and field, and the second pass does
-not run, since a skipped item would show up as an unknown name. Then the whole
-estate is cross-checked: names exist and have the right kind, groups have no
-cycles, and so on. Cross-check problems have no `index`; their
-`scope` is `global`, the firewall or `firewall/policy`, and the message names
-the rule or group and the field.
+own; a bad item is reported with its index and field (a named item also with
+its `name`, and a rule with its `order_id`, both kept when they are valid), and the second
+pass does not run, since a skipped item would show up as an unknown name. Then
+the whole estate is cross-checked: names exist and have the right kind, groups
+have no cycles, and so on. Cross-check problems have no `index`; their
+`scope` is `global`, the firewall or `firewall/policy`. A rule's problem carries
+its `name` and `order_id` and gives the field in `loc`; a group's message names
+the group.
 
 Reading a file can fail too: `yaml_file`, `json_file` and `file_source` raise
 `LoadError` straight away for a parse error, an unknown section or an
@@ -137,14 +144,14 @@ firewall edge: own objects ['web-servers']; policies inbound (6 rules), outbound
 firewall branch: own objects ['branch-lan']; policies outbound (3 rules)
 == a rule with a bad action
 LoadError with 1 problem(s):
-  edge/inbound/rules[0].action: Input should be 'accept' or 'deny'
+  edge/inbound rule 'drop-telnet' (order_id 70) action: Input should be 'accept' or 'deny' [rules[0]]
     resource='rules' scope='edge/inbound' index=0 loc=('action',)
 == a rule with unknown service names
 LoadError with 2 problem(s):
-  edge/inbound/inventory: rule 'allow-monitoring' services: unknown service name 'ntp'
-    resource='inventory' scope='edge/inbound' index=None loc=()
-  edge/inbound/inventory: rule 'allow-monitoring' services: unknown service name 'snmp'
-    resource='inventory' scope='edge/inbound' index=None loc=()
+  edge/inbound rule 'allow-monitoring' (order_id 70) services: unknown service name 'ntp'
+    resource='rules' scope='edge/inbound' index=None loc=('services',)
+  edge/inbound rule 'allow-monitoring' (order_id 70) services: unknown service name 'snmp'
+    resource='rules' scope='edge/inbound' index=None loc=('services',)
 ```
 
 The bad rule is `rules[0]` because it is the first item of its own resource,
@@ -165,7 +172,7 @@ inventory, dump it, edit the plain data and validate it again:
 ```text
 == editing an inventory
 block-abusers: deny -> accept
-Value error, firewall 'edge' policy 'inbound' rule 'block-abusers' services: unknown service name 'ntp'
+Value error, firewall 'edge' policy 'inbound' rule 'block-abusers' (order_id 10) services: unknown service name 'ntp'
 ```
 
 ## What `load` does

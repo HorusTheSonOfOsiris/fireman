@@ -43,7 +43,7 @@ def docs_dir(cli_runner: CliRunner, tmp_path: Path) -> CliRunner:
         ("load estate.yaml --name lab", 0, "Loaded workspace 'lab'"),
         ("load bad.yaml", 1, "unknown address name or invalid address 'dmz-host'"),
         ("load bad.yaml", 1, "unknown service name 'ntp'"),
-        ("load bad-action.yaml", 1, "edge/inbound/rules[0].action: Input should be 'accept' or 'deny'"),
+        ("load bad-action.yaml", 1, "rule 'block-abusers' (order_id 10) action: Input should be"),
         ("load", 2, "Give at least one file or --source"),
         ("load missing.yaml", 2, "File 'missing.yaml' does not exist."),
         (
