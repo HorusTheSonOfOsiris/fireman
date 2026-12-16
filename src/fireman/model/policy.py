@@ -5,7 +5,7 @@ from typing import Self
 from pydantic import BaseModel, ConfigDict, model_validator
 
 from fireman.model.rule import Rule
-from fireman.model.types import NameT
+from fireman.model.types import DefaultActionT, NameT
 from fireman.util.validators import duplicates
 
 
@@ -20,12 +20,15 @@ class Policy(BaseModel):
     Attributes:
         name: Name of the policy.
         rules: Rules, matched in ``order_id`` order. Defaults to none.
+        default_action: What happens to traffic no rule matches: ``deny`` (the default), ``accept``,
+            or ``unknown`` to leave it undecided.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     name: NameT
     rules: tuple[Rule, ...] = ()
+    default_action: DefaultActionT = "deny"
 
     @model_validator(mode="after")
     def _check_rules(self) -> Self:

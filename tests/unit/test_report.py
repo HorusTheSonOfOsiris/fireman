@@ -106,7 +106,7 @@ def test_place_table():
     assert "web" in text
     assert "insert after top, before order_id 20" in text
     assert "widen web-in (order_id 30)" in text
-    assert "implicit deny" in text
+    assert "default action" in text
     assert "insert after order_id 20, before end" in text
 
 
@@ -134,8 +134,8 @@ def test_covered_table_and_dump():
 @pytest.mark.parametrize(
     ("rule", "text"),
     [
-        (None, "undecided"),
-        (RuleId(), "implicit deny"),
+        (None, "undecided (default action unknown)"),
+        (RuleId(), "default action"),
         (RuleId(order_id=20), "order_id 20"),
         (RuleId(order_id=20, name="web-in"), "web-in (order_id 20)"),
     ],

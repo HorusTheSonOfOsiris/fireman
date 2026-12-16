@@ -111,7 +111,7 @@ equal however they were built.
 
 ## A policy with no inventory
 
-`CompiledPolicy(bdd, rules, universe=None, implicit_deny=True)` takes
+`CompiledPolicy(bdd, rules, universe=None, default_action="deny")` takes
 `TrafficRule(action, traffic, id=None, negated=False)` tuples in policy order
 and walks them at once. `id` is the `RuleId` model that findings and placements
 use; `negated` marks a rule with a negated list, which is never widened.
@@ -131,13 +131,13 @@ reads like a report. Give rules an `id` when their position isn't their
 
 `universe` limits the traffic the walk starts with, so the first residual is
 the universe instead of all traffic, and `place`, `coverage` and `is_covered` only look at
-the part of a request inside it. With `implicit_deny=False`, what no rule
+the part of a request inside it. With `default_action="unknown"`, what no rule
 matches stays undecided: it
 is left in the last state's `residual` and shows up in `missing` with
 `rule=None`.
 
-`report.label` turns a `RuleId` into the name the tables use, `implicit deny` and
-`undecided` included:
+`report.label` turns a `RuleId` into the name the tables use, `default action` and
+`undecided (default action unknown)` included:
 
 ```{literalinclude} ../../examples/api/traffic_sets.py
 :language: python
@@ -180,7 +180,7 @@ a port range and one ICMP code:
   ssh (order_id 20): accept, fires: True
   order_id 30: accept, fires: False
   order_id 4: accept, fires: True
-  implicit deny: deny, fires: True
+  default action: deny, fires: True
 == classify
   ssh (order_id 20) generalization, related ['no-ssh (order_id 10)']
   ssh (order_id 20) correlated, related ['no-ssh (order_id 10)']
@@ -191,7 +191,7 @@ a port range and one ICMP code:
   insert after top, before no-ssh (order_id 10), overrides ['no-ssh (order_id 10)']
 undecided LAN to DMZ TCP:
   10.1.0.0/16 > 192.168.10.0/24 : tcp 0-21, tcp 23-79, tcp 81-442, tcp 444-65535
-tcp 8080 covered: False, missing: ['undecided']
+tcp 8080 covered: False, missing: ['undecided (default action unknown)']
 ```
 
 Addresses are never shortened: `web - admin_net` is written as the eight

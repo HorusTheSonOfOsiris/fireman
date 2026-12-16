@@ -15,7 +15,7 @@ from fireman import model as m
 from fireman.bdd import BDD
 from fireman.core.compiler import CompiledInventory, compile_inventory
 from fireman.load import LoadError, Resource, ResourceNameT, Source
-from fireman.model.types import NameT, OrderIdT
+from fireman.model.types import DefaultActionT, NameT, OrderIdT
 from fireman.util.errors import error_message
 from fireman.util.validators import GLOBAL
 
@@ -46,6 +46,7 @@ def _real_errors(exc: ValidationError) -> list[ErrorDetails]:
 
 type _CheckedT = tuple[Resource, list[object], list[m.Problem]]
 type _NamesT = list[tuple[str, list[str]]]
+type _DefaultsT = dict[tuple[str, str], DefaultActionT]
 
 _ADAPTERS: dict[ResourceNameT, TypeAdapter[Any]] = {
     "addresses": TypeAdapter(m.AddressObject),
@@ -90,12 +91,13 @@ class Pipeline:
         resources = [res for src in sources for res in src.resources]
         logger.info("loading", sources=len(sources), resources=len(resources))
         checked = [(res, *self._validate(res)) for res in resources]
-        problems = [p for _, _, found in checked for p in found]
+        defaults, conflicts = self._default_actions(resources)
+        problems = [*(p for _, _, found in checked for p in found), *conflicts]
         if problems:
             logger.debug("load rejected", problems=len(problems))
             raise LoadError(tuple(problems))
 
-        data, names = self._assemble(checked)
+        data, names = self._assemble(checked, defaults)
         try:
             inventory = m.Inventory.model_validate(data)
         except ValidationError as exc:
@@ -104,16 +106,15 @@ class Pipeline:
         logger.info("loaded", firewalls=len(inventory.firewalls))
         return inventory
 
-    def run(self, *sources: Source, bdd: BDD, implicit_deny: bool = True) -> CompiledInventory:
+    def run(self, *sources: Source, bdd: BDD) -> CompiledInventory:
         """Load every source, validate the whole estate and compile it."""
-        return compile_inventory(self.load(*sources), bdd, implicit_deny=implicit_deny)
+        return compile_inventory(self.load(*sources), bdd)
 
     def classify(
         self,
         inventory: m.Inventory,
         *,
         make_bdd: Callable[[], BDD],
-        implicit_deny: bool = True,
         store: Store | None = None,
         reuse: bool = True,
     ) -> m.Classification:
@@ -124,7 +125,7 @@ class Pipeline:
         ``make_bdd``, collected after compiling, so peak memory is one firewall's.
         """
         logger.info("classifying", firewalls=len(inventory.firewalls), reuse=reuse, cache=store is not None)
-        digests = store.digests(inventory, implicit_deny) if store is not None else {}
+        digests = store.digests(inventory) if store is not None else {}
         found: dict[str, tuple[m.PolicyFindings, ...]] = {}
         missed = []
         for firewall in inventory.firewalls:
@@ -142,7 +143,7 @@ class Pipeline:
                 found[firewall.name] = cached
         hits = tuple(fw.name for fw in inventory.firewalls if fw.name in found)
         for firewall in missed:
-            found[firewall.name] = self._classify_firewall(inventory, firewall, make_bdd(), implicit_deny)
+            found[firewall.name] = self._classify_firewall(inventory, firewall, make_bdd())
         report = tuple(p for firewall in inventory.firewalls for p in found[firewall.name])
         logger.info("classified", firewalls=len(inventory.firewalls), cached=len(hits), computed=len(missed))
         if store is not None and missed:
@@ -150,12 +151,10 @@ class Pipeline:
         return m.Classification(policies=report, cached=hits)
 
     def _classify_firewall(
-        self, inventory: m.Inventory, firewall: m.Firewall, bdd: BDD, implicit_deny: bool
+        self, inventory: m.Inventory, firewall: m.Firewall, bdd: BDD
     ) -> tuple[m.PolicyFindings, ...]:
         """Compile and classify one firewall in its own manager; everything is freed on return."""
-        compiled = compile_inventory(
-            m.Inventory(objects=inventory.objects, firewalls=(firewall,)), bdd, implicit_deny=implicit_deny
-        )
+        compiled = compile_inventory(m.Inventory(objects=inventory.objects, firewalls=(firewall,)), bdd)
         bdd.gc()
         logger.debug("compiled firewall", firewall=firewall.name, policies=len(compiled.policies))
         return tuple(
@@ -163,7 +162,28 @@ class Pipeline:
             for (fw, policy), comp in compiled.policies.items()
         )
 
-    def _assemble(self, checked: Iterable[_CheckedT]) -> tuple[dict[str, Any], _NamesT]:
+    def _default_actions(self, resources: Iterable[Resource]) -> tuple[_DefaultsT, list[m.Problem]]:
+        """Default action of each policy that states one, and a problem for each whose parts disagree."""
+        stated: dict[tuple[str, str], list[DefaultActionT]] = defaultdict(list)
+        for res in resources:
+            if res.default_action is None or res.scope_problem() is not None:
+                continue
+            if res.firewall is not None and res.policy is not None:
+                stated[res.firewall, res.policy].append(res.default_action)
+        problems = [
+            m.Problem(
+                resource="inventory",
+                index=None,
+                loc=("default_action",),
+                message=f"parts of this policy disagree: {', '.join(map(repr, dict.fromkeys(actions)))}",
+                scope=f"{firewall}/{policy}",
+            )
+            for (firewall, policy), actions in stated.items()
+            if len(set(actions)) > 1
+        ]
+        return {key: actions[0] for key, actions in stated.items()}, problems
+
+    def _assemble(self, checked: Iterable[_CheckedT], defaults: _DefaultsT) -> tuple[dict[str, Any], _NamesT]:
         """Group validated models by scope, in order of first appearance.
 
         Returns the inventory data and, per firewall, its name and policy names (to locate errors).
@@ -185,7 +205,10 @@ class Pipeline:
                 {
                     "name": name,
                     "objects": dict(fw["objects"]),
-                    "policies": [{"name": pol, "rules": tuple(rules)} for pol, rules in fw["policies"].items()],
+                    "policies": [
+                        {"name": pol, "rules": tuple(rules), "default_action": defaults.get((name, pol), "deny")}
+                        for pol, rules in fw["policies"].items()
+                    ],
                 }
                 for name, fw in firewalls.items()
             ],

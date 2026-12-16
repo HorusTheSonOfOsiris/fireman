@@ -16,8 +16,8 @@ class Anomaly(StrEnum):
     """Never fires, and earlier rules give some of its traffic the other action."""
     REDUNDANT = "redundant"
     """Removing it changes nothing. Earlier rules already give its traffic the same action,
-    or later explicit rules would without it. ``related`` says which. The implicit deny never
-    makes a rule redundant, so explicit deny rules before it are not flagged. A rule that
+    or later explicit rules would without it. ``related`` says which. The default action never
+    makes a rule redundant, so a closing deny rule is not flagged. A rule that
     matches nothing is ``EMPTY`` instead."""
     CORRELATED = "correlated"
     """Overlaps an earlier rule with the other action."""
@@ -33,7 +33,7 @@ class Finding(BaseModel):
     Attributes:
         rule: The rule.
         anomaly: What is wrong.
-        related: The rules involved; never the implicit deny.
+        related: The rules involved; never the default action.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")

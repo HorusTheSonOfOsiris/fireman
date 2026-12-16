@@ -22,7 +22,6 @@ logger = structlog.get_logger()
 
 @click.command()
 @click.option("--format", "fmt", type=click.Choice(["table", "json", "yaml"]), default="table", show_default=True)
-@click.option("--no-implicit-deny", is_flag=True, help="Do not add a final deny-all rule.")
 @click.option("--no-cache", is_flag=True, help="Recompute every firewall and refresh the cache.")
 @workspace_option
 @click.pass_obj
@@ -30,7 +29,6 @@ def classify(
     make_bdd: Callable[[], BDD],
     workspace: str,
     fmt: str,
-    no_implicit_deny: bool,
     no_cache: bool,
 ) -> None:
     """Find shadowed, redundant, correlated, generalizing and empty rules.
@@ -40,9 +38,7 @@ def classify(
     store = Store()
     inventory = open_workspace(store, workspace)
     logger.info("classify start", workspace=workspace, firewalls=len(inventory.firewalls), reuse=not no_cache)
-    result = Pipeline(name=workspace).classify(
-        inventory, make_bdd=make_bdd, implicit_deny=not no_implicit_deny, store=store, reuse=not no_cache
-    )
+    result = Pipeline(name=workspace).classify(inventory, make_bdd=make_bdd, store=store, reuse=not no_cache)
     report = result.policies
     logger.info("classify done", workspace=workspace, cached=len(result.cached))
     match fmt:

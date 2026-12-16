@@ -9,7 +9,7 @@ FIREMAN paper. Python 3.12+ (docs build needs 3.13), managed with `uv`. Traffic 
 
 Read before changing behaviour:
 
-- `docs/source/concepts.md`: the residual walk, the anomalies, the implicit deny, BDDs, scopes and name lookup,
+- `docs/source/concepts.md`: the residual walk, the anomalies, the default action, BDDs, scopes and name lookup,
   workspaces and the findings cache.
 - `docs/source/input-format.md`: the file format, strict input and load errors.
 - `docs/source/cli/`: one page per command, with real output.
@@ -73,7 +73,7 @@ uv run sphinx-autobuild docs/source docs/build          # docs, live reload
 - **Errors.** Custom exceptions live in their package's `errors.py`, never beside the code that raises them. Any
   pydantic error shown to people goes through `error_message` (drops the `Value error,` prefix).
 - **Rule identity.** Findings, placements and states refer to rules by `RuleId(order_id, name)`, never by position.
-  `RuleId()` is the implicit deny.
+  `RuleId()` is the default action.
 - **BDDs** combine only when built from the same `BDD` instance (else `ValueError`). Test emptiness with
   `TrafficSet.is_empty`, not `== nothing(bdd)`.
 - **Group depth.** `MAX_GROUP_DEPTH` (64) is per scope, so a chain can reach 128, within what the compiler's recursive
@@ -88,7 +88,7 @@ uv run sphinx-autobuild docs/source docs/build          # docs, live reload
 
 ## Store and migrations
 
-- The store is a pure cache: a firewall's digest (fireman version, `implicit_deny`, global objects, the firewall)
+- The store is a pure cache: a firewall's digest (fireman version, global objects, the firewall with its policies)
   decides hits, so clearing is never needed for correctness.
 - During development the version doesn't change when analysis code does: after editing `core`, use
   `fireman classify --no-cache` or `fireman cache clear`.

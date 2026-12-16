@@ -12,7 +12,7 @@ from fireman import model as m
 from fireman.bdd import BDD
 from fireman.core.classify import ClassifyMixin
 from fireman.core.placement import PlacementMixin
-from fireman.model.types import ActionT
+from fireman.model.types import ActionT, DefaultActionT
 
 
 class TrafficRule(NamedTuple):
@@ -60,15 +60,15 @@ class CompiledPolicy(ClassifyMixin, PlacementMixin):
         bdd: Manager every rule's traffic set comes from.
         rules: Rules in policy order. Init only: :attr:`states` keeps each one.
         universe: Traffic to consider; ``None`` means all traffic.
-        implicit_deny: Add a final deny-all rule, as most firewalls do. It gets
-            its own :class:`State` at the end of :attr:`states`.
+        default_action: What happens to traffic no rule matches. ``accept`` and ``deny`` get
+            their own :class:`State` at the end of :attr:`states`; ``unknown`` leaves it undecided.
         states: The running totals after each rule, walked once at init.
     """
 
     bdd: BDD
     rules: InitVar[tuple[TrafficRule, ...]]
     universe: m.TrafficSet | None = None
-    implicit_deny: bool = True
+    default_action: DefaultActionT = "deny"
     states: tuple[State, ...] = field(init=False)
 
     def __post_init__(self, rules: tuple[TrafficRule, ...]) -> None:
@@ -80,8 +80,8 @@ class CompiledPolicy(ClassifyMixin, PlacementMixin):
         residual = m.TrafficSet.everything(self.bdd) if self.universe is None else self.universe
         accept = deny = m.TrafficSet.nothing(self.bdd)
         states: list[State] = []
-        if self.implicit_deny:
-            rules += (TrafficRule("deny", m.TrafficSet.everything(self.bdd), id=m.RuleId()),)
+        if self.default_action != "unknown":
+            rules += (TrafficRule(self.default_action, m.TrafficSet.everything(self.bdd), id=m.RuleId()),)
 
         for position, rule in enumerate(rules, 1):
             effective = residual & rule.traffic
@@ -105,7 +105,7 @@ class CompiledPolicy(ClassifyMixin, PlacementMixin):
 
         Checked against the last state, so ``rule`` need not be in the policy:
         it answers "is this already allowed (or blocked)?". Traffic no rule
-        decides, possible with ``implicit_deny=False``, is not covered. Traffic
+        decides, possible when :attr:`default_action` is ``unknown``, is not covered. Traffic
         outside :attr:`universe` is ignored.
 
         Args:

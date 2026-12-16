@@ -6,7 +6,7 @@ from fireman import ANY, tcp, traffic
 from fireman.bdd import BDD
 from fireman.core.compiled import CompiledPolicy, TrafficRule
 from fireman.model import Decision, Insert, RuleId, TrafficSet, Widen
-from fireman.model.types import ActionT
+from fireman.model.types import ActionT, DefaultActionT
 
 
 def R(order_id: int | None = None) -> RuleId:
@@ -39,7 +39,7 @@ def test_options_ranked(bdd: BDD):
     assert placement.granted == ()
     assert placement.missing == (
         Decision(rule=R(1), traffic=left),
-        Decision(rule=R(), traffic=(request.traffic - blocked.traffic).rows),  # the implicit deny
+        Decision(rule=R(), traffic=(request.traffic - blocked.traffic).rows),  # the default action
     )
     assert placement.options == (
         Insert(after=None, before=R(1), overrides=(R(1),), left=()),
@@ -92,21 +92,21 @@ def test_widen_with_source_ports(bdd: BDD):
     assert widened == rule.traffic | request.traffic
 
 
-def test_undecided_traffic_without_implicit_deny(bdd: BDD):
-    """Without an implicit deny, undecided traffic has no deciding rule and still gets a band at the end."""
+def test_undecided_traffic_with_unknown_default_action(bdd: BDD):
+    """With an unknown default action, undecided traffic has no deciding rule and still gets a band at the end."""
     request = http(bdd, "10.0.0.0/8")
-    placement = CompiledPolicy(bdd=bdd, rules=(), implicit_deny=False).place(request)
+    placement = CompiledPolicy(bdd=bdd, rules=(), default_action="unknown").place(request)
     assert placement.missing == (Decision(rule=None, traffic=request.traffic.rows),)
     assert placement.options == (Insert(after=None, before=None, overrides=(), left=()),)
 
 
 @pytest.mark.parametrize("limited", [False, True])
-@pytest.mark.parametrize("implicit_deny", [True, False])
+@pytest.mark.parametrize("default_action", ["accept", "deny", "unknown"])
 @pytest.mark.parametrize("action", ["accept", "deny"])
-def test_coverage_agrees_with_is_covered(bdd: BDD, action: ActionT, implicit_deny: bool, limited: bool):
+def test_coverage_agrees_with_is_covered(bdd: BDD, action: ActionT, default_action: DefaultActionT, limited: bool):
     """``covered`` matches ``is_covered``, with or without a universe; undecided traffic is missing under rule None."""
     universe = traffic(bdd, ["10.0.0.0/8"], [ANY], ANY) if limited else None
-    policy = CompiledPolicy(bdd=bdd, rules=(http(bdd, "10.0.0.0/8"),), universe=universe, implicit_deny=implicit_deny)
+    policy = CompiledPolicy(bdd=bdd, rules=(http(bdd, "10.0.0.0/8"),), universe=universe, default_action=default_action)
     for source in ("10.1.0.0/16", "10.0.0.0/7", "192.168.0.0/16"):
         request = TrafficRule(action, traffic(bdd, [source], [ANY], tcp(80)))
         coverage = policy.coverage(request)
@@ -114,7 +114,8 @@ def test_coverage_agrees_with_is_covered(bdd: BDD, action: ActionT, implicit_den
         assert coverage.missing == policy.place(request).missing
     undecided = policy.coverage(TrafficRule("accept", traffic(bdd, ["192.168.0.0/16"], [ANY], tcp(80))))
     if not limited:
-        assert [d.rule for d in undecided.missing] == [None if not implicit_deny else R()]
+        expected = {"accept": [], "deny": [R()], "unknown": [None]}[default_action]
+        assert [d.rule for d in undecided.missing] == expected
 
 
 def test_is_covered_ignores_traffic_outside_universe(bdd: BDD):
@@ -125,6 +126,6 @@ def test_is_covered_ignores_traffic_outside_universe(bdd: BDD):
     policy = CompiledPolicy(bdd=bdd, rules=(http(bdd, "10.0.0.0/8", 22),), universe=universe)
     assert policy.is_covered(outside)
     assert policy.is_covered(TrafficRule("deny", outside.traffic))
-    empty = CompiledPolicy(bdd=bdd, rules=(), universe=universe, implicit_deny=False)
+    empty = CompiledPolicy(bdd=bdd, rules=(), universe=universe, default_action="unknown")
     assert empty.is_covered(outside)
     assert not empty.is_covered(inside)

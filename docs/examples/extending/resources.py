@@ -39,7 +39,7 @@ def edge_services():
     yield {"name": "syslog", "entries": [{"protocol": 17, "ports": [514, 514]}]}
 
 
-@resource("rules", firewall="edge", policy="inbound")
+@resource("rules", firewall="edge", policy="inbound", default_action="unknown")
 def edge_rules():
     yield {
         "order_id": 10,
@@ -57,6 +57,7 @@ def homeless_rules():
 
 click.echo(f"{edge_services().scope} {edge_rules().scope}")
 click.echo(edge_rules().scoped(firewall="core", policy="outbound").scope)
+click.echo(edge_rules().default_action)
 try:
     Pipeline().load(Source((homeless_rules(),)))
 except LoadError as exc:

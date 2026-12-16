@@ -64,8 +64,8 @@ class Decision(BaseModel):
     """Part of the request and the rule that decides it.
 
     Attributes:
-        rule: Deciding rule, the implicit deny (``RuleId()``) included; ``None``
-            when no rule matches (possible without an implicit deny).
+        rule: Deciding rule, the default action (``RuleId()``) included; ``None``
+            when no rule matches and the default action is unknown.
         traffic: That part of the request.
     """
 

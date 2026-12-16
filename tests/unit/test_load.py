@@ -522,3 +522,47 @@ def test_deeply_nested_files_are_problems(tmp_path: Path) -> None:
     deep = 1_000_000
     assert _problems(yaml_file, tmp_path / "d.yaml", "b: " + "[" * deep + "]" * deep) == ["nested too deeply"]
     assert _problems(json_file, tmp_path / "d.json", "[" * deep + "]" * deep) == ["nested too deeply"]
+
+
+def test_default_action_on_resources() -> None:
+    @resource("rules", firewall="edge", policy="p", default_action="accept")
+    def rules():
+        yield 1
+
+    assert rules().default_action == "accept"
+    assert make([]).default_action is None
+    kept = rules().scoped(firewall="a", policy="b")
+    assert kept.default_action == "accept"
+    assert rules().scoped(default_action="unknown").default_action == "unknown"
+    assert make([]).scoped(default_action="deny").default_action == "deny"
+    for res in (
+        Resource("addresses", list, default_action="deny"),
+        Resource("addresses", list, firewall="edge", default_action="deny"),
+    ):
+        assert res.scope_problem() is not None
+
+
+def test_csv_file_passes_the_default_action_on(tmp_path: Path) -> None:
+    f = tmp_path / "r.csv"
+    f.write_text("name\na\n", encoding="utf-8")
+    res = csv_file(f, "rules", firewall="edge", policy="in", default_action="accept")
+    assert res.default_action == "accept"
+    assert csv_file(f, "rules", firewall="edge", policy="in").default_action is None
+
+
+def test_default_action_is_read_from_files(tmp_path: Path) -> None:
+    text = "firewalls:\n  - name: e\n    policies:\n      - {name: p, default_action: accept}\n      - {name: q}\n"
+    f = tmp_path / "p.yaml"
+    f.write_text(text, encoding="utf-8")
+    assert [(r.scope, r.default_action) for r in yaml_file(f).resources] == [("e/p", "accept"), ("e/q", None)]
+    j = tmp_path / "p.json"
+    j.write_text(json.dumps({"firewalls": [{"name": "e", "policies": [{"name": "p", "default_action": "unknown"}]}]}))
+    [res] = json_file(j).resources
+    assert res.default_action == "unknown"
+
+
+@pytest.mark.parametrize("value", ["maybe", "ACCEPT", "null", "1", "[accept]"])
+def test_bad_default_action_is_a_problem(tmp_path: Path, value: str) -> None:
+    text = f"firewalls:\n  - name: e\n    policies:\n      - {{name: p, default_action: {value}}}\n"
+    [problem] = _problems(yaml_file, tmp_path / "p.yaml", text)
+    assert problem.startswith("firewalls.0.policies.0.default_action: Input should be 'accept', 'deny' or 'unknown'")

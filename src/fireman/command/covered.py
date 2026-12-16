@@ -24,9 +24,9 @@ logger = structlog.get_logger()
 def covered(make_bdd: Callable[[], BDD], query: Query, fmt: str) -> None:
     """Check whether a policy already gives requests their action.
 
-    Takes the same inputs as `place`, including raw IPs and typed service flags. Traffic no rule decides (possible with
-    --no-implicit-deny) is not covered. Exits 0 if every request is covered,
-    1 if any is not, 2 for bad input.
+    Takes the same inputs as `place`, including raw IPs and typed service flags. Traffic no rule matches is not
+    covered when the policy's default action is unknown. Exits 0 if every request is covered, 1 if any is not, 2 for
+    bad input.
     """
     policy, items = load_requests(make_bdd, query)
     report = tuple(m.CoveredRequest(name=item.name, coverage=policy.coverage(item.rule)) for item in items)

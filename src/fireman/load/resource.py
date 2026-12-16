@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from pydantic.dataclasses import dataclass
 
 from fireman import model as m
-from fireman.model.types import NameT
+from fireman.model.types import DefaultActionT, NameT
 from fireman.util.errors import error_message
 from fireman.util.validators import GLOBAL
 
@@ -55,6 +55,8 @@ class Resource:
         firewall: Firewall the items belong to, or ``None`` for global objects.
         policy: Policy the rules belong to. Rules need one; objects never have one.
         paths: Files the items come from. ``fireman load`` watches them for changes.
+        default_action: What the policy does with traffic no rule matches, for rules only; ``None``
+            leaves it to the policy's other resources, and to ``deny`` if none of them say.
     """
 
     name: ResourceNameT
@@ -64,14 +66,20 @@ class Resource:
     firewall: NameT | None = None
     policy: NameT | None = None
     paths: tuple[Path, ...] = ()
+    default_action: DefaultActionT | None = None
 
     def scope_problem(self) -> str | None:
-        """What is wrong with the scope, or ``None``: rules need a firewall and a policy, objects no policy."""
+        """What is wrong with the scope, or ``None``: rules need a firewall and a policy.
+
+        Objects have neither a policy nor a default action.
+        """
         if self.name == "rules":
             if self.firewall is None or self.policy is None:
                 return "need both a firewall and a policy"
         elif self.policy is not None:
             return "cannot have a policy"
+        elif self.default_action is not None:
+            return "cannot have a default action"
         return None
 
     @property
@@ -85,12 +93,20 @@ class Resource:
         """Return a new resource with ``fn`` added after the existing converters."""
         return dataclasses.replace(self, maps=(*self.maps, fn))
 
-    def scoped(self, *, firewall: NameT | None = None, policy: NameT | None = None) -> Resource:
+    def scoped(
+        self,
+        *,
+        firewall: NameT | None = None,
+        policy: NameT | None = None,
+        default_action: DefaultActionT | None = None,
+    ) -> Resource:
         """Return a new resource with this firewall and policy, for scopes found in the data.
 
-        The result is not checked until ``Pipeline.load``.
+        Without a ``default_action`` it keeps the one it has. The result is not checked until ``Pipeline.load``.
         """
-        return dataclasses.replace(self, firewall=firewall, policy=policy)
+        return dataclasses.replace(
+            self, firewall=firewall, policy=policy, default_action=default_action or self.default_action
+        )
 
     def reads(self, *paths: Path) -> Resource:
         """Return a new resource that also lists ``paths`` as files it reads (repeats are dropped)."""
@@ -155,13 +171,21 @@ def resource[**P](
     schema: type[BaseModel] | None = None,
     firewall: NameT | None = None,
     policy: NameT | None = None,
+    default_action: DefaultActionT | None = None,
 ) -> Callable[[Callable[P, Iterable[object]]], Callable[P, Resource]]:
     """Turn a function yielding items into one that returns a ``Resource``."""
 
     def decorator(f: Callable[P, Iterable[object]]) -> Callable[P, Resource]:
         @functools.wraps(f)
         def wrapper(*args: P.args, **kwargs: P.kwargs) -> Resource:
-            return Resource(name, functools.partial(f, *args, **kwargs), schema, firewall=firewall, policy=policy)
+            return Resource(
+                name,
+                functools.partial(f, *args, **kwargs),
+                schema,
+                firewall=firewall,
+                policy=policy,
+                default_action=default_action,
+            )
 
         return wrapper
 

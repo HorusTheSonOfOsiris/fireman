@@ -109,9 +109,11 @@ for option in placement.options:
             where = f"widen {report.label(rule)}"
     click.echo(f"  {where}, overrides {[report.label(r) for r in option.overrides]}")
 
-# universe limits the traffic the walk starts from; without the implicit deny,
-# what no rule matches stays undecided.
-lan_tcp = CompiledPolicy(bdd, rules, universe=flow(["10.1.0.0/16"], ["192.168.10.0/24"], TCP_ANY), implicit_deny=False)
+# universe limits the traffic the walk starts from; with a default action of
+# unknown, what no rule matches stays undecided.
+lan_tcp = CompiledPolicy(
+    bdd, rules, universe=flow(["10.1.0.0/16"], ["192.168.10.0/24"], TCP_ANY), default_action="unknown"
+)
 show("undecided LAN to DMZ TCP", lan_tcp.states[-1].residual)
 coverage = lan_tcp.coverage(TrafficRule("accept", flow(["10.1.9.9"], ["192.168.10.9"], tcp(8080))))
 click.echo(f"tcp 8080 covered: {coverage.covered}, missing: {[report.label(d.rule) for d in coverage.missing]}")

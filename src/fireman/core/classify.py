@@ -17,7 +17,7 @@ class ClassifyMixin(PolicyBase):
     def classify(self) -> tuple[m.Finding, ...]:
         """Find every anomaly in the policy, in rule order.
 
-        The implicit deny is never classified and never shows up in ``related``.
+        The default action is never classified and never shows up in ``related``.
 
         Returns:
             The findings, several per rule at most; a clean policy gives none.

@@ -312,3 +312,19 @@ def test_invalid_literal_reports_context():
     message = str(e.value)
     assert "rule 'r0' (order_id 0) sources: unknown address name or invalid address '10.0.0.1/24'" in message
     assert "destinations: unknown address name or invalid address 'not-a-name'" in message
+
+
+def test_each_policy_gets_its_own_default_action(bdd: BDD):
+    """Two policies on one firewall compile with their own default action."""
+    policies = [
+        {"name": name, "default_action": action, "rules": [rule(0, src="10.0.0.0/8")]}
+        for name, action in (("a", "accept"), ("d", "deny"), ("u", "unknown"))
+    ]
+    c = compile_(bdd, firewalls=[{"name": "f", "policies": policies}])
+    assert {name: policy.default_action for (_, name), policy in c.policies.items()} == {
+        "a": "accept",
+        "d": "deny",
+        "u": "unknown",
+    }
+    assert [len(c.policies["f", name].states) for name in ("a", "d", "u")] == [2, 2, 1]
+    assert c.policies["f", "a"].states[-1].rule.action == "accept"

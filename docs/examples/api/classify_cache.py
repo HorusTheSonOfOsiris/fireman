@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory() as folder:
     store = Store(Path(folder))
 
     for firewall in inventory.firewalls:
-        digest = store.digest(inventory, firewall, implicit_deny=True)
+        digest = store.digest(inventory, firewall)
         click.echo(f"{firewall.name}: cached findings {store.findings(digest)}")
 
     run("first run", inventory, store)
@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as folder:
 
     # The cache is readable directly: findings() returns what classify stored.
     branch = next(fw for fw in inventory.firewalls if fw.name == "branch")
-    for entry in store.findings(store.digest(inventory, branch, implicit_deny=True)) or ():
+    for entry in store.findings(store.digest(inventory, branch)) or ():
         for finding in entry.findings:
             click.echo(f"  cached for branch: {finding.rule.name} {finding.anomaly.value}")
 

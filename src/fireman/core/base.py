@@ -9,6 +9,7 @@ from fireman import model as m
 if TYPE_CHECKING:
     from fireman.bdd import BDD
     from fireman.core.compiled import State
+    from fireman.model.types import DefaultActionT
 
 
 class PolicyBase:
@@ -27,8 +28,8 @@ class PolicyBase:
             ...
 
         @property
-        def implicit_deny(self) -> bool:
-            """Whether the last state is the implicit deny."""
+        def default_action(self) -> DefaultActionT:
+            """What happens to traffic no rule matches; the last state, unless ``unknown``."""
             ...
 
         @property
@@ -38,8 +39,8 @@ class PolicyBase:
 
     @property
     def _explicit(self) -> tuple[State, ...]:
-        """States of the policy's own rules, without the implicit deny."""
-        return self.states[:-1] if self.implicit_deny else self.states
+        """States of the policy's own rules, without the default action."""
+        return self.states if self.default_action == "unknown" else self.states[:-1]
 
     def _id(self, index: int) -> m.RuleId:
         """Id of ``states[index]``."""

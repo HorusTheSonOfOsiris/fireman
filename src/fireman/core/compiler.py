@@ -239,7 +239,7 @@ class CompiledInventory:
         return src & dst & svc
 
 
-def compile_inventory(inventory: m.Inventory, bdd: BDD, *, implicit_deny: bool = True) -> CompiledInventory:
+def compile_inventory(inventory: m.Inventory, bdd: BDD) -> CompiledInventory:
     """Resolve an inventory into catalogs and one compiled policy per firewall policy.
 
     The inventory is trusted: names, kinds and cycles were checked by
@@ -249,12 +249,11 @@ def compile_inventory(inventory: m.Inventory, bdd: BDD, *, implicit_deny: bool =
     Args:
         inventory: Validated inventory.
         bdd: Manager to build every traffic set in.
-        implicit_deny: Add a final deny-all rule to each compiled policy.
 
     Returns:
         Catalogs, compiled policies and the rules sorted by ``order_id``.
     """
-    logger.info("compile start", firewalls=len(inventory.firewalls), implicit_deny=implicit_deny)
+    logger.info("compile start", firewalls=len(inventory.firewalls))
     resolver = _Resolver(inventory=inventory, bdd=bdd)
     policies: dict[tuple[str, str], CompiledPolicy] = {}
     rules: dict[tuple[str, str], tuple[m.Rule, ...]] = {}
@@ -273,7 +272,7 @@ def compile_inventory(inventory: m.Inventory, bdd: BDD, *, implicit_deny: bool =
                     )
                     for r in rules[key]
                 ),
-                implicit_deny=implicit_deny,
+                default_action=policy.default_action,
             )
             logger.debug("compiled policy", firewall=firewall.name, policy=policy.name, rules=len(rules[key]))
     compiled = CompiledInventory(bdd, _catalogs(resolver), policies, rules, resolver)

@@ -157,11 +157,11 @@ Tables show a rule by its name when it has one, and always keep its `order_id`:
 **Unnamed rule**
 : `order_id 20`
 
-**Implicit deny**
-: `implicit deny`, the final deny-all rule Fireman adds to every policy.
+**Default action**
+: `default action`, what the policy does with traffic no rule matches (see [the default action](../concepts.md#the-default-action)).
 
 **Undecided**
-: `undecided`, traffic no rule decides (only with `--no-implicit-deny`).
+: `undecided (default action unknown)`, traffic no rule decides because the policy's `default_action` is `unknown`.
 
 The `order_id` stays next to the name because names are optional and only
 unique within a policy, while every rule has an `order_id`. It is also the number

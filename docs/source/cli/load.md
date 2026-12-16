@@ -104,8 +104,8 @@ and the table lists only them:
 2 problems; nothing was loaded.
 ```
 
-A row with no kind is a cross-check problem that is not in a rule, such as a
-group, an override or a cycle; its message names the subject.
+A row with no kind is about a scope rather than one item: a group, an override,
+a cycle, or a policy whose parts state different default actions.
 [Load errors](../input-format.md#load-errors) lists the three stages and their
 messages.
 
@@ -146,8 +146,7 @@ fireman load bad.yaml --format json
 Each object has the `scope`, the `name` (`null` when the item has none), a rule's
 `order_id` (`null` for other items), the `loc` path to the field as a list, the
 `message`, and `index`. `index` is the item's position from 0 for a problem
-with one item, and `null` for a cross-check problem, which spans the whole
-estate. To print one line per problem with `jq`:
+with one item, and `null` for any other, such as a cross-check problem. To print one line per problem with `jq`:
 
 ```sh
 fireman load bad.yaml --format json | jq -r '.[] | "\(.scope) \(.name) \(.loc | join(".")): \(.message)"'

@@ -45,6 +45,7 @@ firewalls:
     groups: []
     policies:
       - name: inbound
+        default_action: deny # optional: deny, accept or unknown
         rules: []
 ```
 
@@ -54,11 +55,25 @@ firewalls:
 | `addresses`, `fqdns`, `services`, `groups` | list | optional, same as the global sections |
 | `policies`                                 | list | optional                              |
 
-A policy has a `name` and optional `rules`. Rules only exist inside a policy.
-A firewall with no sections and a policy with no rules are kept, empty.
+A policy has these fields:
+
+| Field            | Type   | Default | Notes                                                            |
+| ---------------- | ------ | ------- | ---------------------------------------------------------------- |
+| `name`           | name   |         | required                                                         |
+| `default_action` | string | `deny`  | `accept`, `deny` or `unknown`: what traffic no rule matches gets |
+| `rules`          | list   | none    | optional                                                         |
+
+Rules only exist inside a policy. A firewall with no sections and a policy with
+no rules are kept, empty. See {doc}`Concepts <concepts>` for what the default
+action does and when to use `unknown`.
 
 Repeating a firewall name in one file, or a policy name in one firewall, is an
 error; the same name in another file is merged, as above.
+
+When a policy is split across files, `default_action` may be stated in any of
+the parts. If only one part states it, that value is used; if none do, it is
+`deny`. If two parts state different values, load reports a problem for the
+policy's scope (`parts of this policy disagree: 'deny', 'accept'`).
 
 See {doc}`Concepts <concepts>` for how a firewall's own objects override global ones.
 
@@ -303,6 +318,7 @@ classDiagram
     }
     class Policy {
         name: str
+        default_action: accept | deny | unknown
         rules: Rule[]
     }
     class Rule {
@@ -396,13 +412,14 @@ pass:
 
 1. **File structure**: parse errors, repeated keys, unknown sections,
    sections that aren't lists, firewalls or policies without a name or
-   repeated in the file. These lines start with the file name and the location
+   repeated in the file, a bad `default_action`. These lines start with the file name and the location
    in the file. Repeated keys are reported on their own, by line in YAML.
 
    ```text
    bad.yaml: rules: Rules belong in a policy
    bad.yaml: firewalls.0.colour: Unknown section
    bad.yaml: firewalls.1.name: duplicate firewall 'edge'
+   bad.yaml: firewalls.0.policies.0.default_action: Input should be 'accept', 'deny' or 'unknown'
    ```
 
    ```text
@@ -435,6 +452,12 @@ pass:
    the value for. A missing `kind` on a group reads as "Unable to extract tag".
    An empty list reads `values: Tuple should have at least 1 item after
 validation, not 0`.
+
+   A policy whose parts state different default actions is reported here too:
+
+   ```text
+   edge/inbound/inventory: default_action: parts of this policy disagree: 'accept', 'deny'
+   ```
 
 3. **The whole estate**: duplicate names, unknown names, wrong kinds, kind
    changes in overrides, group cycles and groups nested too deep.

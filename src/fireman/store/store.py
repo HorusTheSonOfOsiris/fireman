@@ -44,26 +44,22 @@ class Store:
 
     root: Path = Path(".fireman")
 
-    def digest(self, inventory: m.Inventory, firewall: m.Firewall, implicit_deny: bool) -> str:
-        """Hash everything that decides a firewall's findings: version, settings, global objects, the firewall."""
-        return self.digests(inventory, implicit_deny, [firewall])[firewall.name]
+    def digest(self, inventory: m.Inventory, firewall: m.Firewall) -> str:
+        """Hash everything that decides a firewall's findings: version, global objects, the firewall."""
+        return self.digests(inventory, [firewall])[firewall.name]
 
-    def digests(
-        self, inventory: m.Inventory, implicit_deny: bool, firewalls: Iterable[m.Firewall] | None = None
-    ) -> dict[str, str]:
+    def digests(self, inventory: m.Inventory, firewalls: Iterable[m.Firewall] | None = None) -> dict[str, str]:
         """Digest of each firewall (all by default), dumping the global objects once.
 
-        Same hash as hashing ``json.dumps({"firewall", "implicit_deny", "objects", "version"}, sort_keys=True)``,
+        Same hash as hashing ``json.dumps({"firewall", "objects", "version"}, sort_keys=True)``,
         built from the pieces so the shared objects are not dumped per firewall.
         """
         objects = json.dumps(inventory.objects.model_dump(mode="json"), sort_keys=True)
-        settings = (
-            f'"implicit_deny": {json.dumps(implicit_deny)}, "objects": {objects}, "version": {json.dumps(_VERSION)}'
-        )
+        shared = f'"objects": {objects}, "version": {json.dumps(_VERSION)}'
         result = {}
         for firewall in inventory.firewalls if firewalls is None else firewalls:
             body = json.dumps(firewall.model_dump(mode="json"), sort_keys=True)
-            text = f'{{"firewall": {body}, {settings}}}'
+            text = f'{{"firewall": {body}, {shared}}}'
             result[firewall.name] = hashlib.sha256(text.encode()).hexdigest()
         return result
 
