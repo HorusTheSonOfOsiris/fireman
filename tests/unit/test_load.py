@@ -331,6 +331,42 @@ def test_csv_rows_in_a_resource(tmp_path: Path) -> None:
     )
 
 
+UNEVEN = 'name,ip\na,10.0.0.1\nb\n\nc,10.0.0.3,x\n"d\ne",10.0.0.4\n'
+
+
+@pytest.mark.parametrize("with_schema", [False, True])
+def test_csv_file_reports_every_uneven_row(tmp_path: Path, with_schema: bool) -> None:
+    """Short and long rows are problems of their own, even with a schema that would ignore extra cells."""
+
+    class Row(BaseModel):
+        name: str
+        ip: str | None = None
+
+    f = tmp_path / "r.csv"
+    f.write_text(UNEVEN, encoding="utf-8")
+    out = csv_file(f, "addresses", schema=Row if with_schema else None).extract()
+    assert [index for index, _ in out.items] == [0, 3]
+    assert [str(p) for p in out.problems] == [
+        "global/addresses[1]: line 3 has 1 cell, the header has 2",
+        "global/addresses[2]: line 5 has 3 cells, the header has 2",
+    ]
+
+
+def test_csv_rows_stops_at_an_uneven_row(tmp_path: Path) -> None:
+    f = tmp_path / "r.csv"
+    f.write_text(UNEVEN, encoding="utf-8")
+    out = Resource("addresses", lambda: csv_rows(f)).extract()
+    assert out.items == ((0, {"name": "a", "ip": "10.0.0.1"}),)
+    assert [str(p) for p in out.problems] == ["global/addresses: line 3 has 1 cell, the header has 2"]
+
+
+@pytest.mark.parametrize("text", ["", "name,ip\n"])
+def test_csv_without_rows(tmp_path: Path, text: str) -> None:
+    f = tmp_path / "r.csv"
+    f.write_text(text, encoding="utf-8")
+    assert csv_file(f, "addresses").extract() == ((), ())
+
+
 def test_csv_error_is_a_problem(tmp_path: Path) -> None:
     f = tmp_path / "r.csv"
     f.write_text("a\n" + "x" * 200_000 + "\n", encoding="utf-8")
