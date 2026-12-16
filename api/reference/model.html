@@ -245,6 +245,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#fireman.model.Policy"><code class="docutils literal notranslate"><span class="pre">Policy</span></code></a><ul>
 <li><a class="reference internal" href="#fireman.model.Policy.name"><code class="docutils literal notranslate"><span class="pre">Policy.name</span></code></a></li>
 <li><a class="reference internal" href="#fireman.model.Policy.rules"><code class="docutils literal notranslate"><span class="pre">Policy.rules</span></code></a></li>
+<li><a class="reference internal" href="#fireman.model.Policy.default_action"><code class="docutils literal notranslate"><span class="pre">Policy.default_action</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#fireman.model.PolicyFindings"><code class="docutils literal notranslate"><span class="pre">PolicyFindings</span></code></a><ul>
@@ -346,6 +347,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#fireman-model-types">fireman.model.types</a><ul>
 <li><a class="reference internal" href="#fireman.model.types.NameT"><code class="docutils literal notranslate"><span class="pre">NameT</span></code></a></li>
 <li><a class="reference internal" href="#fireman.model.types.ActionT"><code class="docutils literal notranslate"><span class="pre">ActionT</span></code></a></li>
+<li><a class="reference internal" href="#fireman.model.types.DefaultActionT"><code class="docutils literal notranslate"><span class="pre">DefaultActionT</span></code></a></li>
 <li><a class="reference internal" href="#fireman.model.types.OrderIdT"><code class="docutils literal notranslate"><span class="pre">OrderIdT</span></code></a></li>
 <li><a class="reference internal" href="#fireman.model.types.RuleRefsT"><code class="docutils literal notranslate"><span class="pre">RuleRefsT</span></code></a></li>
 <li><a class="reference internal" href="#fireman.model.types.PortRangeT"><code class="docutils literal notranslate"><span class="pre">PortRangeT</span></code></a></li>
@@ -559,8 +561,8 @@ rejected.</p>
 <dt class="sig sig-object py" id="fireman.model.Anomaly.REDUNDANT">
 <span class="sig-name descname"><span class="pre">REDUNDANT</span></span><a class="headerlink" href="#fireman.model.Anomaly.REDUNDANT" title="Link to this definition">#</a></dt>
 <dd><p>Removing it changes nothing. Earlier rules already give its traffic the same action,
-or later explicit rules would without it. <code class="docutils literal notranslate"><span class="pre">related</span></code> says which. The implicit deny never
-makes a rule redundant, so explicit deny rules before it are not flagged. A rule that
+or later explicit rules would without it. <code class="docutils literal notranslate"><span class="pre">related</span></code> says which. The default action never
+makes a rule redundant, so a closing deny rule is not flagged. A rule that
 matches nothing is <code class="docutils literal notranslate"><span class="pre">EMPTY</span></code> instead.</p>
 </dd></dl>
 
@@ -706,8 +708,8 @@ without policies counts too.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="fireman.model.Decision.rule">
 <span class="sig-name descname"><span class="pre">rule</span></span><a class="headerlink" href="#fireman.model.Decision.rule" title="Link to this definition">#</a></dt>
-<dd><p>Deciding rule, the implicit deny (<code class="docutils literal notranslate"><span class="pre">RuleId()</span></code>) included; <code class="docutils literal notranslate"><span class="pre">None</span></code>
-when no rule matches (possible without an implicit deny).</p>
+<dd><p>Deciding rule, the default action (<code class="docutils literal notranslate"><span class="pre">RuleId()</span></code>) included; <code class="docutils literal notranslate"><span class="pre">None</span></code>
+when no rule matches and the default action is unknown.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#fireman.model.RuleId" title="fireman.model.rule_id.RuleId"><em>RuleId</em></a> | <em>None</em></p>
@@ -759,7 +761,7 @@ when no rule matches (possible without an implicit deny).</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="fireman.model.Finding.related">
 <span class="sig-name descname"><span class="pre">related</span></span><a class="headerlink" href="#fireman.model.Finding.related" title="Link to this definition">#</a></dt>
-<dd><p>The rules involved; never the implicit deny.</p>
+<dd><p>The rules involved; never the default action.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference internal" href="#fireman.model.RuleId" title="fireman.model.rule_id.RuleId"><em>RuleId</em></a>, …]</p>
@@ -1396,7 +1398,7 @@ Empty when nothing is missing.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="fireman.model.Policy">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.model.</span></span><span class="sig-name descname"><span class="pre">Policy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rules</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.model.Policy" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.model.</span></span><span class="sig-name descname"><span class="pre">Policy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rules</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_action</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'deny'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.model.Policy" title="Link to this definition">#</a></dt>
 <dd><p>A named, ordered collection of rules.</p>
 <p>Rule <code class="docutils literal notranslate"><span class="pre">order_id</span></code> must be unique within the policy, and so must rule names (a rule may have none); every
 problem is collected and reported together, one per line. Names used by
@@ -1422,6 +1424,18 @@ Instances are immutable and hashable, and unknown fields are rejected.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference internal" href="#fireman.model.Rule" title="fireman.model.rule.Rule"><em>Rule</em></a>, …]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.model.Policy.default_action">
+<span class="sig-name descname"><span class="pre">default_action</span></span><a class="headerlink" href="#fireman.model.Policy.default_action" title="Link to this definition">#</a></dt>
+<dd><p>What happens to traffic no rule matches: <code class="docutils literal notranslate"><span class="pre">deny</span></code> (the default), <code class="docutils literal notranslate"><span class="pre">accept</span></code>,
+or <code class="docutils literal notranslate"><span class="pre">unknown</span></code> to leave it undecided.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#fireman.model.types.DefaultActionT" title="fireman.model.types.DefaultActionT"><em>DefaultActionT</em></a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1776,13 +1790,13 @@ matched first.</p>
 <dt class="sig sig-object py" id="fireman.model.RuleId">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.model.</span></span><span class="sig-name descname"><span class="pre">RuleId</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">order_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.model.RuleId" title="Link to this definition">#</a></dt>
 <dd><p>A rule as the firewall knows it, never as a position.</p>
-<p>Both <code class="docutils literal notranslate"><span class="pre">None</span></code> is the implicit deny.</p>
+<p>Both <code class="docutils literal notranslate"><span class="pre">None</span></code> is the policy’s default action.</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="fireman.model.RuleId.order_id">
 <span class="sig-name descname"><span class="pre">order_id</span></span><a class="headerlink" href="#fireman.model.RuleId.order_id" title="Link to this definition">#</a></dt>
-<dd><p>The rule’s <code class="docutils literal notranslate"><span class="pre">order_id</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> for the implicit deny.</p>
+<dd><p>The rule’s <code class="docutils literal notranslate"><span class="pre">order_id</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> for the default action.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a> | <em>None</em></p>
@@ -2256,6 +2270,12 @@ only sees global objects. <code class="docutils literal notranslate"><span class
 <dt class="sig sig-object py" id="fireman.model.types.ActionT">
 <span class="property"><span class="k"><span class="pre">type</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.model.types.</span></span><span class="sig-name descname"><span class="pre">ActionT</span></span><a class="headerlink" href="#fireman.model.types.ActionT" title="Link to this definition">#</a></dt>
 <dd><p>Rule action.</p>
+</dd></dl>
+
+<dl class="py type">
+<dt class="sig sig-object py" id="fireman.model.types.DefaultActionT">
+<span class="property"><span class="k"><span class="pre">type</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.model.types.</span></span><span class="sig-name descname"><span class="pre">DefaultActionT</span></span><a class="headerlink" href="#fireman.model.types.DefaultActionT" title="Link to this definition">#</a></dt>
+<dd><p>What a policy does with traffic no rule matches; <code class="docutils literal notranslate"><span class="pre">unknown</span></code> leaves it undecided.</p>
 </dd></dl>
 
 <dl class="py type">

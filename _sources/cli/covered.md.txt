@@ -16,7 +16,7 @@ compiles only the chosen policy.
 ```text
 fireman covered --firewall FW --policy P [--action accept|deny]
                 (--src V... --dst V... SERVICE... | --requests FILE)
-                [--name WORKSPACE] [--no-implicit-deny] [--format table|json|yaml]
+                [--name WORKSPACE] [--format table|json|yaml]
 ```
 
 The options are those of `place`; see [its table](place.md#synopsis). In
@@ -36,7 +36,7 @@ Exit codes:
 An empty requests file, or one holding `[]`, is bad input (exit 2), so a CI
 gate never passes on zero requests.
 
-Traffic no rule decides (possible with `--no-implicit-deny`) is not covered.
+Traffic no rule decides (the policy's `default_action` is `unknown`) is not covered.
 
 ## Examples
 
@@ -116,8 +116,8 @@ fireman covered --firewall edge --policy inbound --action accept \
 ]
 ```
 
-In `missing`, a rule with `order_id` and `name` both `null` is the implicit
-deny, and a `rule` that is itself `null` is undecided traffic.
+In `missing`, a rule with `order_id` and `name` both `null` is the default
+action, and a `rule` that is itself `null` is undecided traffic.
 
 Ask about high source ports only; traffic shows the limit as `sport`:
 
@@ -132,7 +132,7 @@ echo $?
 ┏━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ Request ┃ Action ┃ Covered ┃ Decided by ┃ Missing                                                       ┃
 ┡━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
-│ #1      │ accept │ no      │            │ implicit deny                                                 │
+│ #1      │ accept │ no      │            │ default action                                                │
 │         │        │         │            │ 203.0.113.0/24 > 192.168.10.10/31 : tcp 8443 sport 1024-65535 │
 └─────────┴────────┴─────────┴────────────┴───────────────────────────────────────────────────────────────┘
 1
@@ -169,7 +169,7 @@ echo $?
 │                 │        │         │ 192.168.10.32/27, 192.168.10.64/26,    │                                        │
 │                 │        │         │ 192.168.10.128/25 : tcp 22             │                                        │
 ├─────────────────┼────────┼─────────┼────────────────────────────────────────┼────────────────────────────────────────┤
-│ monitoring-ping │ accept │ no      │                                        │ implicit deny                          │
+│ monitoring-ping │ accept │ no      │                                        │ default action                         │
 │                 │        │         │                                        │ 10.1.20.0/24 > 192.168.10.0/24 : icmp  │
 │                 │        │         │                                        │ type 8                                 │
 ├─────────────────┼────────┼─────────┼────────────────────────────────────────┼────────────────────────────────────────┤

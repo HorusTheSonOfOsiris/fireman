@@ -25,8 +25,8 @@
   <meta property="og:type" content="website"/>
   <meta property="og:url" content="https://horusthesonofosiris.github.io/fireman/concepts.html"/>
   <meta property="og:title" content="How firewall rule analysis works"/>
-    <meta name="description" content="How Fireman analyses firewall rules: first-match order, shadowed, redundant, correlated, generalization and empty rules, and the implicit deny."/>
-    <meta property="og:description" content="How Fireman analyses firewall rules: first-match order, shadowed, redundant, correlated, generalization and empty rules, and the implicit deny."/>
+    <meta name="description" content="How Fireman analyses firewall rules: first-match order, shadowed, redundant, correlated, generalization and empty rules, and the default action."/>
+    <meta property="og:description" content="How Fireman analyses firewall rules: first-match order, shadowed, redundant, correlated, generalization and empty rules, and the default action."/>
     <meta name="twitter:card" content="summary"/>
   </head>
 <body><div class="sy-head">
@@ -125,7 +125,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#empty">Empty</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#the-implicit-deny">The implicit deny</a></li>
+<li><a class="reference internal" href="#the-default-action">The default action</a></li>
 <li><a class="reference internal" href="#traffic-as-bdds">Traffic as BDDs</a></li>
 <li><a class="reference internal" href="#scopes-and-name-lookup">Scopes and name lookup</a></li>
 <li><a class="reference internal" href="#workspaces-and-the-findings-cache">Workspaces and the findings cache</a></li>
@@ -233,7 +233,7 @@ had already taken.</p>
     A -- &quot;residual(10)&quot; --&gt; B[&quot;rule 20&quot;]
     B -- &quot;effective(20)&quot; --&gt; D2[&quot;accepted / denied&quot;]
     B -- &quot;residual(20)&quot; --&gt; C[&quot;…&quot;]
-    C --&gt; Z[&quot;implicit deny&quot;]
+    C --&gt; Z[&quot;default action&quot;]
     </pre><p>A rule whose effective set is empty never fires. Everything below is read off
 these sets.</p>
 </section>
@@ -336,8 +336,8 @@ traffic the same action:</p>
 </table>
 </div>
 <p>Rule 10 is redundant, related to rule 20. Only explicit rules count here, never
-the implicit deny (see below), so a deny rule at the end of a policy is not
-flagged just because the implicit deny would have dropped the same traffic.</p>
+the default action (see below), so a deny rule at the end of a policy is not
+flagged just because the default action would have dropped the same traffic.</p>
 </section>
 <section id="correlated">
 <h3>Correlated<a class="headerlink" href="#correlated" title="Link to this heading">#</a></h3>
@@ -436,15 +436,37 @@ its whole <code class="docutils literal notranslate"><span class="pre">include</
 all of it. Fix the group or delete the rule.</p>
 </section>
 </section>
-<section id="the-implicit-deny">
-<h2>The implicit deny<a class="headerlink" href="#the-implicit-deny" title="Link to this heading">#</a></h2>
-<p>Most firewalls drop anything no rule matches. Fireman does the same by adding a
-final deny-all rule after the last one, so every packet gets a decision. It is
-never classified, never shows up as a related rule, and never makes a rule
-redundant. Reports call it <code class="docutils literal notranslate"><span class="pre">implicit</span> <span class="pre">deny</span></code>.</p>
-<p>If your firewall has no such default, pass <code class="docutils literal notranslate"><span class="pre">--no-implicit-deny</span></code>. Traffic no rule
-matches is then left undecided, and <code class="docutils literal notranslate"><span class="pre">place</span></code> and <code class="docutils literal notranslate"><span class="pre">covered</span></code> show it as
-<code class="docutils literal notranslate"><span class="pre">undecided</span></code>.</p>
+<section id="the-default-action">
+<h2>The default action<a class="headerlink" href="#the-default-action" title="Link to this heading">#</a></h2>
+<p>A policy’s <code class="docutils literal notranslate"><span class="pre">default_action</span></code> says what happens to traffic no rule matches. It
+is one of three values:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Value</p></th>
+<th class="head"><p>Traffic no rule matches</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">deny</span></code> (default)</p></td>
+<td><p>Denied, as most firewalls do</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">accept</span></code></p></td>
+<td><p>Accepted, like an iptables chain with <code class="docutils literal notranslate"><span class="pre">policy</span> <span class="pre">ACCEPT</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">unknown</span></code></p></td>
+<td><p>Undecided: the policy does not say</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Set it on the policy, in the input file or from a converter (see
+<a class="reference internal" href="input-format.html#firewalls-and-policies"><span class="std std-ref">the input format</span></a>). It is never classified, never shows
+up as a related rule, and never makes a rule redundant, whichever value it has.
+Reports call it <code class="docutils literal notranslate"><span class="pre">default</span> <span class="pre">action</span></code>.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">unknown</span></code> when the export did not say what the firewall does by default.
+Fireman then won’t guess: <code class="docutils literal notranslate"><span class="pre">place</span></code> and <code class="docutils literal notranslate"><span class="pre">covered</span></code> show the traffic as
+<code class="docutils literal notranslate"><span class="pre">undecided</span> <span class="pre">(default</span> <span class="pre">action</span> <span class="pre">unknown)</span></code>, and it is not counted as covered.</p>
 </section>
 <section id="traffic-as-bdds">
 <h2>Traffic as BDDs<a class="headerlink" href="#traffic-as-bdds" title="Link to this heading">#</a></h2>
@@ -504,9 +526,9 @@ the workspace. Loading the same name again replaces it. If a loaded file
 changes, disappears or can’t be read afterwards, commands print a warning and
 carry on with the stored copy until you load again.</p>
 <p><code class="docutils literal notranslate"><span class="pre">fireman</span> <span class="pre">classify</span></code> also keeps a findings cache in the same database. Each
-firewall gets a digest, a hash of the Fireman version, the implicit-deny
-setting, the global objects and that firewall. A firewall whose digest is
-already cached is not recomputed; the others are compiled one at a time, each
+firewall gets a digest, a hash of the Fireman version, the global objects and
+that firewall. A firewall whose digest is already cached is not recomputed; the
+others are compiled one at a time, each
 in its own BDD manager, so memory stays at one firewall’s worth. Because the
 digest covers every input, the cache is never stale. <code class="docutils literal notranslate"><span class="pre">--no-cache</span></code> recomputes
 everything, and <code class="docutils literal notranslate"><span class="pre">fireman</span> <span class="pre">cache</span> <span class="pre">clear</span></code> deletes the database, workspaces

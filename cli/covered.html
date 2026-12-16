@@ -198,7 +198,7 @@ compiles only the chosen policy.</p>
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">#</a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman covered --firewall FW --policy P [--action accept|deny]
 </span><span data-line="2">                (--src V... --dst V... SERVICE... | --requests FILE)
-</span><span data-line="3">                [--name WORKSPACE] [--no-implicit-deny] [--format table|json|yaml]
+</span><span data-line="3">                [--name WORKSPACE] [--format table|json|yaml]
 </span></pre></div>
 </div>
 <p>The options are those of <code class="docutils literal notranslate"><span class="pre">place</span></code>; see <a class="reference internal" href="place.html#synopsis"><span class="std std-ref">its table</span></a>. In
@@ -229,7 +229,7 @@ or from <code class="docutils literal notranslate"><span class="pre">--requests<
 </div>
 <p>An empty requests file, or one holding <code class="docutils literal notranslate"><span class="pre">[]</span></code>, is bad input (exit 2), so a CI
 gate never passes on zero requests.</p>
-<p>Traffic no rule decides (possible with <code class="docutils literal notranslate"><span class="pre">--no-implicit-deny</span></code>) is not covered.</p>
+<p>Traffic no rule decides (the policy’s <code class="docutils literal notranslate"><span class="pre">default_action</span></code> is <code class="docutils literal notranslate"><span class="pre">unknown</span></code>) is not covered.</p>
 </section>
 <section id="examples">
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">#</a></h2>
@@ -416,8 +416,8 @@ does the same for the parts that get the other action, or none. Here
 </span><span data-line="31"><span class="p">]</span>
 </span></pre></div>
 </div>
-<p>In <code class="docutils literal notranslate"><span class="pre">missing</span></code>, a rule with <code class="docutils literal notranslate"><span class="pre">order_id</span></code> and <code class="docutils literal notranslate"><span class="pre">name</span></code> both <code class="docutils literal notranslate"><span class="pre">null</span></code> is the implicit
-deny, and a <code class="docutils literal notranslate"><span class="pre">rule</span></code> that is itself <code class="docutils literal notranslate"><span class="pre">null</span></code> is undecided traffic.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">missing</span></code>, a rule with <code class="docutils literal notranslate"><span class="pre">order_id</span></code> and <code class="docutils literal notranslate"><span class="pre">name</span></code> both <code class="docutils literal notranslate"><span class="pre">null</span></code> is the default
+action, and a <code class="docutils literal notranslate"><span class="pre">rule</span></code> that is itself <code class="docutils literal notranslate"><span class="pre">null</span></code> is undecided traffic.</p>
 <p>Ask about high source ports only; traffic shows the limit as <code class="docutils literal notranslate"><span class="pre">sport</span></code>:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman<span class="w"> </span>covered<span class="w"> </span>--firewall<span class="w"> </span>edge<span class="w"> </span>--policy<span class="w"> </span>inbound<span class="w"> </span>--action<span class="w"> </span>accept<span class="w"> </span><span class="se">\</span>
 </span><span data-line="2"><span class="w">  </span>--src<span class="w"> </span><span class="m">203</span>.0.113.0/24<span class="w"> </span>--dst<span class="w"> </span>web-servers<span class="w"> </span>--tcp<span class="w"> </span><span class="m">8443</span><span class="w"> </span>--src-ports<span class="w"> </span><span class="m">1024</span><span class="w"> </span><span class="m">65535</span>
@@ -428,7 +428,7 @@ deny, and a <code class="docutils literal notranslate"><span class="pre">rule</s
 </span><span data-line="2">┏━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 </span><span data-line="3">┃ Request ┃ Action ┃ Covered ┃ Decided by ┃ Missing                                                       ┃
 </span><span data-line="4">┡━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
-</span><span data-line="5">│ #1      │ accept │ no      │            │ implicit deny                                                 │
+</span><span data-line="5">│ #1      │ accept │ no      │            │ default action                                                │
 </span><span data-line="6">│         │        │         │            │ 203.0.113.0/24 &gt; 192.168.10.10/31 : tcp 8443 sport 1024-65535 │
 </span><span data-line="7">└─────────┴────────┴─────────┴────────────┴───────────────────────────────────────────────────────────────┘
 </span><span data-line="8">1
@@ -483,7 +483,7 @@ deny, and a <code class="docutils literal notranslate"><span class="pre">rule</s
 </span><span data-line="13">│                 │        │         │ 192.168.10.32/27, 192.168.10.64/26,    │                                        │
 </span><span data-line="14">│                 │        │         │ 192.168.10.128/25 : tcp 22             │                                        │
 </span><span data-line="15">├─────────────────┼────────┼─────────┼────────────────────────────────────────┼────────────────────────────────────────┤
-</span><span data-line="16">│ monitoring-ping │ accept │ no      │                                        │ implicit deny                          │
+</span><span data-line="16">│ monitoring-ping │ accept │ no      │                                        │ default action                         │
 </span><span data-line="17">│                 │        │         │                                        │ 10.1.20.0/24 &gt; 192.168.10.0/24 : icmp  │
 </span><span data-line="18">│                 │        │         │                                        │ type 8                                 │
 </span><span data-line="19">├─────────────────┼────────┼─────────┼────────────────────────────────────────┼────────────────────────────────────────┤

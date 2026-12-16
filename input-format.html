@@ -371,7 +371,8 @@ can be split across files: its parts are joined by name.</p>
 </span><span data-line="6"><span class="w">    </span><span class="nt">groups</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[]</span>
 </span><span data-line="7"><span class="w">    </span><span class="nt">policies</span><span class="p">:</span>
 </span><span data-line="8"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">inbound</span>
-</span><span data-line="9"><span class="w">        </span><span class="nt">rules</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[]</span>
+</span><span data-line="9"><span class="w">        </span><span class="nt">default_action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deny</span><span class="w"> </span><span class="c1"># optional: deny, accept or unknown</span>
+</span><span data-line="10"><span class="w">        </span><span class="nt">rules</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[]</span>
 </span></pre></div>
 </div>
 <div class="table-wrapper colwidths-auto docutils container">
@@ -398,10 +399,44 @@ can be split across files: its parts are joined by name.</p>
 </tbody>
 </table>
 </div>
-<p>A policy has a <code class="docutils literal notranslate"><span class="pre">name</span></code> and optional <code class="docutils literal notranslate"><span class="pre">rules</span></code>. Rules only exist inside a policy.
-A firewall with no sections and a policy with no rules are kept, empty.</p>
+<p>A policy has these fields:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Notes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">name</span></code></p></td>
+<td><p>name</p></td>
+<td><p></p></td>
+<td><p>required</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">default_action</span></code></p></td>
+<td><p>string</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">deny</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">accept</span></code>, <code class="docutils literal notranslate"><span class="pre">deny</span></code> or <code class="docutils literal notranslate"><span class="pre">unknown</span></code>: what traffic no rule matches gets</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rules</span></code></p></td>
+<td><p>list</p></td>
+<td><p>none</p></td>
+<td><p>optional</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Rules only exist inside a policy. A firewall with no sections and a policy with
+no rules are kept, empty. See <a class="reference internal" href="concepts.html"><span class="doc">Concepts</span></a> for what the default
+action does and when to use <code class="docutils literal notranslate"><span class="pre">unknown</span></code>.</p>
 <p>Repeating a firewall name in one file, or a policy name in one firewall, is an
 error; the same name in another file is merged, as above.</p>
+<p>When a policy is split across files, <code class="docutils literal notranslate"><span class="pre">default_action</span></code> may be stated in any of
+the parts. If only one part states it, that value is used; if none do, it is
+<code class="docutils literal notranslate"><span class="pre">deny</span></code>. If two parts state different values, load reports a problem for the
+policy’s scope (<code class="docutils literal notranslate"><span class="pre">parts</span> <span class="pre">of</span> <span class="pre">this</span> <span class="pre">policy</span> <span class="pre">disagree:</span> <span class="pre">'deny',</span> <span class="pre">'accept'</span></code>).</p>
 <p>See <a class="reference internal" href="concepts.html"><span class="doc">Concepts</span></a> for how a firewall’s own objects override global ones.</p>
 </section>
 <section id="names">
@@ -785,6 +820,7 @@ the files write them flat, the model nests them under <code class="docutils lite
     }
     class Policy {
         name: str
+        default_action: accept | deny | unknown
         rules: Rule[]
     }
     class Rule {
@@ -876,11 +912,12 @@ pass:</p>
 <ol class="arabic">
 <li><p><strong>File structure</strong>: parse errors, repeated keys, unknown sections,
 sections that aren’t lists, firewalls or policies without a name or
-repeated in the file. These lines start with the file name and the location
+repeated in the file, a bad <code class="docutils literal notranslate"><span class="pre">default_action</span></code>. These lines start with the file name and the location
 in the file. Repeated keys are reported on their own, by line in YAML.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">bad.yaml: rules: Rules belong in a policy
 </span><span data-line="2">bad.yaml: firewalls.0.colour: Unknown section
 </span><span data-line="3">bad.yaml: firewalls.1.name: duplicate firewall 'edge'
+</span><span data-line="4">bad.yaml: firewalls.0.policies.0.default_action: Input should be 'accept', 'deny' or 'unknown'
 </span></pre></div>
 </div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">dup.yaml: line 6: duplicate key 'rules'
@@ -910,6 +947,10 @@ other item.</p>
 address values) shows up in the path, so you can see which kind Fireman took
 the value for. A missing <code class="docutils literal notranslate"><span class="pre">kind</span></code> on a group reads as “Unable to extract tag”.
 An empty list reads <code class="docutils literal notranslate"><span class="pre">values:</span> <span class="pre">Tuple</span> <span class="pre">should</span> <span class="pre">have</span> <span class="pre">at</span> <span class="pre">least</span> <span class="pre">1</span> <span class="pre">item</span> <span class="pre">after</span> <span class="pre">validation,</span> <span class="pre">not</span> <span class="pre">0</span></code>.</p>
+<p>A policy whose parts state different default actions is reported here too:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">edge/inbound/inventory: default_action: parts of this policy disagree: 'accept', 'deny'
+</span></pre></div>
+</div>
 </li>
 <li><p><strong>The whole estate</strong>: duplicate names, unknown names, wrong kinds, kind
 changes in overrides, group cycles and groups nested too deep.</p>

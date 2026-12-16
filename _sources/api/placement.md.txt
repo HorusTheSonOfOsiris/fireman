@@ -77,9 +77,9 @@ one `ValueError`, one `field: message` line per value:
 already get the action, one per deciding rule.
 
 **Missing**
-: The same for the parts that don't. `rule` is `RuleId()` for the implicit
-deny, and `None` for traffic no rule decides (only with
-`implicit_deny=False`).
+: The same for the parts that don't. `rule` is `RuleId()` for the default
+action, and `None` for traffic no rule decides (only when the policy's
+`default_action` is `unknown`).
 
 **Options**
 : Ways to grant the missing part, best first: whole request granted, then
@@ -155,7 +155,7 @@ request: 198.51.100.0/24 > 192.168.10.10/31 : tcp 443
   option: insert after top, before block-abusers (order_id 10); overrides block-abusers (order_id 10); left nothing
 == accept ping and SSH from the LAN to one DMZ host
   granted by allow-admin-ssh (order_id 60): 10.1.0.0/16 > 192.168.10.20/32 : tcp 22
-  missing, decided by implicit deny: 10.1.0.0/16 > 192.168.10.20/32 : icmp type 8
+  missing, decided by default action: 10.1.0.0/16 > 192.168.10.20/32 : icmp type 8
   option: insert after top, before allow-admin-ssh (order_id 60); overrides nothing; left nothing
   option: insert after allow-admin-ssh (order_id 60), before end; overrides nothing; left nothing
 == deny web traffic from 192.0.2.0/24
@@ -181,7 +181,7 @@ ValueError, one line per bad value: 3 lines
 │ admin-ssh       │ accept │ allow-admin-ssh    │                    │ none needed         │                    │      │
 │                 │        │ (order_id 60)      │                    │                     │                    │      │
 ├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
-│ monitoring-ping │ accept │                    │ implicit deny      │ insert after top,   │                    │      │
+│ monitoring-ping │ accept │                    │ default action     │ insert after top,   │                    │      │
 │                 │        │                    │                    │ before end          │                    │      │
 ├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
 │ block-scanners  │ deny   │                    │ allow-web          │ widen block-abusers │ allow-web          │      │

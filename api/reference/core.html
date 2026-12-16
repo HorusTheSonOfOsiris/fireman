@@ -146,7 +146,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.bdd"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.bdd</span></code></a></li>
 <li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.rules"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.rules</span></code></a></li>
 <li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.universe"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.universe</span></code></a></li>
-<li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.implicit_deny"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.implicit_deny</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.default_action"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.default_action</span></code></a></li>
 <li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.states"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.states</span></code></a></li>
 <li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.is_covered"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.is_covered()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.classify"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.classify()</span></code></a></li>
@@ -327,7 +327,7 @@ service entry. Each list is unioned, then the three are intersected.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.core.compiler.compile_inventory">
-<span class="sig-prename descclassname"><span class="pre">fireman.core.compiler.</span></span><span class="sig-name descname"><span class="pre">compile_inventory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inventory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bdd</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">implicit_deny</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiler.compile_inventory" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.core.compiler.</span></span><span class="sig-name descname"><span class="pre">compile_inventory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inventory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bdd</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiler.compile_inventory" title="Link to this definition">#</a></dt>
 <dd><p>Resolve an inventory into catalogs and one compiled policy per firewall policy.</p>
 <p>The inventory is trusted: names, kinds and cycles were checked by
 <a class="reference internal" href="model.html#fireman.model.Inventory" title="fireman.model.Inventory"><code class="xref py py-class docutils literal notranslate"><span class="pre">Inventory</span></code></a>. A firewall sees its own objects
@@ -337,7 +337,6 @@ first, then global ones; a global group only sees global objects.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>inventory</strong> (<a class="reference internal" href="model.html#fireman.model.Inventory" title="fireman.model.Inventory"><em>Inventory</em></a>) – Validated inventory.</p></li>
 <li><p><strong>bdd</strong> (<a class="reference internal" href="bdd.html#fireman.bdd.BDD" title="fireman.bdd.manager.BDD"><em>BDD</em></a>) – Manager to build every traffic set in.</p></li>
-<li><p><strong>implicit_deny</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Add a final deny-all rule to each compiled policy.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -481,7 +480,7 @@ first, then global ones; a global group only sees global objects.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="fireman.core.compiled.CompiledPolicy">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.core.compiled.</span></span><span class="sig-name descname"><span class="pre">CompiledPolicy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bdd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rules</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">universe</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">implicit_deny</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiled.CompiledPolicy" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.core.compiled.</span></span><span class="sig-name descname"><span class="pre">CompiledPolicy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bdd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rules</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">universe</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_action</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'deny'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiled.CompiledPolicy" title="Link to this definition">#</a></dt>
 <dd><p>Walks a policy’s rules in order, built in one BDD manager.</p>
 <dl class="field-list simple">
 </dl>
@@ -519,13 +518,13 @@ first, then global ones; a global group only sees global objects.</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="fireman.core.compiled.CompiledPolicy.implicit_deny">
-<span class="sig-name descname"><span class="pre">implicit_deny</span></span><a class="headerlink" href="#fireman.core.compiled.CompiledPolicy.implicit_deny" title="Link to this definition">#</a></dt>
-<dd><p>Add a final deny-all rule, as most firewalls do. It gets
-its own <a class="reference internal" href="#fireman.core.compiled.State" title="fireman.core.compiled.State"><code class="xref py py-class docutils literal notranslate"><span class="pre">State</span></code></a> at the end of <a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.states" title="fireman.core.compiled.CompiledPolicy.states"><code class="xref py py-attr docutils literal notranslate"><span class="pre">states</span></code></a>.</p>
+<dt class="sig sig-object py" id="fireman.core.compiled.CompiledPolicy.default_action">
+<span class="sig-name descname"><span class="pre">default_action</span></span><a class="headerlink" href="#fireman.core.compiled.CompiledPolicy.default_action" title="Link to this definition">#</a></dt>
+<dd><p>What happens to traffic no rule matches. <code class="docutils literal notranslate"><span class="pre">accept</span></code> and <code class="docutils literal notranslate"><span class="pre">deny</span></code> get
+their own <a class="reference internal" href="#fireman.core.compiled.State" title="fireman.core.compiled.State"><code class="xref py py-class docutils literal notranslate"><span class="pre">State</span></code></a> at the end of <a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.states" title="fireman.core.compiled.CompiledPolicy.states"><code class="xref py py-attr docutils literal notranslate"><span class="pre">states</span></code></a>; <code class="docutils literal notranslate"><span class="pre">unknown</span></code> leaves it undecided.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a></p>
+<dd class="field-odd"><p><a class="reference internal" href="model.html#fireman.model.types.DefaultActionT" title="fireman.model.types.DefaultActionT"><em>DefaultActionT</em></a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -547,7 +546,7 @@ its own <a class="reference internal" href="#fireman.core.compiled.State" title=
 <dd><p>Whether the policy already gives all of <code class="docutils literal notranslate"><span class="pre">rule</span></code>’s traffic the same action.</p>
 <p>Checked against the last state, so <code class="docutils literal notranslate"><span class="pre">rule</span></code> need not be in the policy:
 it answers “is this already allowed (or blocked)?”. Traffic no rule
-decides, possible with <code class="docutils literal notranslate"><span class="pre">implicit_deny=False</span></code>, is not covered. Traffic
+decides, possible when <a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.default_action" title="fireman.core.compiled.CompiledPolicy.default_action"><code class="xref py py-attr docutils literal notranslate"><span class="pre">default_action</span></code></a> is <code class="docutils literal notranslate"><span class="pre">unknown</span></code>, is not covered. Traffic
 outside <a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.universe" title="fireman.core.compiled.CompiledPolicy.universe"><code class="xref py py-attr docutils literal notranslate"><span class="pre">universe</span></code></a> is ignored.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -566,7 +565,7 @@ outside <a class="reference internal" href="#fireman.core.compiled.CompiledPolic
 <dt class="sig sig-object py" id="fireman.core.compiled.CompiledPolicy.classify">
 <span class="sig-name descname"><span class="pre">classify</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiled.CompiledPolicy.classify" title="Link to this definition">#</a></dt>
 <dd><p>Find every anomaly in the policy, in rule order.</p>
-<p>The implicit deny is never classified and never shows up in <code class="docutils literal notranslate"><span class="pre">related</span></code>.</p>
+<p>The default action is never classified and never shows up in <code class="docutils literal notranslate"><span class="pre">related</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The findings, several per rule at most; a clean policy gives none.</p>

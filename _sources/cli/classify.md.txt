@@ -14,14 +14,13 @@ an unchanged estate skips the work.
 ## Synopsis
 
 ```text
-fireman classify [--name WORKSPACE] [--format table|json|yaml] [--no-implicit-deny] [--no-cache]
+fireman classify [--name WORKSPACE] [--format table|json|yaml] [--no-cache]
 ```
 
 | Option               | Meaning                                                                                       | Default   |
 | -------------------- | --------------------------------------------------------------------------------------------- | --------- |
 | `--name WORKSPACE`   | Workspace to read                                                                             | `default` |
 | `--format`           | `table`, `json` or `yaml`                                                                     | `table`   |
-| `--no-implicit-deny` | Don't add the final deny-all rule (see [the implicit deny](../concepts.md#the-implicit-deny)) | off       |
 | `--no-cache`         | Recompute every firewall and refresh the cache                                                | off       |
 
 ## Examples
@@ -130,8 +129,8 @@ cache, `false` when they were just computed (the run above is a first run).
 ## The cache
 
 Each firewall's findings are stored under a digest of the Fireman version, the
-`--no-implicit-deny` setting, the global objects and that firewall. Change any
-of them and the firewall is recomputed; the rest come from the cache. The
+global objects and that firewall, its policies' `default_action` included.
+Change any of them and the firewall is recomputed; the rest come from the cache. The
 findings are the same either way, so you never need to clear it for correctness.
 After the report, a line on stderr says how many of the workspace's firewalls
 were reused, for example `1 of 1 firewall from cache`; with `--no-cache` it

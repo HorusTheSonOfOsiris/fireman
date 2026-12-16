@@ -17,7 +17,7 @@ findings cache is not used.
 ```text
 fireman place --firewall FW --policy P [--action accept|deny]
               (--src V... --dst V... SERVICE... | --requests FILE)
-              [--name WORKSPACE] [--no-implicit-deny] [--format table|json|yaml]
+              [--name WORKSPACE] [--format table|json|yaml]
 ```
 
 | Option                                   | Meaning                                                        | Default   |
@@ -36,7 +36,6 @@ fireman place --firewall FW --policy P [--action accept|deny]
 | `--protocol N`                           | Any other IP protocol by number, e.g. `47` for GRE; repeatable |           |
 | `--requests FILE`                        | YAML file with a list of requests                              |           |
 | `--name WORKSPACE`                       | Workspace to read                                              | `default` |
-| `--no-implicit-deny`                     | Don't add the final deny-all rule                              | off       |
 | `--format`                               | `table`, `json` or `yaml`                                      | `table`   |
 
 A request comes either from the flags or from `--requests`, not both. With
@@ -59,9 +58,10 @@ Each request gets one row per option, best first.
 : The rules that already give part of the request the wanted action.
 
 **Missing**
-: The rules that give the rest the other action. `implicit deny` means no rule
-matches it; `undecided` (only with `--no-implicit-deny`) means nothing
-decides it.
+: The rules that give the rest the other action. `default action` means no
+rule matches it and the policy's `default_action` gives it the other action;
+`undecided (default action unknown)` means no rule matches it and the policy's
+`default_action` is `unknown`.
 
 **Option**
 : One way to grant the request. `insert after X, before Y` means a new rule
@@ -123,12 +123,12 @@ fireman place --firewall edge --policy inbound --action accept \
 ```
 
 ```text
-                                           Placement
-┏━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━┓
-┃ Request ┃ Action ┃ Granted ┃ Missing       ┃ Option                       ┃ Overrides ┃ Left ┃
-┡━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━┩
-│ #1      │ accept │         │ implicit deny │ insert after top, before end │           │      │
-└─────────┴────────┴─────────┴───────────────┴──────────────────────────────┴───────────┴──────┘
+                                            Placement
+┏━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━┓
+┃ Request ┃ Action ┃ Granted ┃ Missing        ┃ Option                       ┃ Overrides ┃ Left ┃
+┡━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━┩
+│ #1      │ accept │         │ default action │ insert after top, before end │           │      │
+└─────────┴────────┴─────────┴────────────────┴──────────────────────────────┴───────────┴──────┘
 ```
 
 No rule touches this traffic, so a new rule can go anywhere.
@@ -159,7 +159,7 @@ fireman place --firewall edge --policy inbound --requests requests.yaml
 │ admin-ssh       │ accept │ allow-admin-ssh    │                    │ none needed         │                    │      │
 │                 │        │ (order_id 60)      │                    │                     │                    │      │
 ├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
-│ monitoring-ping │ accept │                    │ implicit deny      │ insert after top,   │                    │      │
+│ monitoring-ping │ accept │                    │ default action     │ insert after top,   │                    │      │
 │                 │        │                    │                    │ before end          │                    │      │
 ├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
 │ block-scanners  │ deny   │                    │ allow-web          │ widen block-abusers │ allow-web          │      │

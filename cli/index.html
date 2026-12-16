@@ -460,9 +460,9 @@ and wrap or shorten long cells (with <code class="docutils literal notranslate">
 </dd>
 <dt><strong>Unnamed rule</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">order_id</span> <span class="pre">20</span></code></p>
 </dd>
-<dt><strong>Implicit deny</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">implicit</span> <span class="pre">deny</span></code>, the final deny-all rule Fireman adds to every policy.</p>
+<dt><strong>Default action</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">default</span> <span class="pre">action</span></code>, what the policy does with traffic no rule matches (see <a class="reference internal" href="../concepts.html#the-default-action"><span class="std std-ref">the default action</span></a>).</p>
 </dd>
-<dt><strong>Undecided</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">undecided</span></code>, traffic no rule decides (only with <code class="docutils literal notranslate"><span class="pre">--no-implicit-deny</span></code>).</p>
+<dt><strong>Undecided</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">undecided</span> <span class="pre">(default</span> <span class="pre">action</span> <span class="pre">unknown)</span></code>, traffic no rule decides because the policy’s <code class="docutils literal notranslate"><span class="pre">default_action</span></code> is <code class="docutils literal notranslate"><span class="pre">unknown</span></code>.</p>
 </dd>
 </dl>
 <p>The <code class="docutils literal notranslate"><span class="pre">order_id</span></code> stays next to the name because names are optional and only

@@ -495,9 +495,9 @@ one <code class="docutils literal notranslate"><span class="pre">ValueError</spa
 <dt><strong>Granted</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">Decision(rule,</span> <span class="pre">traffic)</span></code> entries for the parts of the request that
 already get the action, one per deciding rule.</p>
 </dd>
-<dt><strong>Missing</strong></dt><dd><p>The same for the parts that don’t. <code class="docutils literal notranslate"><span class="pre">rule</span></code> is <code class="docutils literal notranslate"><span class="pre">RuleId()</span></code> for the implicit
-deny, and <code class="docutils literal notranslate"><span class="pre">None</span></code> for traffic no rule decides (only with
-<code class="docutils literal notranslate"><span class="pre">implicit_deny=False</span></code>).</p>
+<dt><strong>Missing</strong></dt><dd><p>The same for the parts that don’t. <code class="docutils literal notranslate"><span class="pre">rule</span></code> is <code class="docutils literal notranslate"><span class="pre">RuleId()</span></code> for the default
+action, and <code class="docutils literal notranslate"><span class="pre">None</span></code> for traffic no rule decides (only when the policy’s
+<code class="docutils literal notranslate"><span class="pre">default_action</span></code> is <code class="docutils literal notranslate"><span class="pre">unknown</span></code>).</p>
 </dd>
 <dt><strong>Options</strong></dt><dd><p>Ways to grant the missing part, best first: whole request granted, then
 fewest overrides, then widen before insert, then policy order. Empty when
@@ -610,7 +610,7 @@ full.</p>
 </span><span data-line="4">  option: insert after top, before block-abusers (order_id 10); overrides block-abusers (order_id 10); left nothing
 </span><span data-line="5">== accept ping and SSH from the LAN to one DMZ host
 </span><span data-line="6">  granted by allow-admin-ssh (order_id 60): 10.1.0.0/16 &gt; 192.168.10.20/32 : tcp 22
-</span><span data-line="7">  missing, decided by implicit deny: 10.1.0.0/16 &gt; 192.168.10.20/32 : icmp type 8
+</span><span data-line="7">  missing, decided by default action: 10.1.0.0/16 &gt; 192.168.10.20/32 : icmp type 8
 </span><span data-line="8">  option: insert after top, before allow-admin-ssh (order_id 60); overrides nothing; left nothing
 </span><span data-line="9">  option: insert after allow-admin-ssh (order_id 60), before end; overrides nothing; left nothing
 </span><span data-line="10">== deny web traffic from 192.0.2.0/24
@@ -636,7 +636,7 @@ full.</p>
 </span><span data-line="30">│ admin-ssh       │ accept │ allow-admin-ssh    │                    │ none needed         │                    │      │
 </span><span data-line="31">│                 │        │ (order_id 60)      │                    │                     │                    │      │
 </span><span data-line="32">├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
-</span><span data-line="33">│ monitoring-ping │ accept │                    │ implicit deny      │ insert after top,   │                    │      │
+</span><span data-line="33">│ monitoring-ping │ accept │                    │ default action     │ insert after top,   │                    │      │
 </span><span data-line="34">│                 │        │                    │                    │ before end          │                    │      │
 </span><span data-line="35">├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
 </span><span data-line="36">│ block-scanners  │ deny   │                    │ allow-web          │ widen block-abusers │ allow-web          │      │

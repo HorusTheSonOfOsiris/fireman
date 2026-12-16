@@ -258,7 +258,7 @@ data-aria-dark="Switch to auto color mode">
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.report.to_policies_table">
 <span class="sig-prename descclassname"><span class="pre">fireman.report.</span></span><span class="sig-name descname"><span class="pre">to_policies_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inventory</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.report.to_policies_table" title="Link to this definition">#</a></dt>
-<dd><p>Policies as a rich table, one row per policy, with its rule count.</p>
+<dd><p>Policies as a rich table, one row per policy, with its rule count and default action.</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -287,7 +287,8 @@ data-aria-dark="Switch to auto color mode">
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.report.label">
 <span class="sig-prename descclassname"><span class="pre">fireman.report.</span></span><span class="sig-name descname"><span class="pre">label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rule</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.report.label" title="Link to this definition">#</a></dt>
-<dd><p>Name a rule the way reports do: <code class="docutils literal notranslate"><span class="pre">order_id</span> <span class="pre">20</span></code>, <code class="docutils literal notranslate"><span class="pre">web-in</span> <span class="pre">(order_id</span> <span class="pre">20)</span></code>, <code class="docutils literal notranslate"><span class="pre">implicit</span> <span class="pre">deny</span></code> or <code class="docutils literal notranslate"><span class="pre">undecided</span></code>.</p>
+<dd><p>Name a rule the way reports do: <code class="docutils literal notranslate"><span class="pre">order_id</span> <span class="pre">20</span></code> or <code class="docutils literal notranslate"><span class="pre">web-in</span> <span class="pre">(order_id</span> <span class="pre">20)</span></code>.</p>
+<p>Traffic no rule matches reads <code class="docutils literal notranslate"><span class="pre">default</span> <span class="pre">action</span></code>, or <code class="docutils literal notranslate"><span class="pre">undecided</span> <span class="pre">(default</span> <span class="pre">action</span> <span class="pre">unknown)</span></code>.</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>

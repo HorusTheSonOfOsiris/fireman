@@ -413,8 +413,8 @@ and the table lists only them:</p>
 </span><span data-line="9">2 problems; nothing was loaded.
 </span></pre></div>
 </div>
-<p>A row with no kind is a cross-check problem that is not in a rule, such as a
-group, an override or a cycle; its message names the subject.
+<p>A row with no kind is about a scope rather than one item: a group, an override,
+a cycle, or a policy whose parts state different default actions.
 <a class="reference internal" href="../input-format.html#load-errors"><span class="std std-ref">Load errors</span></a> lists the three stages and their
 messages.</p>
 <p>For a script, <code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">json</span></code> prints the same problems on stdout instead, as a
@@ -451,8 +451,7 @@ list. Stdout holds nothing else, so it can be piped straight into a reader:</p>
 <p>Each object has the <code class="docutils literal notranslate"><span class="pre">scope</span></code>, the <code class="docutils literal notranslate"><span class="pre">name</span></code> (<code class="docutils literal notranslate"><span class="pre">null</span></code> when the item has none), a rule’s
 <code class="docutils literal notranslate"><span class="pre">order_id</span></code> (<code class="docutils literal notranslate"><span class="pre">null</span></code> for other items), the <code class="docutils literal notranslate"><span class="pre">loc</span></code> path to the field as a list, the
 <code class="docutils literal notranslate"><span class="pre">message</span></code>, and <code class="docutils literal notranslate"><span class="pre">index</span></code>. <code class="docutils literal notranslate"><span class="pre">index</span></code> is the item’s position from 0 for a problem
-with one item, and <code class="docutils literal notranslate"><span class="pre">null</span></code> for a cross-check problem, which spans the whole
-estate. To print one line per problem with <code class="docutils literal notranslate"><span class="pre">jq</span></code>:</p>
+with one item, and <code class="docutils literal notranslate"><span class="pre">null</span></code> for any other, such as a cross-check problem. To print one line per problem with <code class="docutils literal notranslate"><span class="pre">jq</span></code>:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman<span class="w"> </span>load<span class="w"> </span>bad.yaml<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.[] | "\(.scope) \(.name) \(.loc | join(".")): \(.message)"'</span>
 </span></pre></div>
 </div>

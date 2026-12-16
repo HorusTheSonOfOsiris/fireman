@@ -189,7 +189,7 @@ data-aria-dark="Switch to auto color mode">
 <h1>fireman list<a class="headerlink" href="#fireman-list" title="Link to this heading">#</a></h1>
 <p><code class="docutils literal notranslate"><span class="pre">list</span></code> shows what a workspace holds: <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">firewalls</span></code> gives each firewall with
 its policy and rule counts, <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">policies</span></code> gives each policy with its rule
-count, and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">rules</span></code> gives the rules of one policy in order. It only reads
+count and default action, and <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">rules</span></code> gives the rules of one policy in order. It only reads
 the stored workspace, so nothing is compiled and it is quick on any estate.</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">#</a></h2>
@@ -370,14 +370,14 @@ the stored workspace, so nothing is compiled and it is quick on any estate.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman<span class="w"> </span>list<span class="w"> </span>policies
 </span></pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">           Policies
-</span><span data-line="2">┏━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━┓
-</span><span data-line="3">┃ Firewall ┃ Policy   ┃ Rules ┃
-</span><span data-line="4">┡━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━┩
-</span><span data-line="5">│ edge     │ inbound  │ 6     │
-</span><span data-line="6">├──────────┼──────────┼───────┤
-</span><span data-line="7">│ edge     │ outbound │ 4     │
-</span><span data-line="8">└──────────┴──────────┴───────┘
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">                    Policies
+</span><span data-line="2">┏━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━━━━┓
+</span><span data-line="3">┃ Firewall ┃ Policy   ┃ Rules ┃ Default action ┃
+</span><span data-line="4">┡━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━━━━┩
+</span><span data-line="5">│ edge     │ inbound  │ 6     │ deny           │
+</span><span data-line="6">├──────────┼──────────┼───────┼────────────────┤
+</span><span data-line="7">│ edge     │ outbound │ 4     │ deny           │
+</span><span data-line="8">└──────────┴──────────┴───────┴────────────────┘
 </span></pre></div>
 </div>
 <p>The rules of one policy, in <code class="docutils literal notranslate"><span class="pre">order_id</span></code> order, with names only:</p>

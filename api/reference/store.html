@@ -245,17 +245,17 @@ data-aria-dark="Switch to auto color mode">
 
 <dl class="py method">
 <dt class="sig sig-object py" id="fireman.store.Store.digest">
-<span class="sig-name descname"><span class="pre">digest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inventory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">firewall</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">implicit_deny</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.store.Store.digest" title="Link to this definition">#</a></dt>
-<dd><p>Hash everything that decides a firewall’s findings: version, settings, global objects, the firewall.</p>
+<span class="sig-name descname"><span class="pre">digest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inventory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">firewall</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.store.Store.digest" title="Link to this definition">#</a></dt>
+<dd><p>Hash everything that decides a firewall’s findings: version, global objects, the firewall.</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="fireman.store.Store.digests">
-<span class="sig-name descname"><span class="pre">digests</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inventory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">implicit_deny</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">firewalls</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.store.Store.digests" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">digests</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inventory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">firewalls</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.store.Store.digests" title="Link to this definition">#</a></dt>
 <dd><p>Digest of each firewall (all by default), dumping the global objects once.</p>
-<p>Same hash as hashing <code class="docutils literal notranslate"><span class="pre">json.dumps({&quot;firewall&quot;,</span> <span class="pre">&quot;implicit_deny&quot;,</span> <span class="pre">&quot;objects&quot;,</span> <span class="pre">&quot;version&quot;},</span> <span class="pre">sort_keys=True)</span></code>,
+<p>Same hash as hashing <code class="docutils literal notranslate"><span class="pre">json.dumps({&quot;firewall&quot;,</span> <span class="pre">&quot;objects&quot;,</span> <span class="pre">&quot;version&quot;},</span> <span class="pre">sort_keys=True)</span></code>,
 built from the pieces so the shared objects are not dumped per firewall.</p>
 <dl class="field-list simple">
 </dl>

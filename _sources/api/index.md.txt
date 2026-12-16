@@ -82,8 +82,8 @@ classDiagram
     class Pipeline {
         name: str
         load(sources) Inventory
-        run(sources, bdd, implicit_deny) CompiledInventory
-        classify(inventory, make_bdd, implicit_deny, store, reuse) Classification
+        run(sources, bdd) CompiledInventory
+        classify(inventory, make_bdd, store, reuse) Classification
     }
     class Source {
         resources: Resource[]
@@ -92,6 +92,7 @@ classDiagram
         name: addresses, fqdns, services, groups or rules
         firewall: str | None
         policy: str | None
+        default_action: accept | deny | unknown | None
         extract() Extracted
         add_map(fn) Resource
     }
@@ -109,7 +110,7 @@ classDiagram
     class CompiledPolicy {
         bdd: BDDManager
         universe: TrafficSet | None
-        implicit_deny: bool
+        default_action: accept | deny | unknown
         states: State[]
         classify() Finding[]
         place(rule) Placement
@@ -146,7 +147,7 @@ classDiagram
     }
     class Store {
         root: Path
-        digest(inventory, firewall, implicit_deny) str
+        digest(inventory, firewall) str
         findings(digest) PolicyFindings[]
         save(entries)
         clear(name)

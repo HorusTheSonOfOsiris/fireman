@@ -197,7 +197,7 @@ have no rows in the table. Findings are cached per firewall, so a second run on
 an unchanged estate skips the work.</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">#</a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman classify [--name WORKSPACE] [--format table|json|yaml] [--no-implicit-deny] [--no-cache]
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman classify [--name WORKSPACE] [--format table|json|yaml] [--no-cache]
 </span></pre></div>
 </div>
 <div class="table-wrapper colwidths-auto docutils container">
@@ -217,11 +217,7 @@ an unchanged estate skips the work.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">table</span></code>, <code class="docutils literal notranslate"><span class="pre">json</span></code> or <code class="docutils literal notranslate"><span class="pre">yaml</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">table</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--no-implicit-deny</span></code></p></td>
-<td><p>Don’t add the final deny-all rule (see <a class="reference internal" href="../concepts.html#the-implicit-deny"><span class="std std-ref">the implicit deny</span></a>)</p></td>
-<td><p>off</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--no-cache</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--no-cache</span></code></p></td>
 <td><p>Recompute every firewall and refresh the cache</p></td>
 <td><p>off</p></td>
 </tr>
@@ -444,8 +440,8 @@ cache, <code class="docutils literal notranslate"><span class="pre">false</span>
 <section id="the-cache">
 <h2>The cache<a class="headerlink" href="#the-cache" title="Link to this heading">#</a></h2>
 <p>Each firewall’s findings are stored under a digest of the Fireman version, the
-<code class="docutils literal notranslate"><span class="pre">--no-implicit-deny</span></code> setting, the global objects and that firewall. Change any
-of them and the firewall is recomputed; the rest come from the cache. The
+global objects and that firewall, its policies’ <code class="docutils literal notranslate"><span class="pre">default_action</span></code> included.
+Change any of them and the firewall is recomputed; the rest come from the cache. The
 findings are the same either way, so you never need to clear it for correctness.
 After the report, a line on stderr says how many of the workspace’s firewalls
 were reused, for example <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">of</span> <span class="pre">1</span> <span class="pre">firewall</span> <span class="pre">from</span> <span class="pre">cache</span></code>; with <code class="docutils literal notranslate"><span class="pre">--no-cache</span></code> it
