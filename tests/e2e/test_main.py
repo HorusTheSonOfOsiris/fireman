@@ -7,6 +7,7 @@ import tomllib
 from typing import TYPE_CHECKING
 
 import pytest
+import yaml
 
 from fireman.main import cli
 
@@ -70,6 +71,64 @@ def dc():
 """
 
 
+BAD_YAML = """\
+addresses:
+  - {name: lan, values: [10.0.0.0/33]}
+firewalls:
+  - name: edge
+    policies:
+      - name: inbound
+        rules:
+          - {order_id: 20, name: "[red]b", action: nope, sources: [any], destinations: [any], services: [any]}
+          - {order_id: 10, name: web, action: nope, sources: [any], destinations: [any], services: [any]}
+"""
+
+CROSS_YAML = YAML.replace("sources: [lan]", "sources: [ghost]")
+
+
+def test_load_problems_table(cli_runner: CliRunner, tmp_path: Path):
+    """Problems go to stderr as a table sorted by scope then order_id, names verbatim; stdout stays empty."""
+    path = tmp_path / "p.yaml"
+    path.write_text(BAD_YAML, encoding="utf-8")
+    result = cli_runner.invoke(cli, ["load", str(path)], env={"COLUMNS": "200"})
+    assert result.exit_code == 1
+    assert result.stdout == ""
+    lines = result.stderr.splitlines()
+    assert lines[-1] == "3 problems; nothing was loaded."
+    rows = [line for line in lines if line.startswith("│")]
+    assert "web (order_id 10)" in rows[0]
+    assert "[red]b (order_id 20)" in rows[1]
+    cells = [cell.strip() for cell in rows[2].split("│")[1:4]]
+    assert cells == ["global", "address", "lan"]
+
+
+@pytest.mark.parametrize("fmt", ["json", "yaml"])
+def test_load_problems_machine_readable(cli_runner: CliRunner, tmp_path: Path, fmt: str):
+    """JSON and YAML put the problems on stdout in the order found, and no table on stderr."""
+    path = tmp_path / "p.yaml"
+    path.write_text(CROSS_YAML, encoding="utf-8")
+    result = cli_runner.invoke(cli, ["load", "--format", fmt, str(path)])
+    assert result.exit_code == 1
+    assert "┃" not in result.stderr
+    found = json.loads(result.stdout) if fmt == "json" else yaml.safe_load(result.stdout)
+    [problem] = found
+    assert problem["resource"] == "rules"
+    assert problem["index"] is None
+    assert problem["loc"] == ["sources"]
+    assert (problem["order_id"], problem["name"], problem["scope"]) == (2, "narrow", "edge/inbound")
+    assert problem["message"] == "unknown address name or invalid address 'ghost'"
+
+
+def test_load_json_success_is_empty_list(cli_runner: CliRunner, tmp_path: Path):
+    """On success stdout is ``[]`` and the summary moves to stderr."""
+    path = tmp_path / "p.yaml"
+    path.write_text(YAML, encoding="utf-8")
+    result = cli_runner.invoke(cli, ["load", "--format", "json", str(path)])
+    assert result.exit_code == 0
+    assert json.loads(result.stdout) == []
+    assert result.stderr.startswith("Loaded workspace")
+
+
 def _load(cli_runner: CliRunner, tmp_path: Path, text: str = YAML, *extra: str) -> Path:
     """Write ``text`` to p.yaml and load it, returning the path."""
     path = tmp_path / "p.yaml"
@@ -128,9 +187,12 @@ def test_load_firewall_named_global(cli_runner: CliRunner, tmp_path: Path):
     """``global`` is the global scope's label, so a firewall cannot take it."""
     path = tmp_path / "p.yaml"
     path.write_text(YAML.replace("name: edge", "name: global"), encoding="utf-8")
-    result = cli_runner.invoke(cli, ["load", str(path)])
+    result = cli_runner.invoke(cli, ["load", "--format", "json", str(path)])
     assert result.exit_code == 1
-    assert "global/inventory: firewall name 'global' is reserved" in result.output
+    [problem] = json.loads(result.stdout)
+    assert (problem["scope"], problem["resource"]) == ("global", "inventory")
+    assert problem["message"] == "firewall name 'global' is reserved"
+    assert cli_runner.invoke(cli, ["load", str(path)]).stderr.endswith("\n1 problem; nothing was loaded.\n")
 
 
 def test_load_needs_input(cli_runner: CliRunner):
@@ -202,10 +264,12 @@ def test_load_fqdn_without_addresses(cli_runner: CliRunner, tmp_path: Path):
         "fqdns:\n  - {name: a, fqdn: a.example.com}\n  - {name: b, fqdn: b.example.com, addresses: []}\n",
         encoding="utf-8",
     )
-    result = cli_runner.invoke(cli, ["load", str(path)])
+    result = cli_runner.invoke(cli, ["load", "--format", "json", str(path)])
     assert result.exit_code == 1
-    assert "global/fqdns[0].addresses: Field required" in result.output
-    assert "global/fqdns[1].addresses: Tuple should have at least 1 item after validation, not 0" in result.output
+    first, second = json.loads(result.stdout)
+    assert (first["index"], first["loc"], first["message"]) == (0, ["addresses"], "Field required")
+    assert (second["index"], second["loc"]) == (1, ["addresses"])
+    assert "at least 1 item" in second["message"]
 
 
 def test_classify_cache(cli_runner: CliRunner, tmp_path: Path):

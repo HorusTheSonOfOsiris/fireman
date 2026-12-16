@@ -102,7 +102,8 @@ group, ...), and for a rule also its `order_id`. `None` when there is none.
 : What is wrong, in words.
 
 `str(problem)` joins them into one line, and `str(exc)` is every problem, one
-per line, the same lines `fireman load` prints.
+per line. `fireman load` shows the same problems as a table, or as JSON with
+`--format json`.
 
 The script adds a rule to `edge/inbound` from a small in-code resource (see
 {doc}`../extending/index` for writing your own) to show both kinds of failure:

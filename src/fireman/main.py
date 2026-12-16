@@ -53,7 +53,7 @@ class BannerGroup(click.Group):
 
     @override
     def invoke(self, ctx: click.Context) -> object:
-        """Run the command, turning load and BDD memory errors into CLI errors."""
+        """Run the command, turning BDD memory errors into a CLI error."""
         with cli_errors(ctx):
             return super().invoke(ctx)
 

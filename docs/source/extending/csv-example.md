@@ -236,25 +236,37 @@ fireman load --source csv_source.dc_bad
 ```
 
 ```text
-dc/inbound/rules[1].Action: Input should be 'permit' or 'deny'
-dc/inbound/rules[2]: port 'postgres' is not a number
-dc/inbound/rules[3].services.0.entry.port.ports: port 70000 is outside 0-65535
+                                                      Problems
+┏━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Scope      ┃ Kind ┃ Name                      ┃ Field                       ┃ Problem                            ┃
+┡━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ dc/inbound │ rule │ allow-admin (order_id 40) │ services.0.entry.port.ports │ port 70000 is outside 0-65535      │
+├────────────┼──────┼───────────────────────────┼─────────────────────────────┼────────────────────────────────────┤
+│ dc/inbound │ rule │ index 1                   │ Action                      │ Input should be 'permit' or 'deny' │
+├────────────┼──────┼───────────────────────────┼─────────────────────────────┼────────────────────────────────────┤
+│ dc/inbound │ rule │ index 2                   │                             │ port 'postgres' is not a number    │
+└────────────┴──────┴───────────────────────────┴─────────────────────────────┴────────────────────────────────────┘
+3 problems; nothing was loaded.
 ```
 
-The command exits 1 and stores nothing. Every line starts with the scope and
-the row's index (from 0, so `rules[1]` is line 3 of the file):
+The command exits 1 and stores nothing. Each row is one problem, with its scope,
+its kind, its name, the field and the message. A rule that gets as far as
+Fireman's models is shown by its name and `order_id`, as `allow-admin (order_id 40)`.
+A row without a name is shown by its position, counted from 0, so `index 1` is
+the second data row, line 3 of the file. Rows with a name come first in their
+scope:
 
 **The schema**
-: `rules[1]` says `allow`. The path ends in `Action`, the export's own column
+: `index 1` says `allow`. The field is `Action`, the export's own column
 name, because the schema found it.
 
 **The converter**
-: `rules[2]` has `tcp/postgres`. `entry` raised a `ValueError`, so the
+: `index 2` has `tcp/postgres`. `entry` raised a `ValueError`, so the
 message is the converter's own, with no field path.
 
 **Fireman's models**
-: `rules[3]` has `tcp/70000`. The converter passed it on, and Fireman's
-`Rule` rejected it. The path is in Fireman's format: the first service,
+: The `allow-admin` row has `tcp/70000`. The converter passed it on, and Fireman's
+`Rule` rejected it. The field is in Fireman's format: the first service,
 read as a port entry.
 
 The first row is fine, and the names in the rows are not checked yet: that

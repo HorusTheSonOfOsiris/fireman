@@ -388,9 +388,11 @@ Fireman rejects bad values and never fixes them up:
 
 ## Load errors
 
-`fireman load` reports every problem it finds in one go, one per line, and
-stores nothing. It checks in three stages, and a later stage only runs once the
-earlier ones pass:
+`fireman load` reports every problem it finds in one go, and stores nothing. The
+command shows them as a table, or as JSON with `--format json` (see {doc}`cli/load`).
+The lines below are how each problem reads as text, in the `LoadError` message.
+It checks in three stages, and a later stage only runs once the earlier ones
+pass:
 
 1. **File structure**: parse errors, repeated keys, unknown sections,
    sections that aren't lists, firewalls or policies without a name or
@@ -409,11 +411,11 @@ earlier ones pass:
 
 2. **Each item on its own**: fields, types and values. These lines start with
    the scope, the section and the item's index in it (from 0), then the field.
-
-   ```text
    A rule is named by its `name` and `order_id` when they are valid, and its
    index comes at the end, as `[rules[0]]`. A rule with neither reads like any
    other item.
+
+   ```text
    global/addresses[0].values.0.network: Input is not a valid IPv4 network
    global/fqdns[0].fqdn: invalid FQDN '*.example.com'
    global/fqdns[1].resolved_at: Input should have timezone info
