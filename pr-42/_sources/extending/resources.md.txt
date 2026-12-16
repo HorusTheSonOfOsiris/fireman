@@ -244,8 +244,17 @@ Every cell is a string, an empty cell is `""`, and index 0 is the first row
 after the header, so the item at index _n_ is on line _n_ + 2 of the file. The
 file is opened when the resource is extracted, not when you call `csv_file`, so
 a missing file is a problem, not an exception.
-A row with too few cells has `None` for the missing ones, and the extra cells of
-a row with too many are a list under the key `None`.
+
+A row must have as many cells as the header. Any other row is a problem, and the
+rest of the file is still read:
+
+```text
+global/addresses[1]: line 3 has 4 cells, the header has 3
+```
+
+A comma in an unquoted cell is the usual cause. Fireman doesn't guess which cell it
+belongs to, since every later column would be off by one.
+
 Since cells are text, you'll nearly always add a schema or a converter;
 {doc}`csv-example` shows both.
 
@@ -336,8 +345,10 @@ own, which can gather rows before it yields:
 ```
 
 `csv_rows` yields the same rows as `csv_file`, and opens the file when the
-resource is extracted, so a missing file is still a problem. It doesn't know the
-resource it's used in, so declare the file with `reads`.
+resource is extracted, so a missing file is still a problem. A row with the wrong
+number of cells raises a `ValueError`, which stops the resource there with one
+problem. `csv_rows` doesn't know the resource it's used in, so declare the file
+with `reads`.
 
 Lists have a limit, and an export may go past it. Split a long list into several
 objects, as above, and put those in a group to use them under one name. Import the

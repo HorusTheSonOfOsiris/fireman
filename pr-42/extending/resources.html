@@ -683,10 +683,15 @@ item is the row as a <code class="docutils literal notranslate"><span class="pre
 <p>Every cell is a string, an empty cell is <code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code>, and index 0 is the first row
 after the header, so the item at index <em>n</em> is on line <em>n</em> + 2 of the file. The
 file is opened when the resource is extracted, not when you call <code class="docutils literal notranslate"><span class="pre">csv_file</span></code>, so
-a missing file is a problem, not an exception.
-A row with too few cells has <code class="docutils literal notranslate"><span class="pre">None</span></code> for the missing ones, and the extra cells of
-a row with too many are a list under the key <code class="docutils literal notranslate"><span class="pre">None</span></code>.
-Since cells are text, you’ll nearly always add a schema or a converter;
+a missing file is a problem, not an exception.</p>
+<p>A row must have as many cells as the header. Any other row is a problem, and the
+rest of the file is still read:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">global/addresses[1]: line 3 has 4 cells, the header has 3
+</span></pre></div>
+</div>
+<p>A comma in an unquoted cell is the usual cause. Fireman doesn’t guess which cell it
+belongs to, since every later column would be off by one.</p>
+<p>Since cells are text, you’ll nearly always add a schema or a converter;
 <a class="reference internal" href="csv-example.html"><span class="doc">Example: CSV exports</span></a> shows both.</p>
 </section>
 <section id="other-dialects-and-formats">
@@ -793,8 +798,10 @@ own, which can gather rows before it yields:</p>
 </span></pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">csv_rows</span></code> yields the same rows as <code class="docutils literal notranslate"><span class="pre">csv_file</span></code>, and opens the file when the
-resource is extracted, so a missing file is still a problem. It doesn’t know the
-resource it’s used in, so declare the file with <code class="docutils literal notranslate"><span class="pre">reads</span></code>.</p>
+resource is extracted, so a missing file is still a problem. A row with the wrong
+number of cells raises a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, which stops the resource there with one
+problem. <code class="docutils literal notranslate"><span class="pre">csv_rows</span></code> doesn’t know the resource it’s used in, so declare the file
+with <code class="docutils literal notranslate"><span class="pre">reads</span></code>.</p>
 <p>Lists have a limit, and an export may go past it. Split a long list into several
 objects, as above, and put those in a group to use them under one name. Import the
 limits rather than writing the numbers out:</p>

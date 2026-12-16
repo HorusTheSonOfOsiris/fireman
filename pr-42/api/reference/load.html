@@ -431,7 +431,8 @@ recorded. Other exceptions propagate, since they are bugs.</p>
 <dd><p>Yield the rows of a CSV file as <code class="docutils literal notranslate"><span class="pre">dict[str,</span> <span class="pre">str]</span></code>, read lazily.</p>
 <p>Cells are strings, so a schema or converter is expected. The default
 <code class="docutils literal notranslate"><span class="pre">utf-8-sig</span></code> reads plain UTF-8 and drops the byte order mark Excel adds.
-A missing or unreadable file becomes a problem when the resource is extracted. The file
+A row with more or fewer cells than the header is a problem, and so is a missing or
+unreadable file; both are found when the resource is extracted. The file
 is listed in <code class="docutils literal notranslate"><span class="pre">paths</span></code>, so a later change to it is noticed.</p>
 <dl class="field-list simple">
 </dl>
@@ -445,8 +446,6 @@ is listed in <code class="docutils literal notranslate"><span class="pre">paths<
 otherwise <a class="reference internal" href="#fireman.load.csv_file" title="fireman.load.csv_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">csv_file()</span></code></a> is shorter. The file is opened on the first row and closed after
 the last. Inside a resource, a missing or unreadable file becomes a problem. Add
 <code class="docutils literal notranslate"><span class="pre">reads(path)</span></code> to the resource so a later change to the file is noticed.</p>
-<p>Cells are strings, but as in <a class="reference external" href="https://docs.python.org/3/library/csv.html#csv.DictReader" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">csv.DictReader</span></code></a> a row that is too short has <code class="docutils literal notranslate"><span class="pre">None</span></code>
-for the missing cells, and one that is too long lists the extra cells under the key <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -454,6 +453,9 @@ for the missing cells, and one that is too long lists the extra cells under the 
 <li><p><strong>delimiter</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – What separates the cells.</p></li>
 <li><p><strong>encoding</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The default reads plain UTF-8 and drops the byte order mark Excel adds.</p></li>
 </ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – At the first row with more or fewer cells than the header.</p>
 </dd>
 </dl>
 </dd></dl>
