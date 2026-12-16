@@ -2,6 +2,51 @@
 
 <!-- version list -->
 
+## v0.5.0 (2026-12-16)
+
+### Chores
+
+- **deps**: Bump the python group across 1 directory with 7 updates
+  ([#29](https://github.com/HorusTheSonOfOsiris/fireman/pull/29),
+  [`921b73f`](https://github.com/HorusTheSonOfOsiris/fireman/commit/921b73fb89323fdb03ac4f63af99841fc690266f))
+
+- **deps**: Update the lock file ([#41](https://github.com/HorusTheSonOfOsiris/fireman/pull/41),
+  [`424ea0f`](https://github.com/HorusTheSonOfOsiris/fireman/commit/424ea0fde5388198a8ddc75394933cf75e19e7fe))
+
+### Continuous Integration
+
+- Clean up docs previews with the pull_request trigger
+  ([#44](https://github.com/HorusTheSonOfOsiris/fireman/pull/44),
+  [`aad53e1`](https://github.com/HorusTheSonOfOsiris/fireman/commit/aad53e14d907cee22215af80f3383cff660d268c))
+
+- Make releases manual ([#23](https://github.com/HorusTheSonOfOsiris/fireman/pull/23),
+  [`e770300`](https://github.com/HorusTheSonOfOsiris/fireman/commit/e77030071a4b90c55e1a421093d5994dbc3cb88f))
+
+- **deps**: Bump astral-sh/setup-uv from 10.4.0 to 10.4.2 in the actions group
+  ([#28](https://github.com/HorusTheSonOfOsiris/fireman/pull/28),
+  [`34e80b8`](https://github.com/HorusTheSonOfOsiris/fireman/commit/34e80b841d98a41ceed615f38e100ce55f61de35))
+
+### Documentation
+
+- Show the README findings as a Markdown table
+  ([#40](https://github.com/HorusTheSonOfOsiris/fireman/pull/40),
+  [`22c9c20`](https://github.com/HorusTheSonOfOsiris/fireman/commit/22c9c209e5aae0c7a5576cd801b08b10de7218f2))
+
+### Features
+
+- Show load problems as a table, JSON or YAML
+  ([#39](https://github.com/HorusTheSonOfOsiris/fireman/pull/39),
+  [`48a5641`](https://github.com/HorusTheSonOfOsiris/fireman/commit/48a564127493ffcbeb3792ba62f510d5f57e4c77))
+
+- **load**: Make the limits and a CSV row reader public
+  ([#42](https://github.com/HorusTheSonOfOsiris/fireman/pull/42),
+  [`da4c8eb`](https://github.com/HorusTheSonOfOsiris/fireman/commit/da4c8eb1846e8391b32b097717dff47334849f59))
+
+- **model**: Set the default action on each policy
+  ([#43](https://github.com/HorusTheSonOfOsiris/fireman/pull/43),
+  [`dc428f9`](https://github.com/HorusTheSonOfOsiris/fireman/commit/dc428f9c88687e701c0a451e0635073f4c5ce58b))
+
+
 ## v0.4.0 (2026-12-03)
 
 ### Documentation
