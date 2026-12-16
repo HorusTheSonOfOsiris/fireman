@@ -61,21 +61,17 @@ fireman classify
 
 ```text
 Loaded workspace 'default': 1 firewalls, 2 policies, 10 rules, 10 objects.
-                                                Findings
-┏━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃ Firewall ┃ Policy  ┃ Rule                              ┃ Anomaly        ┃ Related                     ┃
-┡━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
-│ edge     │ inbound │ allow-web (order_id 20)           │ generalization │ block-abusers (order_id 10) │
-├──────────┼─────────┼───────────────────────────────────┼────────────────┼─────────────────────────────┤
-│ edge     │ inbound │ allow-web (order_id 20)           │ correlated     │ block-abusers (order_id 10) │
-├──────────┼─────────┼───────────────────────────────────┼────────────────┼─────────────────────────────┤
-│ edge     │ inbound │ allow-partner-https (order_id 30) │ redundant      │ allow-web (order_id 20)     │
-├──────────┼─────────┼───────────────────────────────────┼────────────────┼─────────────────────────────┤
-│ edge     │ inbound │ block-scanners (order_id 40)      │ shadowed       │ allow-web (order_id 20)     │
-├──────────┼─────────┼───────────────────────────────────┼────────────────┼─────────────────────────────┤
-│ edge     │ inbound │ allow-partner-api (order_id 50)   │ redundant      │ allow-web (order_id 20)     │
-└──────────┴─────────┴───────────────────────────────────┴────────────────┴─────────────────────────────┘
 ```
+
+`classify` prints a table of findings:
+
+| Firewall | Policy  | Rule                              | Anomaly        | Related                     |
+| -------- | ------- | --------------------------------- | -------------- | --------------------------- |
+| edge     | inbound | allow-web (order_id 20)           | generalization | block-abusers (order_id 10) |
+| edge     | inbound | allow-web (order_id 20)           | correlated     | block-abusers (order_id 10) |
+| edge     | inbound | allow-partner-https (order_id 30) | redundant      | allow-web (order_id 20)     |
+| edge     | inbound | block-scanners (order_id 40)      | shadowed       | allow-web (order_id 20)     |
+| edge     | inbound | allow-partner-api (order_id 50)   | redundant      | allow-web (order_id 20)     |
 
 `load` validates the file and keeps it as a workspace in `.fireman/` in the
 current directory. Every other command reads from there, so you load once and
