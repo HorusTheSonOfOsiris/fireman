@@ -149,6 +149,7 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li><a class="reference internal" href="#fireman.load.csv_file"><code class="docutils literal notranslate"><span class="pre">csv_file()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.csv_rows"><code class="docutils literal notranslate"><span class="pre">csv_rows()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.load.file_source"><code class="docutils literal notranslate"><span class="pre">file_source()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.load.json_file"><code class="docutils literal notranslate"><span class="pre">json_file()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.load.load_json"><code class="docutils literal notranslate"><span class="pre">load_json()</span></code></a></li>
@@ -467,9 +468,32 @@ recorded. Other exceptions propagate, since they are bugs.</p>
 <dd><p>Yield the rows of a CSV file as <code class="docutils literal notranslate"><span class="pre">dict[str,</span> <span class="pre">str]</span></code>, read lazily.</p>
 <p>Cells are strings, so a schema or converter is expected. The default
 <code class="docutils literal notranslate"><span class="pre">utf-8-sig</span></code> reads plain UTF-8 and drops the byte order mark Excel adds.
-A missing or unreadable file becomes a problem when the resource is extracted. The file
+A row with more or fewer cells than the header is a problem, and so is a missing or
+unreadable file; both are found when the resource is extracted. The file
 is listed in <code class="docutils literal notranslate"><span class="pre">paths</span></code>, so a later change to it is noticed.</p>
 <dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.load.csv_rows">
+<span class="sig-prename descclassname"><span class="pre">fireman.load.</span></span><span class="sig-name descname"><span class="pre">csv_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">delimiter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">','</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'utf-8-sig'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.load.csv_rows" title="Link to this definition">#</a></dt>
+<dd><p>Yield the rows of a CSV file as dicts keyed by the header, for a resource of your own.</p>
+<p>Use it when one row is not one item, say to gather several rows into one object;
+otherwise <a class="reference internal" href="#fireman.load.csv_file" title="fireman.load.csv_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">csv_file()</span></code></a> is shorter. The file is opened on the first row and closed after
+the last. Inside a resource, a missing or unreadable file becomes a problem. Add
+<code class="docutils literal notranslate"><span class="pre">reads(path)</span></code> to the resource so a later change to the file is noticed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>Path</em></a>) – The CSV file; its first row is the header.</p></li>
+<li><p><strong>delimiter</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – What separates the cells.</p></li>
+<li><p><strong>encoding</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The default reads plain UTF-8 and drops the byte order mark Excel adds.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – At the first row with more or fewer cells than the header.</p>
+</dd>
 </dl>
 </dd></dl>
 
