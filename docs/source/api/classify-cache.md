@@ -38,7 +38,7 @@ current directory, so the estate has two firewalls, `edge` and `branch`.
 ## One manager per firewall
 
 ```python
-pipeline.classify(inventory, make_bdd=make_bdd, implicit_deny=True, store=None, reuse=True)
+pipeline.classify(inventory, make_bdd=make_bdd, store=None, reuse=True)
 ```
 
 `make_bdd` is a factory, not a manager: any callable that returns a fresh
@@ -80,14 +80,13 @@ the CLI keeps it; the database is created on first use. Like `.venv`, it
 belongs to the folder you work in, so each project folder has its own. The same
 database also holds the CLI's workspaces.
 
-The pipeline asks `store.digests(inventory, implicit_deny)` once for every
-firewall (`store.digest(inventory, firewall, implicit_deny)` gives one), each a
+The pipeline asks `store.digests(inventory)` once for every
+firewall (`store.digest(inventory, firewall)` gives one), each a
 SHA-256 over:
 
 - the Fireman version,
-- the `implicit_deny` setting,
 - the global objects,
-- that firewall: its own objects and every policy and rule.
+- that firewall: its own objects and every policy, with its `default_action`, and rule.
 
 Other firewalls are not part of it, so changing one firewall leaves the others
 cached. A digest already in the store is a hit and its findings are reused, marked
@@ -154,7 +153,7 @@ sequenceDiagram
     participant Core as compile_inventory
 
     You->>Pipeline: classify(inventory, make_bdd, store)
-    Pipeline->>Store: digests(inventory, implicit_deny)
+    Pipeline->>Store: digests(inventory)
     loop each firewall
         Pipeline->>Store: findings(digest)
         alt hit

@@ -1,6 +1,6 @@
 ---
 description: >-
-  How Fireman analyses firewall rules: first-match order, shadowed, redundant, correlated, generalization and empty rules, and the implicit deny.
+  How Fireman analyses firewall rules: first-match order, shadowed, redundant, correlated, generalization and empty rules, and the default action.
 ---
 
 # How firewall rule analysis works
@@ -48,7 +48,7 @@ flowchart LR
     A -- "residual(10)" --> B["rule 20"]
     B -- "effective(20)" --> D2["accepted / denied"]
     B -- "residual(20)" --> C["…"]
-    C --> Z["implicit deny"]
+    C --> Z["default action"]
 ```
 
 A rule whose effective set is empty never fires. Everything below is read off
@@ -96,8 +96,8 @@ traffic the same action:
 | 20       | accept | any          | 10.0.0.0/24  | tcp 22   |
 
 Rule 10 is redundant, related to rule 20. Only explicit rules count here, never
-the implicit deny (see below), so a deny rule at the end of a policy is not
-flagged just because the implicit deny would have dropped the same traffic.
+the default action (see below), so a deny rule at the end of a policy is not
+flagged just because the default action would have dropped the same traffic.
 
 ### Correlated
 
@@ -140,16 +140,25 @@ its whole `include`:
 Here `lab-not-lan` includes `10.1.0.0/16` and excludes `10.0.0.0/8`, which holds
 all of it. Fix the group or delete the rule.
 
-## The implicit deny
+## The default action
 
-Most firewalls drop anything no rule matches. Fireman does the same by adding a
-final deny-all rule after the last one, so every packet gets a decision. It is
-never classified, never shows up as a related rule, and never makes a rule
-redundant. Reports call it `implicit deny`.
+A policy's `default_action` says what happens to traffic no rule matches. It
+is one of three values:
 
-If your firewall has no such default, pass `--no-implicit-deny`. Traffic no rule
-matches is then left undecided, and `place` and `covered` show it as
-`undecided`.
+| Value            | Traffic no rule matches                               |
+| ---------------- | ----------------------------------------------------- |
+| `deny` (default) | Denied, as most firewalls do                          |
+| `accept`         | Accepted, like an iptables chain with `policy ACCEPT` |
+| `unknown`        | Undecided: the policy does not say                    |
+
+Set it on the policy, in the input file or from a converter (see
+[the input format](input-format.md#firewalls-and-policies)). It is never classified, never shows
+up as a related rule, and never makes a rule redundant, whichever value it has.
+Reports call it `default action`.
+
+Use `unknown` when the export did not say what the firewall does by default.
+Fireman then won't guess: `place` and `covered` show the traffic as
+`undecided (default action unknown)`, and it is not counted as covered.
 
 ## Traffic as BDDs
 
@@ -213,9 +222,9 @@ changes, disappears or can't be read afterwards, commands print a warning and
 carry on with the stored copy until you load again.
 
 `fireman classify` also keeps a findings cache in the same database. Each
-firewall gets a digest, a hash of the Fireman version, the implicit-deny
-setting, the global objects and that firewall. A firewall whose digest is
-already cached is not recomputed; the others are compiled one at a time, each
+firewall gets a digest, a hash of the Fireman version, the global objects and
+that firewall. A firewall whose digest is already cached is not recomputed; the
+others are compiled one at a time, each
 in its own BDD manager, so memory stays at one firewall's worth. Because the
 digest covers every input, the cache is never stale. `--no-cache` recomputes
 everything, and `fireman cache clear` deletes the database, workspaces

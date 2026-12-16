@@ -94,6 +94,12 @@ Where the items belong is fixed when you declare the resource:
 Rules need both a firewall and a policy, and objects never take a policy. The
 `scope` property reads as in the table, and every problem starts with it.
 
+A `rules` resource can also say what its policy does with traffic no rule
+matches: `default_action="accept"`, `"deny"` or `"unknown"`. Use `"unknown"`
+when the export doesn't say and you can't be sure. If no resource of a policy
+sets one, it is `deny`; if two set different values, that is a load problem.
+Objects never take one.
+
 ```{literalinclude} ../../examples/extending/resources.py
 :language: python
 :start-after: "# 2. Scopes"
@@ -103,6 +109,7 @@ Rules need both a firewall and a policy, and objects never take a policy. The
 ```text
 edge edge/inbound
 core/outbound
+unknown
 rules: need both a firewall and a policy
 ```
 
@@ -120,7 +127,7 @@ The decorator fixes the scope for every call. When the scopes come from the
 data itself, say one policy per element of an XML file, leave the decorator's
 scope out and call `scoped` on the resource. It returns a new resource with that
 firewall and policy (both default to none) and keeps the function, schema,
-converters and paths:
+converters and paths. It keeps the `default_action` too, unless you pass a new one:
 
 ```python
 @resource("rules")
@@ -223,7 +230,7 @@ likely, check for it and raise a `ValueError` that names the record.
 
 ## csv_file
 
-`csv_file(path, name, *, schema=None, firewall=None, policy=None, delimiter=",", encoding="utf-8-sig")`
+`csv_file(path, name, *, schema=None, firewall=None, policy=None, default_action=None, delimiter=",", encoding="utf-8-sig")`
 is a ready-made resource for CSV files with a header row. It lists `path` in
 the resource's `paths` (see [below](#files-a-resource-reads)). The default encoding
 reads plain UTF-8 and drops the byte order mark Excel adds. Each
@@ -285,7 +292,7 @@ to converters, so a bad record becomes a problem instead of stopping the load.
 The decorator is a shortcut for the `Resource` class:
 
 ```python
-Resource(name, fn, schema=None, maps=(), firewall=None, policy=None, paths=())
+Resource(name, fn, schema=None, maps=(), firewall=None, policy=None, paths=(), default_action=None)
 ```
 
 `fn` takes no arguments and returns an iterable of raw items. To pass

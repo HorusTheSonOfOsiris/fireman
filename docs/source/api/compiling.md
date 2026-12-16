@@ -53,11 +53,11 @@ everything that meets in one manager.
 :end-before: "click.echo(\"== findings\")"
 ```
 
-`Pipeline.run(*sources, bdd=..., implicit_deny=True)` is `load` followed by
-`compile_inventory(inventory, bdd, implicit_deny=True)`. Call them separately
+`Pipeline.run(*sources, bdd=...)` is `load` followed by
+`compile_inventory(inventory, bdd)`. Call them separately
 when you want to keep the inventory, compile it more than once, or compile one
-you built or changed yourself. With `implicit_deny=False` no deny-all rule is
-added at the end, so a policy has one state per rule.
+you built or changed yourself. A policy gets one state per rule and, unless its
+`default_action` is `unknown`, a last one for the default action.
 
 `compile_inventory` returns a `CompiledInventory`. Its mappings are read-only:
 
@@ -103,12 +103,12 @@ The helpers it uses (`report.label` names a rule the way the tables do):
 `generalization`, `empty`), so compare with `is` or print `.value`. A rule
 can have several findings, such as `generalization` with `correlated`, while an
 `empty` rule gets that one only. The
-implicit deny is never classified and never appears in `related`.
+default action is never classified and never appears in `related`.
 
 ## The walk itself
 
-`policy.states` holds one `State` per rule, plus a last one for the implicit
-deny. Each keeps its `rule` (a `TrafficRule`), its `id` (the `RuleId` reports
+`policy.states` holds one `State` per rule, plus a last one for the default
+action (none when it is `unknown`). Each keeps its `rule` (a `TrafficRule`), its `id` (the `RuleId` reports
 use) and four traffic sets: `accept` and `deny` so far, what this rule decided
 (`effective`), and what is still unmatched (`residual`). An empty `effective`
 means the rule never fires.
@@ -138,7 +138,7 @@ while `edge`'s own `web-servers` is just two.
 == compiled policies
 edge/inbound: 6 rules, 7 states
 edge/outbound: 4 rules, 5 states
-edge/inbound without the implicit deny: 6 states
+edge/inbound with an unknown default action: 6 states
 == findings
 edge/inbound: 5 finding(s)
   generalization allow-web (order_id 20): accept any -> web-servers : web
@@ -160,7 +160,7 @@ edge/outbound: 0 finding(s)
   block-scanners (order_id 40) deny   never fires
   allow-partner-api (order_id 50) accept never fires
   allow-admin-ssh (order_id 60) accept 10.1.0.0/16 -> 192.168.10.0/29, 192.168.10.8/31, 192.168.10.13/32 (+5 more) : tcp 22
-  implicit deny takes the rest: 5 row(s)
+  default action takes the rest: 5 row(s)
 == catalogs
 global dmz-hosts sources: 192.168.10.0/29, 192.168.10.8/31, 192.168.10.13/32 (+5 more)
 edge web-servers sources: 192.168.10.10/31
@@ -191,7 +191,7 @@ sequenceDiagram
             Compiler->>Resolver: traffic(firewall, rule)
             Resolver-->>Compiler: TrafficSet (names cached per scope)
         end
-        Compiler->>Policy: CompiledPolicy(bdd, TrafficRules, implicit_deny)
+        Compiler->>Policy: CompiledPolicy(bdd, TrafficRules, default_action)
         Policy->>Policy: walk rules into states
     end
     Compiler->>Resolver: one catalog per scope
@@ -266,6 +266,6 @@ classDiagram
     Widen --> RuleId
 ```
 
-`RuleId()`, with both fields `None`, is the implicit deny. A `Decision` with
-`rule=None` is traffic no rule decides, possible only without the implicit
-deny.
+`RuleId()`, with both fields `None`, is the default action. A `Decision` with
+`rule=None` is traffic no rule decides, possible only when the policy's
+`default_action` is `unknown`.

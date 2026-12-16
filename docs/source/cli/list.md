@@ -2,7 +2,7 @@
 
 `list` shows what a workspace holds: `list firewalls` gives each firewall with
 its policy and rule counts, `list policies` gives each policy with its rule
-count, and `list rules` gives the rules of one policy in order. It only reads
+count and default action, and `list rules` gives the rules of one policy in order. It only reads
 the stored workspace, so nothing is compiled and it is quick on any estate.
 
 ## Synopsis
@@ -56,14 +56,14 @@ fireman list policies
 ```
 
 ```text
-           Policies
-┏━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━┓
-┃ Firewall ┃ Policy   ┃ Rules ┃
-┡━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━┩
-│ edge     │ inbound  │ 6     │
-├──────────┼──────────┼───────┤
-│ edge     │ outbound │ 4     │
-└──────────┴──────────┴───────┘
+                    Policies
+┏━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━━━━┓
+┃ Firewall ┃ Policy   ┃ Rules ┃ Default action ┃
+┡━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━━━━┩
+│ edge     │ inbound  │ 6     │ deny           │
+├──────────┼──────────┼───────┼────────────────┤
+│ edge     │ outbound │ 4     │ deny           │
+└──────────┴──────────┴───────┴────────────────┘
 ```
 
 The rules of one policy, in `order_id` order, with names only:
