@@ -29,10 +29,13 @@ _TAGLINE = "firewall modelling & analysis"
 
 
 def banner() -> str:
-    """Return the fireman ASCII-art banner, coloured with a fire gradient.
+    """Draw the fireman ASCII-art banner, coloured with a fire gradient.
 
     ANSI colour codes are stripped automatically by ``click.echo`` when
     output is not a terminal, so the banner stays clean in pipes and logs.
+
+    Returns:
+        The banner and tagline, with blank lines around them.
     """
     art = "\n".join(
         click.style(line, fg=colour, bold=True) for line, colour in zip(_BANNER_LINES, _FIRE_COLOURS, strict=True)
@@ -47,13 +50,25 @@ class BannerGroup(click.Group):
 
     @override
     def format_help(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
-        """Write the banner, then the standard help output."""
+        """Write the banner, then the standard help output.
+
+        Args:
+            ctx: Click context.
+            formatter: Where the help is written.
+        """
         formatter.write(banner())
         super().format_help(ctx, formatter)
 
     @override
     def invoke(self, ctx: click.Context) -> object:
-        """Run the command, turning BDD memory errors into a CLI error."""
+        """Run the command, turning BDD memory errors into a CLI error.
+
+        Args:
+            ctx: Click context.
+
+        Returns:
+            What the command returns.
+        """
         with cli_errors(ctx):
             return super().invoke(ctx)
 

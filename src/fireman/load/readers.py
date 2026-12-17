@@ -215,17 +215,47 @@ def _parse(path: Path, parse: Callable[[str], object], errors: tuple[type[Except
 
 
 def yaml_file(path: Path) -> Source:
-    """Read a YAML file: global objects plus ``firewalls`` with their own objects and ``policies``."""
+    """Read a YAML file: global objects plus ``firewalls`` with their own objects and ``policies``.
+
+    Args:
+        path: The file to read.
+
+    Returns:
+        One resource per section of the file. Items are checked later, by ``Pipeline.load``.
+
+    Raises:
+        LoadError: If the file cannot be read or parsed, or its layout is wrong.
+    """
     return _source(path, _parse(path, load_yaml, (yaml.YAMLError,)))
 
 
 def json_file(path: Path) -> Source:
-    """Read a JSON file, laid out like the YAML one."""
+    """Read a JSON file, laid out like the YAML one.
+
+    Args:
+        path: The file to read.
+
+    Returns:
+        One resource per section of the file. Items are checked later, by ``Pipeline.load``.
+
+    Raises:
+        LoadError: If the file cannot be read or parsed, or its layout is wrong.
+    """
     return _source(path, _parse(path, load_json, (json.JSONDecodeError,)))
 
 
 def file_source(path: Path) -> Source:
-    """Read a YAML or JSON file, chosen by its suffix."""
+    """Read a YAML or JSON file, chosen by its suffix.
+
+    Args:
+        path: The file to read, ending in ``.yaml``, ``.yml`` or ``.json``.
+
+    Returns:
+        What :func:`yaml_file` or :func:`json_file` gives.
+
+    Raises:
+        LoadError: If the suffix is another one, the file cannot be read or parsed, or its layout is wrong.
+    """
     match path.suffix.lower():
         case ".yaml" | ".yml":
             logger.info("detected format", path=str(path), format="yaml")
@@ -268,8 +298,25 @@ def csv_rows(path: Path, *, delimiter: str = ",", encoding: str = "utf-8-sig") -
         delimiter: What separates the cells.
         encoding: The default reads plain UTF-8 and drops the byte order mark Excel adds.
 
+    Yields:
+        One dict per row. Blank lines are skipped.
+
     Raises:
         ValueError: At the first row with more or fewer cells than the header.
+
+    Example:
+        .. code-block:: python
+
+            @resource("addresses")
+            def hosts(path: Path):
+                values = defaultdict(list)
+                for row in csv_rows(path):
+                    values[row["host"]].append(row["ip"])
+                for name, ips in values.items():
+                    yield {"name": name, "values": ips}
+
+
+            addresses = hosts(Path("hosts.csv")).reads(Path("hosts.csv"))
     """
     for row in _read_csv(path, delimiter, encoding):
         if isinstance(row, ValueError):
@@ -288,13 +335,32 @@ def csv_file(
     delimiter: str = ",",
     encoding: str = "utf-8-sig",
 ) -> Resource:
-    """Yield the rows of a CSV file as ``dict[str, str]``, read lazily.
+    """Make a resource of a CSV file, one ``dict[str, str]`` per row, read lazily.
 
-    Cells are strings, so a schema or converter is expected. The default
-    ``utf-8-sig`` reads plain UTF-8 and drops the byte order mark Excel adds.
+    Cells are strings, so a schema or converter is expected.
     A row with more or fewer cells than the header is a problem, and so is a missing or
     unreadable file; both are found when the resource is extracted. The file
     is listed in ``paths``, so a later change to it is noticed.
+
+    Args:
+        path: The CSV file; its first row is the header.
+        name: What the rows are.
+        schema: Model each row is checked against, if given.
+        firewall: Firewall the items belong to, or ``None`` for global objects.
+        policy: Policy the rules belong to; rules only.
+        default_action: What the policy does with traffic no rule matches; rules only.
+        delimiter: What separates the cells.
+        encoding: The default reads plain UTF-8 and drops the byte order mark Excel adds.
+
+    Returns:
+        The resource. Nothing is read yet.
+
+    Example:
+        .. code-block:: python
+
+            hosts = csv_file(Path("hosts.csv"), "addresses").add_map(
+                lambda row: {"name": row["host"], "values": [row["ip"]]}
+            )
     """
     logger.debug("csv resource", path=str(path), name=name, firewall=firewall, policy=policy)
     return Resource(

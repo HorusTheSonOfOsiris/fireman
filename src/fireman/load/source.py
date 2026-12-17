@@ -29,7 +29,25 @@ class Source:
 
 
 def source[**P](f: Callable[P, Iterable[Resource]]) -> Callable[P, Source]:
-    """Turn a function returning resources into one that returns a ``Source``."""
+    """Turn a function returning resources into one that returns a ``Source``.
+
+    Args:
+        f: Returns or yields the resources.
+
+    Returns:
+        A function with the same parameters that gives a ``Source``.
+
+    Example:
+        >>> from fireman import resource, source
+        >>> @resource("addresses")
+        ... def servers():
+        ...     yield {"name": "web", "values": ["192.0.2.10"]}
+        >>> @source
+        ... def estate():
+        ...     yield servers()
+        >>> [r.name for r in estate().resources]
+        ['addresses']
+    """
 
     @functools.wraps(f)
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> Source:

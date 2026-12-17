@@ -45,14 +45,29 @@ class Store:
     root: Path = Path(".fireman")
 
     def digest(self, inventory: m.Inventory, firewall: m.Firewall) -> str:
-        """Hash everything that decides a firewall's findings: version, global objects, the firewall."""
+        """Hash everything that decides a firewall's findings: version, global objects, the firewall.
+
+        Args:
+            inventory: Inventory that holds the global objects.
+            firewall: The firewall to hash.
+
+        Returns:
+            The SHA-256 digest, in hex.
+        """
         return self.digests(inventory, [firewall])[firewall.name]
 
     def digests(self, inventory: m.Inventory, firewalls: Iterable[m.Firewall] | None = None) -> dict[str, str]:
-        """Digest of each firewall (all by default), dumping the global objects once.
+        """Hash several firewalls, dumping the global objects once.
 
         Same hash as hashing ``json.dumps({"firewall", "objects", "version"}, sort_keys=True)``,
         built from the pieces so the shared objects are not dumped per firewall.
+
+        Args:
+            inventory: Inventory that holds the global objects.
+            firewalls: Firewalls to hash; all of the inventory's if left out.
+
+        Returns:
+            Digest by firewall name.
         """
         objects = json.dumps(inventory.objects.model_dump(mode="json"), sort_keys=True)
         shared = f'"objects": {objects}, "version": {json.dumps(_VERSION)}'
@@ -64,9 +79,14 @@ class Store:
         return result
 
     def findings(self, digest: str) -> tuple[m.PolicyFindings, ...] | None:
-        """Policies cached for this digest, or ``None`` if there are none or the row no longer validates.
+        """Look up the findings cached for a digest.
 
-        Rows are saved fresh, so the policies come back marked ``cached=True``.
+        Args:
+            digest: A firewall's digest, from :meth:`digest`.
+
+        Returns:
+            The firewall's policies, marked ``cached=True``, or ``None`` if there are none or the row
+            no longer validates.
         """
         with Session(self._engine) as session:
             raw = session.scalar(select(dbm.CachedFirewall.policies).where(dbm.CachedFirewall.digest == digest))
@@ -80,7 +100,11 @@ class Store:
         return tuple(p.model_copy(update={"cached": True}) for p in policies)
 
     def save(self, entries: Mapping[str, tuple[m.PolicyFindings, ...]]) -> None:
-        """Cache each firewall's policies by digest, replacing rows already there."""
+        """Cache findings, replacing rows already there.
+
+        Args:
+            entries: Each firewall's policies by its digest.
+        """
         rows = [
             {
                 "digest": digest,
@@ -102,7 +126,12 @@ class Store:
         logger.debug("findings cached", firewalls=len(rows))
 
     def save_workspace(self, name: str, inventory: m.Inventory, files: Iterable[Path]) -> None:
-        """Store an inventory under a name with its files' hashes, replacing any earlier load of that name.
+        """Store an inventory with its files' hashes, replacing any earlier load of that name.
+
+        Args:
+            name: Workspace to store it as.
+            inventory: The validated inventory.
+            files: Files it was loaded from.
 
         Raises:
             UnreadableFileError: A file is missing, a folder or unreadable; nothing is stored.
@@ -130,7 +159,18 @@ class Store:
         logger.info("workspace saved", name=name, files=len(sources))
 
     def workspace(self, name: str) -> tuple[m.Inventory, tuple[Path, ...]] | None:
-        """A stored inventory and the recorded files that changed, vanished or can't be read since, or ``None``."""
+        """Read a stored workspace.
+
+        Args:
+            name: Workspace to read.
+
+        Returns:
+            The inventory and the recorded files that changed, vanished or can't be read since, or
+            ``None`` if there is no such workspace.
+
+        Raises:
+            ValueError: If the stored inventory no longer validates, say after a fireman upgrade.
+        """
         with Session(self._engine) as session:
             found = session.scalar(select(dbm.Workspace).where(dbm.Workspace.name == name))
             if found is None:
@@ -143,6 +183,9 @@ class Store:
 
     def clear(self, name: str) -> bool:
         """Forget one workspace; cached findings and other workspaces stay.
+
+        Args:
+            name: Workspace to forget.
 
         Returns:
             Whether the workspace existed.

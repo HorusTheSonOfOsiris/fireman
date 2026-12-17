@@ -16,7 +16,14 @@ logger = structlog.get_logger()
 
 
 def input_options[**P, R](command: Callable[P, R]) -> Callable[P, R]:
-    """Add the ``FILES`` argument and the ``--source`` option, passed as ``files`` and ``specs``."""
+    """Add the ``FILES`` argument and the ``--source`` option.
+
+    Args:
+        command: Command function, which gets them as ``files`` and ``specs``.
+
+    Returns:
+        The decorated command.
+    """
     command = click.option(
         "--source",
         "specs",
@@ -70,10 +77,21 @@ def _load_source(spec: str) -> tuple[Source, Path | None]:
 
 
 def build_sources(files: tuple[Path, ...], specs: tuple[str, ...]) -> tuple[list[Source], list[Path]]:
-    """Sources from ``--source`` specs, then FILES, and every file they read; at least one input is required.
+    """Build the sources a command was given and list every file they read.
 
-    The files are FILES, each ``--source`` module's file and the data files its resources declare,
-    resolved and each listed once, so the stale warning covers them.
+    Args:
+        files: FILES from the command line.
+        specs: Each ``--source``, as ``MODULE.FUNC``.
+
+    Returns:
+        The sources, ``--source`` ones first, and the files: FILES, each ``--source`` module's file and
+        the data files its resources declare. They are resolved and listed once each, so the stale
+        warning covers them.
+
+    Raises:
+        click.UsageError: If there is no input, or a ``--source`` is not a function giving a ``Source``.
+        click.ClickException: If a ``--source`` module or function crashes.
+        LoadError: If a file cannot be read or parsed.
     """
     if not files and not specs:
         raise click.UsageError("Give at least one file or --source")

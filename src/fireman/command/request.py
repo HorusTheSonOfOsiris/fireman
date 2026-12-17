@@ -57,7 +57,21 @@ _FLAGS = {"sources": "--src", "destinations": "--dst", "services": "--service", 
 
 @dataclass(frozen=True)
 class Query:
-    """What the user asked for, as typed on the command line."""
+    """What the user asked for, as typed on the command line.
+
+    Attributes:
+        workspace: Workspace to read.
+        firewall: ``--firewall``, or ``None`` with ``--path``.
+        policy: ``--policy``, or ``None`` with ``--path``.
+        path: Each ``--path``, in order.
+        action: ``--action``, if given.
+        src: Each ``--src``.
+        dst: Each ``--dst``.
+        service: Each ``--service``.
+        typed: Flag and numbers of each typed service, e.g. ``("tcp", (443,))``.
+        src_ports: Each ``--src-ports`` range.
+        requests: The ``--requests`` file, if given.
+    """
 
     workspace: str
     firewall: str | None
@@ -159,6 +173,9 @@ def request_options(*, path: bool = False) -> Callable[[Callable[..., None]], Ca
 
     Args:
         path: Also take ``--path``, in place of ``--firewall`` and ``--policy``.
+
+    Returns:
+        The decorator.
     """
 
     def decorator(command: Callable[..., None]) -> Callable[..., None]:
@@ -198,7 +215,13 @@ def request_options(*, path: bool = False) -> Callable[[Callable[..., None]], Ca
 
 
 def emit(report: ReportT, fmt: str, table: Callable[[], Table]) -> None:
-    """Print a report in the chosen format; ``table`` is only called for the table."""
+    """Print a report in the chosen format.
+
+    Args:
+        report: What the command found.
+        fmt: ``json``, ``yaml`` or ``table``.
+        table: Builds the table; only called for ``table``.
+    """
     match fmt:
         case "json":
             click.echo(to_json(report))
@@ -345,6 +368,13 @@ def _policies(query: Query, inventory: m.Inventory, problems: list[str]) -> list
 
 def load_requests(make_bdd: Callable[[], BDD], query: Query) -> Loaded:
     """Compile the chosen policies and turn every request into a rule against them.
+
+    Args:
+        make_bdd: Gives the manager to compile in.
+        query: What the user asked for.
+
+    Returns:
+        The compiled policies and the requests, ready to evaluate.
 
     Raises:
         click.UsageError: If anything about the input is wrong; all problems are listed together.

@@ -250,6 +250,12 @@ def name_validator(name: str) -> str:
 
     A line break is anything ``str.splitlines`` splits on, carriage returns and ``U+2028`` included.
 
+    Args:
+        name: Name to check.
+
+    Returns:
+        ``name`` unchanged.
+
     Raises:
         ValueError: If the name has surrounding whitespace or a line break.
     """

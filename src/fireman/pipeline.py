@@ -84,6 +84,12 @@ class Pipeline:
     def load(self, *sources: Source) -> m.Inventory:
         """Load every source and validate the whole estate.
 
+        Args:
+            *sources: Where the data comes from, merged by scope in this order.
+
+        Returns:
+            The validated inventory.
+
         Raises:
             LoadError: With every problem found. Bad items are reported first; the
                 cross-checks only run once every item is valid.
@@ -107,7 +113,25 @@ class Pipeline:
         return inventory
 
     def run(self, *sources: Source, bdd: BDD) -> CompiledInventory:
-        """Load every source, validate the whole estate and compile it."""
+        """Load every source, validate the whole estate and compile it.
+
+        Args:
+            *sources: Where the data comes from, merged by scope in this order.
+            bdd: Manager to build every traffic set in.
+
+        Returns:
+            The compiled policies and catalogs.
+
+        Raises:
+            LoadError: With every problem found, as in :meth:`load`.
+
+        Example:
+            .. code-block:: python
+
+                compiled = Pipeline().run(yaml_file(Path("estate.yaml")), bdd=BDDManager())
+                for finding in compiled.policies["edge", "inbound"].classify():
+                    print(finding.anomaly, finding.rule)
+        """
         return compile_inventory(self.load(*sources), bdd)
 
     def classify(
@@ -120,9 +144,22 @@ class Pipeline:
     ) -> m.Classification:
         """Classify every policy, reusing stored findings of unchanged firewalls.
 
-        With a ``store``, firewalls that were compiled are cached; ``reuse=False`` recomputes
-        every firewall and refreshes the cache. Each missed firewall gets a fresh manager from
-        ``make_bdd``, collected after compiling, so peak memory is one firewall's.
+        Args:
+            inventory: Validated inventory, as :meth:`load` returns it.
+            make_bdd: Gives a fresh manager for each firewall to compute. It is collected after
+                compiling, so peak memory is one firewall's.
+            store: Cache to read from, and to save computed firewalls to; no caching if left out.
+            reuse: ``False`` recomputes every firewall and refreshes the cache.
+
+        Returns:
+            The findings of every policy, and which firewalls came from the cache.
+
+        Example:
+            .. code-block:: python
+
+                pipeline = Pipeline()
+                inventory = pipeline.load(yaml_file(Path("estate.yaml")))
+                result = pipeline.classify(inventory, make_bdd=BDDManager, store=Store())
         """
         logger.info("classifying", firewalls=len(inventory.firewalls), reuse=reuse, cache=store is not None)
         digests = store.digests(inventory) if store is not None else {}

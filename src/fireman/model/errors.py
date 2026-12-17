@@ -8,9 +8,14 @@ from fireman.model.rule import Rule
 
 
 class Issue(NamedTuple):
-    """One cross-check problem: its scope, the full-text prefix and the local message.
+    """One cross-check problem, kept in parts so it can be told as text or as data.
 
-    A problem in a rule also names the ``rule`` and the ``field`` it is in.
+    Attributes:
+        scope: Where the problem is, or ``None`` if it belongs to no scope.
+        where: Start of the full text, which says where the problem is; may be empty.
+        message: What is wrong.
+        rule: Rule the problem is in, if any.
+        field: Field of ``rule`` the problem is in.
     """
 
     scope: str | None
@@ -54,7 +59,11 @@ class InventoryError(ValueError):
     """
 
     def __init__(self, issues: Iterable[Issue]) -> None:
-        """Keep the issues and build the full text from them."""
+        """Keep the issues and build the full text from them.
+
+        Args:
+            issues: Every problem the checks found.
+        """
         issues = list(issues)
         super().__init__("\n".join(i.text for i in issues))
         self.problems = tuple(i.problem for i in issues)

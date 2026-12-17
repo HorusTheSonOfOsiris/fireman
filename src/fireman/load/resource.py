@@ -70,9 +70,12 @@ class Resource:
     default_action: DefaultActionT | None = None
 
     def scope_problem(self) -> str | None:
-        """What is wrong with the scope, or ``None``: rules need a firewall and a policy.
+        """Check the scope: rules need a firewall and a policy.
 
         Objects have neither a policy nor a default action.
+
+        Returns:
+            What is wrong, or ``None`` if the scope is fine.
         """
         if self.name == "rules":
             if self.firewall is None or self.policy is None:
@@ -91,7 +94,15 @@ class Resource:
         return self.firewall if self.policy is None else f"{self.firewall}/{self.policy}"
 
     def add_map(self, fn: Callable[[Any], Any]) -> Resource:
-        """Return a new resource with ``fn`` added after the existing converters."""
+        """Add a converter after the existing ones.
+
+        Args:
+            fn: Takes an item and returns what to use in its place. A ``ValueError``, ``TypeError`` or
+                ``KeyError`` it raises becomes that item's problem.
+
+        Returns:
+            A new resource; this one stays as it is.
+        """
         return dataclasses.replace(self, maps=(*self.maps, fn))
 
     def scoped(
@@ -101,16 +112,30 @@ class Resource:
         policy: NameT | None = None,
         default_action: DefaultActionT | None = None,
     ) -> Resource:
-        """Return a new resource with this firewall and policy, for scopes found in the data.
+        """Move the items to this firewall and policy, for scopes found in the data.
 
-        Without a ``default_action`` it keeps the one it has. The result is not checked until ``Pipeline.load``.
+        Args:
+            firewall: Firewall the items belong to, or ``None`` for global objects.
+            policy: Policy the rules belong to; rules only.
+            default_action: What the policy does with traffic no rule matches. The resource keeps the one
+                it has if left out.
+
+        Returns:
+            A new resource, not checked until ``Pipeline.load``.
         """
         return dataclasses.replace(
             self, firewall=firewall, policy=policy, default_action=default_action or self.default_action
         )
 
     def reads(self, *paths: Path) -> Resource:
-        """Return a new resource that also lists ``paths`` as files it reads (repeats are dropped)."""
+        """Note files the resource reads, so a later change to them is noticed.
+
+        Args:
+            *paths: Files to add; repeats are dropped.
+
+        Returns:
+            A new resource that also lists ``paths``.
+        """
         return dataclasses.replace(self, paths=tuple(dict.fromkeys((*self.paths, *paths))))
 
     def extract(self) -> Extracted:
@@ -119,6 +144,9 @@ class Resource:
         Bad items are skipped and reported. If the generator itself fails (a missing
         file, say), what it yielded so far is kept and one problem without an index is
         recorded. Other exceptions propagate, since they are bugs.
+
+        Returns:
+            The items that passed and the problems of the rest.
         """
         items: list[tuple[int, object]] = []
         problems: list[m.Problem] = []
@@ -174,7 +202,28 @@ def resource[**P](
     policy: NameT | None = None,
     default_action: DefaultActionT | None = None,
 ) -> Callable[[Callable[P, Iterable[object]]], Callable[P, Resource]]:
-    """Turn a function yielding items into one that returns a ``Resource``."""
+    """Turn a function yielding items into one that returns a ``Resource``.
+
+    The function runs when the resource is extracted, not when it is called.
+
+    Args:
+        name: What the items are.
+        schema: Model each item is checked against, if given.
+        firewall: Firewall the items belong to, or ``None`` for global objects.
+        policy: Policy the rules belong to; rules only.
+        default_action: What the policy does with traffic no rule matches; rules only.
+
+    Returns:
+        The decorator.
+
+    Example:
+        >>> from fireman import resource
+        >>> @resource("addresses")
+        ... def servers():
+        ...     yield {"name": "web", "values": ["192.0.2.10"]}
+        >>> servers().name
+        'addresses'
+    """
 
     def decorator(f: Callable[P, Iterable[object]]) -> Callable[P, Resource]:
         @functools.wraps(f)

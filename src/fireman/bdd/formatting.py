@@ -70,7 +70,14 @@ class TrafficFormatter:
     bdd: BDD
 
     def addresses(self, ranges: Iterable[RangeT]) -> list[str]:
-        """Format IPv4 ranges (``src`` or ``dst``) as the fewest CIDR networks."""
+        """Format IPv4 ranges (``src`` or ``dst``) as the fewest CIDR networks.
+
+        Args:
+            ranges: Inclusive ranges of addresses as integers.
+
+        Returns:
+            The networks as text, range by range.
+        """
         return [str(n) for lo, hi in ranges for n in summarize_address_range(IPv4Address(lo), IPv4Address(hi))]
 
     def _has_ports(self, protocol: int) -> bool:

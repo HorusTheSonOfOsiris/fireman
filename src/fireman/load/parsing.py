@@ -48,6 +48,12 @@ class _Loader(yaml.SafeLoader):
 def load_yaml(text: str) -> object:
     """Parse YAML like ``yaml.safe_load``, but reject repeated keys.
 
+    Args:
+        text: The YAML document.
+
+    Returns:
+        The parsed data, ``None`` for an empty document.
+
     Raises:
         DuplicateKeyError: With every repeated key and its line.
         NestingError: If the text is nested too deeply.
@@ -68,6 +74,12 @@ def load_yaml(text: str) -> object:
 
 def load_json(text: str) -> object:
     """Parse JSON, rejecting repeated keys (JSON gives no line for them).
+
+    Args:
+        text: The JSON document.
+
+    Returns:
+        The parsed data.
 
     Raises:
         DuplicateKeyError: With every repeated key.
