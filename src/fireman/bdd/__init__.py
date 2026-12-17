@@ -1,4 +1,7 @@
-"""Binary decision diagrams (BDDs) for traffic sets."""
+"""Binary decision diagrams (BDDs) for traffic sets.
+
+:class:`~fireman.bdd.BDD` is ``BDDManager`` in ``fireman``; import the rest from ``fireman.bdd``.
+"""
 
 from fireman.bdd.formatting import FormattedTraffic, TrafficFormatter
 from fireman.bdd.icmp import IcmpCodec

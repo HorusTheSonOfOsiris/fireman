@@ -1,4 +1,7 @@
-"""Feed data in through resources and sources."""
+"""Feed data in through resources and sources.
+
+Import these from ``fireman.load``; the readers, ``resource``, ``source`` and ``LoadError`` are also in ``fireman``.
+"""
 
 from fireman.load.errors import DuplicateKeyError, LoadError, NestingError
 from fireman.load.parsing import load_json, load_yaml

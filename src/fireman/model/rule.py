@@ -58,7 +58,7 @@ class Rule(BaseModel):
 
     @property
     def label(self) -> str:
-        """How messages name the rule: ``'name' (order_id 10)``, or ``(order_id 10)`` without a name."""
+        """The rule's name in messages, ``'name' (order_id 10)``, or ``(order_id 10)`` without a name."""
         order = f"(order_id {self.order_id})"
         return f"{self.name!r} {order}" if self.name is not None else order
 

@@ -3,9 +3,10 @@
 import os
 import re
 from enum import Enum
-from importlib import import_module
 from importlib.metadata import version as _version
 from pathlib import Path
+from types import FunctionType
+from typing import TypeAliasType
 from xml.sax.saxutils import escape
 
 from docutils.nodes import Element, inline
@@ -49,12 +50,19 @@ autodoc_preserve_defaults = True
 
 
 # Fills api/reference/ at build time, one page per module; nothing there is written by hand.
-# The commands have their own pages under cli/.
+# The commands have their own pages under cli/, and CompiledPolicy's page shows what its mixins add.
 apidoc_modules = [
     {
         "path": "../../src/fireman",
         "destination": "api/reference",
-        "exclude_patterns": ["**/migrations/**", "**/command/**", "**/main.py"],
+        "exclude_patterns": [
+            "**/migrations/**",
+            "**/command/**",
+            "**/main.py",
+            "**/core/base.py",
+            "**/core/classify.py",
+            "**/core/placement.py",
+        ],
         "separate_modules": True,
         "module_first": True,
         "automodule_options": {"members", "show-inheritance"},
@@ -63,13 +71,18 @@ apidoc_modules = [
 
 
 def _defined_at(target: str) -> str:
-    """Where the object behind a dotted name is defined: ``fireman.load.Source`` is ``fireman.load.source.Source``."""
-    module, _, name = target.rpartition(".")
-    try:
-        obj = getattr(import_module(module), name)
-    except (ImportError, AttributeError, ValueError):
-        return target
-    return f"{getattr(obj, '__module__', module)}.{name}"
+    """Where a dotted name is defined: ``fireman.model.Rule.name`` is ``fireman.model.rule.Rule.name``.
+
+    Walks to the first class, function or type alias, which knows its module; anything else comes back unchanged.
+    """
+    obj: object = fireman
+    _, *parts = target.split(".")
+    for position, part in enumerate(parts, 1):
+        obj = getattr(obj, part, None)
+        if isinstance(obj, type | FunctionType | TypeAliasType):
+            name = obj.__name__ if isinstance(obj, TypeAliasType) else obj.__qualname__
+            return ".".join([str(obj.__module__), name, *parts[position:]])
+    return target
 
 
 autodoc_type_aliases = {
@@ -83,6 +96,8 @@ autodoc_default_options = {
     "members": True,
     "no-value": True,
     "ignore-module-all": True,
+    # Show inherited members, up to these bases: library and builtin classes would flood the pages.
+    "inherited-members": "Base, BaseModel, BaseException, DeclarativeBase, Enum, int, str, tuple",
     "exclude-members": "model_config, model_fields, model_computed_fields, model_post_init",
 }
 napoleon_google_docstring = True
@@ -139,17 +154,23 @@ def _resolve_reexport(app: Sphinx, env: BuildEnvironment, node: pending_xref, co
     A hint Sphinx could not evaluate (napoleon attributes, a ``TYPE_CHECKING`` import) stays a raw ``m.X``;
     it goes through ``autodoc_type_aliases`` and shows as ``X``.
     """
+    domain = env.domains.python_domain
     target = node.get("reftarget", "")
     if target in autodoc_type_aliases:
         target = autodoc_type_aliases[target]
         contnode = inline("", target.rsplit(".", 1)[1])
     elif target.startswith("fireman."):
         target = _defined_at(target)
+        if target not in domain.objects:
+            # A constant doesn't know its module, so look its name up among the documented ones.
+            name = target.rpartition(".")[2]
+            found = [
+                key for key, entry in domain.objects.items() if entry.objtype == "data" and key.endswith(f".{name}")
+            ]
+            target = found[0] if len(found) == 1 else target
     else:
         return None
-    return env.get_domain("py").resolve_xref(
-        env, node.get("refdoc", ""), app.builder, node["reftype"], target, node, contnode
-    )
+    return domain.resolve_xref(env, node.get("refdoc", ""), app.builder, node["reftype"], target, node, contnode)
 
 
 def _write_sitemap(app: Sphinx, exception: Exception | None) -> None:

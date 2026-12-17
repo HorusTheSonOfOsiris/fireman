@@ -111,10 +111,12 @@ uv run sphinx-autobuild docs/source docs/build --watch src   # docs, live reload
 - Sphinx + MyST under `docs/source/`: `concepts.md`, `input-format.md`, `cli/` (one page per command), `api/`
   (walkthroughs, plus the generated `api/reference/`) and `extending/`.
 - `api/reference/` is written by `sphinx.ext.apidoc` on every build, one `.rst` page per module, and gitignored. Never
-  edit or commit it: change the docstring, or `apidoc_modules` in `conf.py`. `command/`, `main.py` and migrations are
-  left out.
+  edit or commit it: change the docstring, or `apidoc_modules` in `conf.py`. `command/`, `main.py`, migrations
+  and the `CompiledPolicy` mixins are left out. Add a new mixin's module to `exclude_patterns`: its methods show on
+  `CompiledPolicy` (`inherited-members`).
 - Each object is documented once, at its defining module (`ignore-module-all`). Links to a re-exported name, such as
-  `fireman.model.Rule`, resolve there.
+  `fireman.model.Rule.name`, resolve there. Exception: for `source` and `resource`, which share their module's name,
+  link to `fireman.load.source.source`. A link that doesn't resolve gives no warning; `sphinx-build -n` lists them.
 - Examples live in `docs/examples/`, are runnable as is, and are tested by `tests/e2e/test_docs_*.py`. Change an
   example and its test together. Examples write output with `click.echo`, not `print` (rich tables still go through
   `Console().print`).

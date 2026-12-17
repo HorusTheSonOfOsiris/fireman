@@ -1,4 +1,8 @@
-"""Fireman: firewall modelling and analysis."""
+"""Fireman: firewall modelling and analysis.
+
+Import what a script needs from here, as in ``from fireman import Pipeline``. The data models come from
+:mod:`fireman.model` and rendering from :mod:`fireman.report`.
+"""
 
 from fireman.bdd import BDD as BDDManager
 from fireman.bdd import FormattedTraffic

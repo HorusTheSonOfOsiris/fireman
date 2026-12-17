@@ -29,7 +29,7 @@ class Issue(NamedTuple):
 
     @property
     def problem(self) -> Problem:
-        """The problem as data: a rule's problem names the rule and its field."""
+        """The problem as data. A rule's problem names the rule and its field."""
         if self.rule is None:
             return Problem(resource="inventory", index=None, scope=self.scope, message=self.message)
         return Problem(
