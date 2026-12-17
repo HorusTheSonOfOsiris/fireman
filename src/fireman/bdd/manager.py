@@ -78,7 +78,11 @@ class BDD:
         logger.debug("bdd manager ready", variables=sum(self.axis_bits.values()))
 
     def gc(self) -> int:
-        """Collect dead nodes and return how many were removed."""
+        """Collect dead nodes.
+
+        Returns:
+            How many nodes were removed.
+        """
         removed = self.dd.gc()
         logger.debug("collected bdd nodes", removed=removed)
         return removed

@@ -1,4 +1,7 @@
-"""Models for fireman tool."""
+"""The data models: what goes into an analysis and what comes out.
+
+Import them from here, as in ``from fireman.model import Rule``, not from the modules below.
+"""
 
 from fireman.model.address_object import AddressObject
 from fireman.model.errors import InventoryError

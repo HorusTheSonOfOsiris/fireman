@@ -12,7 +12,11 @@ __all__ = ("Base", "CachedFirewall", "Source", "Workspace")
 
 
 class Base(DeclarativeBase):
-    """Base of the store tables: an integer ``id`` key and stable constraint names for migrations."""
+    """Base of the store tables, with stable constraint names for migrations.
+
+    Attributes:
+        id: Integer key of the row.
+    """
 
     metadata = MetaData(
         naming_convention={
@@ -28,7 +32,12 @@ class Base(DeclarativeBase):
 
 
 class CachedFirewall(Base):
-    """One firewall's findings, found again by the digest of its input."""
+    """One firewall's findings, found again by the digest of its input.
+
+    Attributes:
+        digest: Hash of everything that decides the findings.
+        policies: Findings of each policy, as JSON.
+    """
 
     __tablename__ = "firewalls"
 
@@ -37,7 +46,15 @@ class CachedFirewall(Base):
 
 
 class Workspace(Base):
-    """A named, validated inventory as loaded, with the files it came from."""
+    """A named, validated inventory as loaded, with the files it came from.
+
+    Attributes:
+        name: What the workspace is called.
+        loaded_at: When it was loaded, in UTC.
+        fireman_version: Version of fireman that loaded it.
+        inventory: The inventory, as JSON.
+        sources: Files it was loaded from.
+    """
 
     __tablename__ = "workspaces"
 
@@ -51,7 +68,14 @@ class Workspace(Base):
 
 
 class Source(Base):
-    """A file a workspace was loaded from, with its hash at load time."""
+    """A file a workspace was loaded from, with its hash at load time.
+
+    Attributes:
+        workspace_id: Key of the workspace.
+        path: Absolute path of the file.
+        sha256: Hash of the file's bytes.
+        workspace: The workspace.
+    """
 
     __tablename__ = "sources"
 

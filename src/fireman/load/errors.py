@@ -15,7 +15,11 @@ class LoadError(Exception):
     """
 
     def __init__(self, problems: tuple[m.Problem, ...]) -> None:
-        """Keep the problems and build a one-line-per-problem message."""
+        """Keep the problems and build a one-line-per-problem message.
+
+        Args:
+            problems: Everything that went wrong.
+        """
         super().__init__("\n".join(str(p) for p in problems))
         self.problems = problems
 
@@ -28,7 +32,11 @@ class DuplicateKeyError(ValueError):
     """
 
     def __init__(self, messages: Sequence[str]) -> None:
-        """Keep every message; the error text has one per line."""
+        """Keep every message; the error text has one per line.
+
+        Args:
+            messages: One line per repeated key.
+        """
         self.messages = tuple(messages)
         super().__init__("\n".join(self.messages))
 

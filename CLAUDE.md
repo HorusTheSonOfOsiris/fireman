@@ -42,7 +42,7 @@ uv run ty check                              # type check (strict for src/)
 uv run fireman --help
 prek run --all-files                         # all git hooks (prek, not pre-commit)
 uv run sphinx-build -W -b html docs/source docs/build   # docs, warnings fail
-uv run sphinx-autobuild docs/source docs/build          # docs, live reload
+uv run sphinx-autobuild docs/source docs/build --watch src   # docs, live reload
 ```
 
 ## Conventions enforced by tooling
@@ -109,8 +109,14 @@ uv run sphinx-autobuild docs/source docs/build          # docs, live reload
 ## Docs
 
 - Sphinx + MyST under `docs/source/`: `concepts.md`, `input-format.md`, `cli/` (one page per command), `api/`
-  (walkthroughs, plus `api/reference/`: autodoc in `{eval-rst}` blocks, each object documented once at its defining
-  module; the root `fireman` page only links to them) and `extending/`.
+  (walkthroughs, plus the generated `api/reference/`) and `extending/`.
+- `api/reference/` is written by `sphinx.ext.apidoc` on every build, one `.rst` page per module, and gitignored. Never
+  edit or commit it: change the docstring, or `apidoc_modules` in `conf.py`. `command/`, `main.py`, migrations
+  and the `CompiledPolicy` mixins are left out. Add a new mixin's module to `exclude_patterns`: its methods show on
+  `CompiledPolicy` (`inherited-members`).
+- Each object is documented once, at its defining module (`ignore-module-all`). Links to a re-exported name, such as
+  `fireman.model.Rule.name`, resolve there. Exception: for `source` and `resource`, which share their module's name,
+  link to `fireman.load.source.source`. A link that doesn't resolve gives no warning; `sphinx-build -n` lists them.
 - Examples live in `docs/examples/`, are runnable as is, and are tested by `tests/e2e/test_docs_*.py`. Change an
   example and its test together. Examples write output with `click.echo`, not `print` (rich tables still go through
   `Console().print`).
@@ -120,6 +126,6 @@ uv run sphinx-autobuild docs/source docs/build          # docs, live reload
 - Docs and examples name models plainly: "the `Inventory` model" in prose, `from fireman.model import Rule` in code,
   the rest from `fireman`.
 - Mermaid diagrams aren't checked by the build; check them by eye.
-- The Sphinx config resolves `m.X` hints (`autodoc_type_aliases`) and shows type aliases unqualified. A new alias goes
-  in `api/reference/model.md` (or `load.md`) with `autodata`; `fireman.model.catalog` is documented there rather than
-  exported.
+- The Sphinx config resolves `m.X` hints (`autodoc_type_aliases`) and shows type aliases unqualified. A new alias
+  needs a docstring under it, or it is silently left out of the reference. Names an alias uses must be real imports, not
+  `TYPE_CHECKING` ones: autodoc evaluates them and the build crashes.

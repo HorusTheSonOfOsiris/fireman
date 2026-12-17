@@ -51,12 +51,26 @@ class TrafficSet:
 
     @classmethod
     def everything(cls, bdd: BDD) -> TrafficSet:
-        """Return the set of all traffic."""
+        """Build the set of all traffic.
+
+        Args:
+            bdd: Manager to build the set in.
+
+        Returns:
+            A set that matches every packet.
+        """
         return cls._wrap(bdd, bdd.dd.true())
 
     @classmethod
     def nothing(cls, bdd: BDD) -> TrafficSet:
-        """Return the empty set."""
+        """Build the empty set.
+
+        Args:
+            bdd: Manager to build the set in.
+
+        Returns:
+            A set that matches no packet.
+        """
         return cls._wrap(bdd, bdd.dd.false())
 
     @classmethod
@@ -102,6 +116,9 @@ class TrafficSet:
 
         Returns:
             The union of both sets.
+
+        Raises:
+            ValueError: If the sets come from different BDDs.
         """
         return TrafficSet._wrap(self.bdd, self.node | self._same_bdd(other).node)
 
@@ -113,6 +130,9 @@ class TrafficSet:
 
         Returns:
             The intersection of both sets.
+
+        Raises:
+            ValueError: If the sets come from different BDDs.
         """
         return TrafficSet._wrap(self.bdd, self.node & self._same_bdd(other).node)
 
@@ -124,6 +144,9 @@ class TrafficSet:
 
         Returns:
             This set minus ``other``.
+
+        Raises:
+            ValueError: If the sets come from different BDDs.
         """
         return TrafficSet._wrap(self.bdd, self.node & ~self._same_bdd(other).node)
 
@@ -155,6 +178,9 @@ class TrafficSet:
 
         Returns:
             The product of the per-axis unions.
+
+        Raises:
+            ValueError: If the sets come from different BDDs.
         """
         other = self._same_bdd(other)
         axes: tuple[Literal["src", "dst", "service"], ...] = ("src", "dst", "service")

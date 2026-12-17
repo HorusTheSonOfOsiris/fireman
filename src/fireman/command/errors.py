@@ -16,7 +16,17 @@ logger = structlog.get_logger()
 
 @contextmanager
 def cli_errors(ctx: click.Context) -> Generator[None]:
-    """Turn BDD memory errors into a message and exit 1."""
+    """Turn BDD memory errors into a message and exit 1.
+
+    Args:
+        ctx: Click context, for the ``--bdd-nodes`` in use.
+
+    Yields:
+        Nothing; run the command inside the ``with`` block.
+
+    Raises:
+        click.ClickException: If the BDD ran out of nodes.
+    """
     try:
         yield
     except DDMemoryError as exc:
@@ -36,6 +46,12 @@ def load_errors(fmt: str) -> Generator[None]:
 
     Args:
         fmt: ``table`` prints a table and a summary on stderr; ``json`` and ``yaml`` print the problems on stdout.
+
+    Yields:
+        Nothing; load inside the ``with`` block.
+
+    Raises:
+        SystemExit: With code 1, after a ``LoadError`` is reported.
     """
     try:
         yield

@@ -32,6 +32,15 @@ class _Loader(yaml.SafeLoader):
         self.own.setdefault(node, [key for key, _ in node.value if key.tag != _MERGE])
         super().flatten_mapping(node)
 
+    @override
+    def construct_object(self, node: yaml.Node, deep: bool = False) -> object:
+        """Build a value; one that can't be, such as the date 2024-02-30, becomes a YAML error with its line."""
+        try:
+            return super().construct_object(node, deep=deep)
+        except (ValueError, LookupError, AttributeError) as exc:  # what PyYAML lets through, by type of value
+            kind = node.tag.rpartition(":")[2]
+            raise yaml.constructor.ConstructorError(None, None, f"not a valid {kind}", node.start_mark) from exc
+
     def note_repeats(self) -> None:
         """Record own keys that construct equal (``yes`` and ``true`` too), merge-only sources included."""
         for keys in self.own.values():
@@ -48,10 +57,16 @@ class _Loader(yaml.SafeLoader):
 def load_yaml(text: str) -> object:
     """Parse YAML like ``yaml.safe_load``, but reject repeated keys.
 
+    Args:
+        text: The YAML document.
+
+    Returns:
+        The parsed data, ``None`` for an empty document.
+
     Raises:
         DuplicateKeyError: With every repeated key and its line.
         NestingError: If the text is nested too deeply.
-        yaml.YAMLError: If the text is not valid YAML.
+        yaml.YAMLError: If the text is not valid YAML, or holds a value that can't be, such as the date 2024-02-30.
     """
     loader = _Loader(text)
     try:
@@ -69,10 +84,16 @@ def load_yaml(text: str) -> object:
 def load_json(text: str) -> object:
     """Parse JSON, rejecting repeated keys (JSON gives no line for them).
 
+    Args:
+        text: The JSON document.
+
+    Returns:
+        The parsed data.
+
     Raises:
         DuplicateKeyError: With every repeated key.
         NestingError: If the text is nested too deeply.
-        json.JSONDecodeError: If the text is not valid JSON.
+        ValueError: If the text is not valid JSON (a ``json.JSONDecodeError``) or an integer is too long to read.
     """
     repeats: list[str] = []
 

@@ -30,12 +30,26 @@ _KINDS = {"addresses": "address", "fqdns": "fqdn", "services": "service", "group
 
 
 def to_json(report: ReportT) -> str:
-    """A report as indented JSON."""
+    """Render a report as indented JSON.
+
+    Args:
+        report: What a command found.
+
+    Returns:
+        The JSON text.
+    """
     return _REPORT.dump_json(report, indent=2).decode()
 
 
 def to_yaml(report: ReportT) -> str:
-    """A report as YAML, fields in model order."""
+    """Render a report as YAML, fields in model order.
+
+    Args:
+        report: What a command found.
+
+    Returns:
+        The YAML text, ending in a newline.
+    """
     return yaml.safe_dump(_REPORT.dump_python(report, mode="json"), sort_keys=False)
 
 
@@ -53,7 +67,14 @@ def _text(value: str, style: str = "") -> Text:
 
 
 def to_table(report: tuple[m.PolicyFindings, ...]) -> Table:
-    """Findings as a rich table, one row per finding; print it with a rich ``Console``."""
+    """Render findings as a rich table, one row per finding.
+
+    Args:
+        report: Findings of each policy.
+
+    Returns:
+        The table; print it with a rich ``Console``.
+    """
     table = Table("Firewall", "Policy", "Rule", "Anomaly", "Related", title="Findings", show_lines=True)
     for entry in report:
         for finding in entry.findings:
@@ -81,7 +102,14 @@ def _problem_subject(problem: m.Problem) -> tuple[str, str]:
 
 
 def to_problems_table(problems: tuple[m.Problem, ...]) -> Table:
-    """Load problems as a rich table, by scope and then rule order; the given order is kept otherwise."""
+    """Render load problems as a rich table, by scope and then rule order.
+
+    Args:
+        problems: The problems; those that sort the same keep their order.
+
+    Returns:
+        The table, one row per problem.
+    """
     table = Table("Scope", "Kind", "Name", "Field", "Problem", title="Problems", show_lines=True)
     ordered = sorted(
         problems,
@@ -94,7 +122,14 @@ def to_problems_table(problems: tuple[m.Problem, ...]) -> Table:
 
 
 def to_usage_table(usage: m.NameUsage) -> Table:
-    """Uses of a name as a rich table, groups first, then rules; empty if nothing uses it."""
+    """Render the uses of a name as a rich table, groups first, then rules.
+
+    Args:
+        usage: The uses, as ``Usage.of`` gives them.
+
+    Returns:
+        The table, empty if nothing uses the name.
+    """
     title = Text(f"Uses of {usage.name} ({usage.kind}, {usage.scope or GLOBAL})", style="table.title")
     table = Table("Kind", "Where", "Name", "Via", title=title, show_lines=True)
     for group in usage.groups:
@@ -106,7 +141,14 @@ def to_usage_table(usage: m.NameUsage) -> Table:
 
 
 def to_firewalls_table(inventory: m.Inventory) -> Table:
-    """Firewalls as a rich table, with how many policies and rules each holds."""
+    """Render the firewalls as a rich table.
+
+    Args:
+        inventory: Inventory to list.
+
+    Returns:
+        The table, with how many policies and rules each firewall holds.
+    """
     table = Table("Firewall", "Policies", "Rules", title="Firewalls", show_lines=True)
     for firewall in inventory.firewalls:
         rules = sum(len(p.rules) for p in firewall.policies)
@@ -115,7 +157,14 @@ def to_firewalls_table(inventory: m.Inventory) -> Table:
 
 
 def to_policies_table(inventory: m.Inventory) -> Table:
-    """Policies as a rich table, one row per policy, with its rule count and default action."""
+    """Render the policies as a rich table.
+
+    Args:
+        inventory: Inventory to list.
+
+    Returns:
+        The table, one row per policy, with its rule count and default action.
+    """
     table = Table("Firewall", "Policy", "Rules", "Default action", title="Policies", show_lines=True)
     for firewall in inventory.firewalls:
         for policy in firewall.policies:
@@ -212,9 +261,21 @@ def _rules(decisions: tuple[m.Decision, ...]) -> str:
 
 
 def label(rule: m.RuleId | None) -> str:
-    """Name a rule the way reports do: ``order_id 20`` or ``web-in (order_id 20)``.
+    """Name a rule the way reports do.
 
-    Traffic no rule matches reads ``default action``, or ``undecided (default action unknown)``.
+    Args:
+        rule: The rule, ``RuleId()`` for the default action, or ``None`` for traffic nothing decides.
+
+    Returns:
+        The rule's name, if it has one, and ``order_id``; ``default action``; or
+        ``undecided (default action unknown)``.
+
+    Example:
+        >>> from fireman import RuleId
+        >>> label(RuleId(order_id=20, name="web-in"))
+        'web-in (order_id 20)'
+        >>> label(RuleId())
+        'default action'
     """
     if rule is None:
         return "undecided (default action unknown)"
@@ -227,14 +288,32 @@ def _label(order_id: int, name: str | None) -> str:
 
 
 def hop_label(firewall: str, policy: str) -> str:
-    """Name a policy the way ``--path`` takes it: ``edge::inbound``."""
+    """Name a policy the way ``--path`` takes it.
+
+    Args:
+        firewall: Firewall that owns the policy.
+        policy: The policy's name.
+
+    Returns:
+        Both names, joined by ``::``.
+
+    Example:
+        >>> hop_label("edge", "inbound")
+        'edge::inbound'
+    """
     return f"{firewall}::{policy}"
 
 
 def to_place_table(report: tuple[m.PlacedRequest, ...]) -> Table:
-    """Placements as a rich table, one row per request and option, best first.
+    """Render placements as a rich table, one row per request and option, best first.
 
     Granted and Missing name the deciding rules only; Left shows the traffic an option still leaves out.
+
+    Args:
+        report: The placed requests.
+
+    Returns:
+        The table. A request without a name is shown by its position, as ``#1``.
     """
     table = Table(
         "Request", "Action", "Granted", "Missing", "Option", "Overrides", "Left", title="Placement", show_lines=True
@@ -267,7 +346,14 @@ def to_place_table(report: tuple[m.PlacedRequest, ...]) -> Table:
 
 
 def to_covered_table(report: tuple[m.CoveredRequest, ...]) -> Table:
-    """Coverage as a rich table, one row per request; Decided by and Missing show each rule over its traffic."""
+    """Render coverage as a rich table; Decided by and Missing show each rule over its traffic.
+
+    Args:
+        report: The checked requests.
+
+    Returns:
+        The table, one row per request. One without a name is shown by its position, as ``#1``.
+    """
     table = Table("Request", "Action", "Covered", "Decided by", "Missing", title="Coverage", show_lines=True)
     for index, entry in enumerate(report, 1):
         c = entry.coverage
@@ -283,9 +369,15 @@ def to_covered_table(report: tuple[m.CoveredRequest, ...]) -> Table:
 
 
 def to_path_table(report: tuple[m.CoveredPath, ...]) -> Table:
-    """Coverage along a path as a rich table: a row per hop, then one for the path, end to end.
+    """Render coverage along a path as a rich table.
 
     Missing shows each rule over its traffic for a hop, and the traffic left over for the path.
+
+    Args:
+        report: The requests checked along the path.
+
+    Returns:
+        The table, a row per hop and then one for the path, end to end.
     """
     table = Table(
         "Request", "Action", "Hop", "Covered", "Decided by", "Missing", title="Path coverage", show_lines=True

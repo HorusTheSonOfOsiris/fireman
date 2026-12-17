@@ -40,10 +40,10 @@ MAX_ICMP_VALUE = 255
 MIN_FQDN_LABELS = 2
 
 MAX_MEMBERS: Final = 512
-"""Most items one list in an object, group, rule or place request may hold."""
+"""Most items (512) one list in an object, group, rule or place request may hold."""
 
 MAX_GROUP_DEPTH: Final = 64
-"""Most groups a chain of nested groups may hold within one scope."""
+"""Most groups (64) a chain of nested groups may hold within one scope."""
 
 ANY: Final = "any"
 """Reserved name that matches every address or every service."""
@@ -249,6 +249,12 @@ def name_validator(name: str) -> str:
     """Reject a name with whitespace at either end or any line break; never strip it.
 
     A line break is anything ``str.splitlines`` splits on, carriage returns and ``U+2028`` included.
+
+    Args:
+        name: Name to check.
+
+    Returns:
+        ``name`` unchanged.
 
     Raises:
         ValueError: If the name has surrounding whitespace or a line break.

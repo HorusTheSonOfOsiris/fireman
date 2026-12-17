@@ -21,7 +21,17 @@ logger = structlog.get_logger()
 
 
 def check_name(_ctx: click.Context, _param: click.Parameter, value: str | None) -> str | None:
-    """Click callback: reject a workspace name that is not a valid name."""
+    """Click callback: reject a workspace name that is not a valid name.
+
+    Args:
+        value: The name, or ``None`` if the option was left out.
+
+    Returns:
+        ``value`` unchanged.
+
+    Raises:
+        click.BadParameter: If the name is not valid.
+    """
     if value is not None:
         try:
             _NAME.validate_python(value)
@@ -31,7 +41,14 @@ def check_name(_ctx: click.Context, _param: click.Parameter, value: str | None) 
 
 
 def workspace_option[**P, R](command: Callable[P, R]) -> Callable[P, R]:
-    """Add ``--name``, passed as ``workspace`` (default ``default``)."""
+    """Add the ``--name`` option (``default`` if left out).
+
+    Args:
+        command: Command function, which gets it as ``workspace``.
+
+    Returns:
+        The decorated command.
+    """
     return click.option(
         "--name",
         "workspace",
@@ -45,6 +62,13 @@ def workspace_option[**P, R](command: Callable[P, R]) -> Callable[P, R]:
 
 def open_workspace(store: Store, name: str) -> m.Inventory:
     """Read a loaded workspace, warning on stderr when its files changed since the load.
+
+    Args:
+        store: Store to read from.
+        name: Workspace to read.
+
+    Returns:
+        The stored inventory.
 
     Raises:
         click.UsageError: If there is no such workspace or it no longer validates.

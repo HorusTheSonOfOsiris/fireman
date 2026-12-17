@@ -75,7 +75,14 @@ class PlacementMixin(PolicyBase):
         return tuple(granted), tuple(blocked)
 
     def decided(self, want: ActionT) -> m.TrafficSet:
-        """All traffic the policy gives ``want``, its default action included."""
+        """All traffic the policy gives one action, its default action included.
+
+        Args:
+            want: The action.
+
+        Returns:
+            The traffic that ends up with ``want``.
+        """
         if not self.states:
             return m.TrafficSet.nothing(self.bdd)
         return self.states[-1].accept if want == "accept" else self.states[-1].deny

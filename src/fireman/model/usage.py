@@ -23,8 +23,13 @@ from fireman.util.validators import ANY
 logger = structlog.get_logger()
 
 type ScopeT = str | None
+"""A firewall's name, or ``None`` for the global scope."""
+
 type ObjectT = AddressObject | FqdnObject | ServiceObject | GroupT
+"""Any named object a rule or group can use."""
+
 type NodeT = tuple[ScopeT, str]
+"""An object's ``(scope, name)``."""
 
 
 class GroupUse(BaseModel):
@@ -89,6 +94,9 @@ class Usage:
 
     A firewall sees its own objects first, then global ones; a global group
     only sees global objects. ``ANY`` is never a name.
+
+    Attributes:
+        inventory: The inventory names are looked up in.
     """
 
     inventory: Inventory
@@ -106,7 +114,18 @@ class Usage:
         return {o.name: o for o in (*objects.addresses, *objects.fqdns, *objects.services, *objects.groups)}
 
     def owner(self, scope: ScopeT, name: str) -> ScopeT:
-        """Scope that defines ``name`` as seen from ``scope``: itself if it has it, else global."""
+        """Find the scope that defines a name.
+
+        Args:
+            scope: Firewall to look from, ``None`` for global.
+            name: Object or group name. It is not checked to exist.
+
+        Returns:
+            ``scope`` itself if it defines ``name``, else ``None`` for global.
+
+        Raises:
+            KeyError: If ``scope`` is not a known firewall.
+        """
         return scope if name in self.defined[scope] else None
 
     @cached_property
@@ -156,6 +175,9 @@ class Usage:
         Args:
             scope: Firewall to look from, ``None`` for global.
             name: Object or group name.
+
+        Returns:
+            The uses, sorted, with the scope that defines the name.
 
         Raises:
             KeyError: If ``scope`` is not a known firewall or no object has that name.

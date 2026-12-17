@@ -5,6 +5,7 @@ import re
 from enum import Enum
 from importlib.metadata import version as _version
 from pathlib import Path
+from types import FunctionType
 from typing import TypeAliasType
 from xml.sax.saxutils import escape
 
@@ -12,6 +13,7 @@ from docutils.nodes import Element, inline
 from sphinx.addnodes import pending_xref
 from sphinx.application import Sphinx
 from sphinx.environment import BuildEnvironment
+from sphinx.util.inspect import TypeAliasForwardRef
 
 import fireman.model
 
@@ -24,6 +26,7 @@ version = ".".join(release.split(".")[:2])
 extensions = [
     "myst_parser",
     "sphinxcontrib.mermaid",
+    "sphinx.ext.apidoc",
     "sphinx.ext.autodoc",
     "sphinx.ext.napoleon",
     "sphinx.ext.intersphinx",
@@ -33,7 +36,7 @@ extensions = [
 
 source_suffix = {".md": "markdown", ".rst": "restructuredtext"}
 templates_path = ["_templates"]
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "api/reference/modules.rst"]
 
 myst_enable_extensions = ["colon_fence", "deflist"]
 myst_fence_as_directive = ["mermaid"]
@@ -47,23 +50,57 @@ python_use_unqualified_type_names = True
 autodoc_preserve_defaults = True
 
 
-def _model_target(name: str) -> str:
-    """Where ``fireman.model.<name>`` is documented: the package, or for a type alias its own module."""
-    obj = getattr(fireman.model, name)
-    module = obj.__module__ if isinstance(obj, TypeAliasType) else "fireman.model"
-    return f"{module}.{name}"
+# Fills api/reference/ at build time, one page per module; nothing there is written by hand.
+# The commands have their own pages under cli/, and CompiledPolicy's page shows what its mixins add.
+apidoc_modules = [
+    {
+        "path": "../../src/fireman",
+        "destination": "api/reference",
+        "exclude_patterns": [
+            "**/migrations/**",
+            "**/command/**",
+            "**/main.py",
+            "**/core/base.py",
+            "**/core/classify.py",
+            "**/core/placement.py",
+        ],
+        "separate_modules": True,
+        "module_first": True,
+        "automodule_options": {"members", "show-inheritance"},
+    }
+]
+
+
+def _defined_at(target: str) -> str:
+    """Where a dotted name is defined: ``fireman.model.Rule.name`` is ``fireman.model.rule.Rule.name``.
+
+    Walks to the first class, function or type alias, which knows its module; anything else comes back unchanged.
+    """
+    obj: object = fireman
+    _, *parts = target.split(".")
+    for position, part in enumerate(parts, 1):
+        obj = getattr(obj, part, None)
+        if isinstance(obj, type | FunctionType | TypeAliasType):
+            name = obj.__name__ if isinstance(obj, TypeAliasType) else obj.__qualname__
+            return ".".join([str(obj.__module__), name, *parts[position:]])
+    return target
 
 
 autodoc_type_aliases = {
-    **{f"m.{name}": _model_target(name) for name in fireman.model.__all__},
+    **{f"m.{name}": _defined_at(f"fireman.model.{name}") for name in fireman.model.__all__},
     "TrafficRule": "fireman.core.compiled.TrafficRule",
 }
+# Inside ``tuple[...]`` or a union Sphinx prints an alias by its repr: make that the name, so it reads well and links.
+TypeAliasForwardRef.__repr__ = lambda self: self.name
 autodoc_typehints = "description"
 autodoc_typehints_description_target = "documented"
 autodoc_member_order = "bysource"
 autodoc_default_options = {
     "members": True,
     "no-value": True,
+    "ignore-module-all": True,
+    # Show inherited members, up to these bases: library and builtin classes would flood the pages.
+    "inherited-members": "Base, BaseModel, BaseException, DeclarativeBase, Enum, int, str, tuple",
     "exclude-members": "model_config, model_fields, model_computed_fields, model_post_init",
 }
 napoleon_google_docstring = True
@@ -114,23 +151,29 @@ def _clean_signature(
     return None
 
 
-def _resolve_model_target(app: Sphinx, env: BuildEnvironment, node: pending_xref, contnode: Element) -> Element | None:
-    """Link ``fireman.model.<module>.X`` to ``fireman.model.X``, where the package documents what it exports.
+def _resolve_reexport(app: Sphinx, env: BuildEnvironment, node: pending_xref, contnode: Element) -> Element | None:
+    """Link a re-exported name, such as ``fireman.model.Rule``, to the module that defines it.
 
     A hint Sphinx could not evaluate (napoleon attributes, a ``TYPE_CHECKING`` import) stays a raw ``m.X``;
     it goes through ``autodoc_type_aliases`` and shows as ``X``.
     """
+    domain = env.domains.python_domain
     target = node.get("reftarget", "")
     if target in autodoc_type_aliases:
         target = autodoc_type_aliases[target]
         contnode = inline("", target.rsplit(".", 1)[1])
-    elif target.startswith("fireman.model.") and target.count(".") >= 3:
-        target = f"fireman.model.{target.rsplit('.', 1)[1]}"
+    elif target.startswith("fireman."):
+        target = _defined_at(target)
+        if target not in domain.objects:
+            # A constant doesn't know its module, so look its name up among the documented ones.
+            name = target.rpartition(".")[2]
+            found = [
+                key for key, entry in domain.objects.items() if entry.objtype == "data" and key.endswith(f".{name}")
+            ]
+            target = found[0] if len(found) == 1 else target
     else:
         return None
-    return env.get_domain("py").resolve_xref(
-        env, node.get("refdoc", ""), app.builder, node["reftype"], target, node, contnode
-    )
+    return domain.resolve_xref(env, node.get("refdoc", ""), app.builder, node["reftype"], target, node, contnode)
 
 
 def _write_sitemap(app: Sphinx, exception: Exception | None) -> None:
@@ -152,5 +195,5 @@ def setup(app: Sphinx) -> None:
     """Hook up the rules above."""
     app.connect("autodoc-skip-member", _skip_namedtuple_fields)
     app.connect("autodoc-process-signature", _clean_signature)
-    app.connect("missing-reference", _resolve_model_target)
+    app.connect("missing-reference", _resolve_reexport)
     app.connect("build-finished", _write_sitemap)
