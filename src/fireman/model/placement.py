@@ -111,3 +111,39 @@ class Coverage(BaseModel):
     covered: bool
     granted: tuple[Decision, ...]
     missing: tuple[Decision, ...]
+
+
+class Hop(BaseModel):
+    """One policy on a path, checked against the whole request.
+
+    Attributes:
+        firewall: Firewall the policy belongs to.
+        policy: Policy name.
+        coverage: What this policy alone does with the request.
+    """
+
+    model_config = _FROZEN
+
+    firewall: str
+    policy: str
+    coverage: Coverage
+
+
+class PathCoverage(BaseModel):
+    """Whether a path of policies gives a request its action end to end.
+
+    Traffic is accepted end to end when every hop accepts it, and denied when at least one hop denies it.
+
+    Attributes:
+        action: Action the request wants.
+        covered: Every part of the request gets it end to end.
+        hops: Each policy in path order.
+        left: Part of the request that doesn't get it.
+    """
+
+    model_config = _FROZEN
+
+    action: ActionT
+    covered: bool
+    hops: tuple[Hop, ...]
+    left: tuple[FormattedTraffic, ...]

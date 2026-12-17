@@ -43,7 +43,7 @@ class PlacementMixin(PolicyBase):
             What is already granted, what is missing, and the options.
         """
         want, request = rule.action, rule.traffic & self._residual_before(0)
-        missing = request - self._decided(want)
+        missing = request - self.decided(want)
         options: list[tuple[int, m.OptionT]] = []
         if not missing.is_empty:
             options = [*self._inserts(want, request, missing), *self._widens(want, rule.traffic, missing)]
@@ -74,8 +74,8 @@ class PlacementMixin(PolicyBase):
             blocked.append(m.Decision(rule=None, traffic=undecided.rows))
         return tuple(granted), tuple(blocked)
 
-    def _decided(self, want: ActionT) -> m.TrafficSet:
-        """Traffic the policy gives ``want``."""
+    def decided(self, want: ActionT) -> m.TrafficSet:
+        """All traffic the policy gives ``want``, its default action included."""
         if not self.states:
             return m.TrafficSet.nothing(self.bdd)
         return self.states[-1].accept if want == "accept" else self.states[-1].deny
