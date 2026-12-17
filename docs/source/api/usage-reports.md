@@ -68,7 +68,7 @@ tables use for a rule: `order_id 20`, or `web-in (order_id 20)` when it has a na
 
 **`to_json(report)`, `to_yaml(report)`**
 : Any report model: a tuple of `PolicyFindings`, a `NameUsage`, or a tuple of
-  `PlacedRequest` or `CoveredRequest`. Fields keep model order.
+  `PlacedRequest`, `CoveredRequest` or `CoveredPath`. Fields keep model order.
 
 **`to_table(findings)`**
 : One row per finding.
@@ -76,7 +76,7 @@ tables use for a rule: `order_id 20`, or `web-in (order_id 20)` when it has a na
 **`to_usage_table(usage)`**
 : Groups first, then rules.
 
-**`to_place_table(placed)`, `to_covered_table(covered)`**
+**`to_place_table(placed)`, `to_covered_table(covered)`, `to_path_table(paths)`**
 : See {doc}`placement`.
 
 Reports are plain data, so you can filter or rebuild them before rendering.

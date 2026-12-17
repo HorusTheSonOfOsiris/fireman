@@ -18,12 +18,13 @@ DOCS = Path(__file__).resolve().parents[2] / "docs"
 EXAMPLES = DOCS / "examples"
 EDGE = "--firewall edge --policy inbound"
 HTTPS = "--action accept --src 203.0.113.0/24 --dst web-servers --tcp 443"
+PATH = "--path core::from-lan --path edge::outbound"
 
 
 @pytest.fixture
 def docs_dir(cli_runner: CliRunner, tmp_path: Path) -> CliRunner:
     """The sample files and the bad copies the pages use, with estate.yaml loaded."""
-    for name in ("estate.yaml", "requests.yaml"):
+    for name in ("estate.yaml", "core.yaml", "requests.yaml"):
         shutil.copy(EXAMPLES / name, tmp_path / name)
     estate = (tmp_path / "estate.yaml").read_text(encoding="utf-8")
     requests = (tmp_path / "requests.yaml").read_text(encoding="utf-8")
@@ -124,3 +125,26 @@ def test_docs_cli_output(docs_dir: CliRunner, page: str, line: str):
     """The JSON and YAML blocks on the pages are the real output, unformatted."""
     result = docs_dir.invoke(cli, shlex.split(line), env={"COLUMNS": "120"})
     assert result.stdout in (DOCS / "source" / "cli" / page).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("line", "code"),
+    [
+        (f"covered {PATH} --action accept --src lan --dst partner-api --service web", 1),
+        (f"covered {PATH} --action deny --src lan --dst partner-api --tcp 22 --tcp 80", 0),
+        (f"covered {PATH} --action accept --src lan --dst web-servers --tcp 443", 2),
+        ("covered --path core:from-lan --action accept --src lan --dst partner-api --tcp 443", 2),
+    ],
+)
+def test_docs_path(docs_dir: CliRunner, line: str, code: int):
+    """With core.yaml loaded too, covered.md shows each line with its whole table and exit code, or its error."""
+    assert docs_dir.invoke(cli, ["load", "estate.yaml", "core.yaml"]).exit_code == 0
+    result = docs_dir.invoke(cli, shlex.split(line), env={"COLUMNS": "120"})
+    assert result.exit_code == code, result.output
+    output = "\n".join(text.rstrip() for text in result.output.splitlines())
+    shown = output.partition("\n\n")[2] if code == 2 else output  # an error comes after click's usage lines
+    assert shown.startswith("Error:") == (code == 2)
+    page = (DOCS / "source" / "cli" / "covered.md").read_text(encoding="utf-8")
+    assert shown in page
+    if code != 2:
+        assert f"fireman {line}\necho $?\n```\n\n```text\n{shown}\n{code}\n```" in page.replace(" \\\n  ", " ")
