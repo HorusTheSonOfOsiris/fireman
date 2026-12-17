@@ -23,8 +23,13 @@ from fireman.util.validators import ANY
 logger = structlog.get_logger()
 
 type ScopeT = str | None
+"""A firewall's name, or ``None`` for the global scope."""
+
 type ObjectT = AddressObject | FqdnObject | ServiceObject | GroupT
+"""Any named object a rule or group can use."""
+
 type NodeT = tuple[ScopeT, str]
+"""An object's ``(scope, name)``."""
 
 
 class GroupUse(BaseModel):

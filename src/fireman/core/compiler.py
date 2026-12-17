@@ -23,6 +23,7 @@ from fireman.model.usage import ObjectT, ScopeT
 from fireman.util.validators import ANY, AnyT
 
 type AxisT = Literal["src", "dst"]
+"""Which side of a rule an address is on."""
 
 logger = structlog.get_logger()
 

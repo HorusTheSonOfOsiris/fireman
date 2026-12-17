@@ -11,7 +11,7 @@ from pydantic.dataclasses import dataclass
 
 from fireman.bdd.icmp import IcmpCodec
 from fireman.bdd.manager import BDD
-from fireman.bdd.ranges import merge_ranges, span
+from fireman.bdd.ranges import RangeT, merge_ranges, span
 from fireman.util.validators import ANY, ICMP_PROTOCOL, PORT_PROTOCOLS, PROTOCOL_NAMES
 
 if TYPE_CHECKING:
@@ -20,7 +20,6 @@ if TYPE_CHECKING:
     from oxidd.bdd import BDDFunction
 
     from fireman.bdd.manager import BDDPathT
-    from fireman.bdd.ranges import RangeT
 
 type AddressKeyT = tuple[RangeT, ...]
 """Merged address ranges of one source or destination group."""

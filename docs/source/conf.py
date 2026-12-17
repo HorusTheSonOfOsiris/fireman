@@ -3,9 +3,9 @@
 import os
 import re
 from enum import Enum
+from importlib import import_module
 from importlib.metadata import version as _version
 from pathlib import Path
-from typing import TypeAliasType
 from xml.sax.saxutils import escape
 
 from docutils.nodes import Element, inline
@@ -24,6 +24,7 @@ version = ".".join(release.split(".")[:2])
 extensions = [
     "myst_parser",
     "sphinxcontrib.mermaid",
+    "sphinx.ext.apidoc",
     "sphinx.ext.autodoc",
     "sphinx.ext.napoleon",
     "sphinx.ext.intersphinx",
@@ -33,7 +34,7 @@ extensions = [
 
 source_suffix = {".md": "markdown", ".rst": "restructuredtext"}
 templates_path = ["_templates"]
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "api/reference/modules.rst"]
 
 myst_enable_extensions = ["colon_fence", "deflist"]
 myst_fence_as_directive = ["mermaid"]
@@ -47,15 +48,32 @@ python_use_unqualified_type_names = True
 autodoc_preserve_defaults = True
 
 
-def _model_target(name: str) -> str:
-    """Where ``fireman.model.<name>`` is documented: the package, or for a type alias its own module."""
-    obj = getattr(fireman.model, name)
-    module = obj.__module__ if isinstance(obj, TypeAliasType) else "fireman.model"
-    return f"{module}.{name}"
+# Fills api/reference/ at build time, one page per module; nothing there is written by hand.
+# The commands have their own pages under cli/.
+apidoc_modules = [
+    {
+        "path": "../../src/fireman",
+        "destination": "api/reference",
+        "exclude_patterns": ["**/migrations/**", "**/command/**", "**/main.py"],
+        "separate_modules": True,
+        "module_first": True,
+        "automodule_options": {"members", "show-inheritance"},
+    }
+]
+
+
+def _defined_at(target: str) -> str:
+    """Where the object behind a dotted name is defined: ``fireman.load.Source`` is ``fireman.load.source.Source``."""
+    module, _, name = target.rpartition(".")
+    try:
+        obj = getattr(import_module(module), name)
+    except (ImportError, AttributeError, ValueError):
+        return target
+    return f"{getattr(obj, '__module__', module)}.{name}"
 
 
 autodoc_type_aliases = {
-    **{f"m.{name}": _model_target(name) for name in fireman.model.__all__},
+    **{f"m.{name}": _defined_at(f"fireman.model.{name}") for name in fireman.model.__all__},
     "TrafficRule": "fireman.core.compiled.TrafficRule",
 }
 autodoc_typehints = "description"
@@ -64,6 +82,7 @@ autodoc_member_order = "bysource"
 autodoc_default_options = {
     "members": True,
     "no-value": True,
+    "ignore-module-all": True,
     "exclude-members": "model_config, model_fields, model_computed_fields, model_post_init",
 }
 napoleon_google_docstring = True
@@ -114,8 +133,8 @@ def _clean_signature(
     return None
 
 
-def _resolve_model_target(app: Sphinx, env: BuildEnvironment, node: pending_xref, contnode: Element) -> Element | None:
-    """Link ``fireman.model.<module>.X`` to ``fireman.model.X``, where the package documents what it exports.
+def _resolve_reexport(app: Sphinx, env: BuildEnvironment, node: pending_xref, contnode: Element) -> Element | None:
+    """Link a re-exported name, such as ``fireman.model.Rule``, to the module that defines it.
 
     A hint Sphinx could not evaluate (napoleon attributes, a ``TYPE_CHECKING`` import) stays a raw ``m.X``;
     it goes through ``autodoc_type_aliases`` and shows as ``X``.
@@ -124,8 +143,8 @@ def _resolve_model_target(app: Sphinx, env: BuildEnvironment, node: pending_xref
     if target in autodoc_type_aliases:
         target = autodoc_type_aliases[target]
         contnode = inline("", target.rsplit(".", 1)[1])
-    elif target.startswith("fireman.model.") and target.count(".") >= 3:
-        target = f"fireman.model.{target.rsplit('.', 1)[1]}"
+    elif target.startswith("fireman."):
+        target = _defined_at(target)
     else:
         return None
     return env.get_domain("py").resolve_xref(
@@ -152,5 +171,5 @@ def setup(app: Sphinx) -> None:
     """Hook up the rules above."""
     app.connect("autodoc-skip-member", _skip_namedtuple_fields)
     app.connect("autodoc-process-signature", _clean_signature)
-    app.connect("missing-reference", _resolve_model_target)
+    app.connect("missing-reference", _resolve_reexport)
     app.connect("build-finished", _write_sitemap)

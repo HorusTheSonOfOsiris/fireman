@@ -21,6 +21,7 @@ from fireman.util.validators import GLOBAL
 logger = structlog.get_logger()
 
 type ResourceNameT = Literal["addresses", "fqdns", "services", "groups", "rules"]
+"""What a resource yields: one kind of object, or rules."""
 
 
 class Extracted(NamedTuple):
