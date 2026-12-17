@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import functools
+from collections import Counter, defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,7 +21,7 @@ from fireman.command.workspace import open_workspace, workspace_option
 from fireman.core.compiled import TrafficRule
 from fireman.core.compiler import compile_inventory
 from fireman.load import DuplicateKeyError, NestingError, load_yaml
-from fireman.report import ReportT, to_json, to_yaml
+from fireman.report import ReportT, hop_label, to_json, to_yaml
 from fireman.store import Store
 from fireman.util.errors import error_message
 from fireman.util.validators import ANY
@@ -29,7 +30,7 @@ if TYPE_CHECKING:
     from rich.table import Table
 
     from fireman.bdd import BDD
-    from fireman.core.compiled import CompiledPolicy
+    from fireman.core.compiler import CompiledInventory
     from fireman.model.types import ActionT
 
 logger = structlog.get_logger()
@@ -59,8 +60,9 @@ class Query:
     """What the user asked for, as typed on the command line."""
 
     workspace: str
-    firewall: str
-    policy: str
+    firewall: str | None
+    policy: str | None
+    path: tuple[str, ...]
     action: ActionT | None
     src: tuple[str, ...]
     dst: tuple[str, ...]
@@ -82,33 +84,23 @@ class Item(NamedTuple):
     rule: TrafficRule
 
 
-def request_options(command: Callable[..., None]) -> Callable[..., None]:
-    """Add the shared options and pass them to ``command`` as ``make_bdd`` and ``query``."""
+class Loaded(NamedTuple):
+    """What a command needs to answer its requests.
 
-    def wrapper(
-        make_bdd: Callable[[], BDD],
-        *,
-        firewall: str,
-        policy: str,
-        action: ActionT | None,
-        src: tuple[str, ...],
-        dst: tuple[str, ...],
-        service: tuple[str, ...],
-        src_ports: tuple[tuple[int, int], ...],
-        requests: Path | None,
-        workspace: str,
-        **rest: object,
-    ) -> None:
-        typed = tuple(
-            (flag, args if isinstance(args, tuple) else (args,))
-            for flag in _ENTRIES
-            for args in cast("tuple[tuple[int, ...] | int, ...]", rest.pop(flag.replace("-", "_")))
-        )
-        query = Query(workspace, firewall, policy, action, src, dst, service, typed, src_ports, requests)
-        command(make_bdd, query=query, **rest)
+    Attributes:
+        compiled: The chosen policies, compiled together.
+        hops: Their ``(firewall, policy)`` keys in path order; just one without ``--path``.
+        items: The requests.
+    """
 
-    functools.update_wrapper(wrapper, command)
-    options = (
+    compiled: CompiledInventory
+    hops: tuple[tuple[str, str], ...]
+    items: tuple[Item, ...]
+
+
+def _options(*, path: bool) -> tuple[Callable[[Callable[..., None]], Callable[..., None]], ...]:
+    """The shared options, last one first as click applies them."""
+    return (
         click.option(
             "--format", "fmt", type=click.Choice(["table", "json", "yaml"]), default="table", show_default=True
         ),
@@ -144,12 +136,65 @@ def request_options(command: Callable[..., None]) -> Callable[..., None]:
         click.option(
             "--action", type=click.Choice(["accept", "deny"]), help="Action wanted; a request's own action wins."
         ),
-        click.option("--policy", required=True, metavar="P", help="Policy to check against."),
-        click.option("--firewall", required=True, metavar="FW", help="Firewall that owns the policy."),
+        *(
+            [
+                click.option(
+                    "--path",
+                    "hops",
+                    multiple=True,
+                    metavar="FW::P",
+                    help="Check a path instead: one FIREWALL::POLICY per hop, in order; repeatable.",
+                )
+            ]
+            if path
+            else []
+        ),
+        click.option("--policy", required=not path, metavar="P", help="Policy to check against."),
+        click.option("--firewall", required=not path, metavar="FW", help="Firewall that owns the policy."),
     )
-    for option in options:
-        wrapper = option(wrapper)
-    return workspace_option(click.pass_obj(wrapper))
+
+
+def request_options(*, path: bool = False) -> Callable[[Callable[..., None]], Callable[..., None]]:
+    """Add the shared options and pass them to the command as ``make_bdd`` and ``query``.
+
+    Args:
+        path: Also take ``--path``, in place of ``--firewall`` and ``--policy``.
+    """
+
+    def decorator(command: Callable[..., None]) -> Callable[..., None]:
+        def wrapper(
+            make_bdd: Callable[[], BDD],
+            *,
+            firewall: str | None,
+            policy: str | None,
+            action: ActionT | None,
+            src: tuple[str, ...],
+            dst: tuple[str, ...],
+            service: tuple[str, ...],
+            src_ports: tuple[tuple[int, int], ...],
+            requests: Path | None,
+            workspace: str,
+            hops: tuple[str, ...] = (),
+            **rest: object,
+        ) -> None:
+            typed = tuple(
+                (flag, args if isinstance(args, tuple) else (args,))
+                for flag in _ENTRIES
+                for args in cast("tuple[tuple[int, ...] | int, ...]", rest.pop(flag.replace("-", "_")))
+            )
+            if hops and (firewall is not None or policy is not None):
+                raise click.UsageError("--path cannot be combined with --firewall or --policy")
+            if not hops and (firewall is None or policy is None):
+                raise click.UsageError("give --firewall and --policy, or --path")
+            query = Query(workspace, firewall, policy, hops, action, src, dst, service, typed, src_ports, requests)
+            command(make_bdd, query=query, **rest)
+
+        decorated: Callable[..., None] = functools.update_wrapper(wrapper, command)
+        for option in _options(path=path):
+            decorated = option(decorated)
+        return workspace_option(click.pass_obj(decorated))
+
+    return decorator
 
 
 def emit(report: ReportT, fmt: str, table: Callable[[], Table]) -> None:
@@ -263,8 +308,43 @@ def _read_requests(query: Query, problems: list[str]) -> tuple[m.PlaceRequest, .
     return ()
 
 
-def load_requests(make_bdd: Callable[[], BDD], query: Query) -> tuple[CompiledPolicy, tuple[Item, ...]]:
-    """Compile the one policy and turn every request into a rule against it.
+def _policies(query: Query, inventory: m.Inventory, problems: list[str]) -> list[tuple[m.Firewall, m.Policy]]:
+    """The chosen policies in path order; a bad choice is added to ``problems``."""
+    if not query.path:
+        firewall = next((f for f in inventory.firewalls if f.name == query.firewall), None)
+        policy = next((p for p in firewall.policies if p.name == query.policy), None) if firewall else None
+        if firewall is None:
+            problems.append(f"unknown firewall {query.firewall!r}")
+        elif policy is None:
+            problems.append(f"firewall {query.firewall!r} has no policy {query.policy!r}")
+        else:
+            return [(firewall, policy)]
+        return []
+    # Names may hold ``::`` too, so whole labels are compared and nothing is split.
+    labels: dict[str, list[tuple[m.Firewall, m.Policy]]] = defaultdict(list)
+    for firewall in inventory.firewalls:
+        for policy in firewall.policies:
+            labels[hop_label(firewall.name, policy.name)].append((firewall, policy))
+    named = "" if query.workspace == "default" else f" --name {query.workspace}"
+    chosen: list[tuple[m.Firewall, m.Policy]] = []
+    for value, times in Counter(query.path).items():
+        found = labels.get(value, [])
+        if times > 1:
+            problems.append(f"--path {value!r}: duplicate value")
+        if len(found) == 1:
+            chosen.append(found[0])
+        elif found:
+            owners = ", ".join(f"policy {policy.name!r} of firewall {firewall.name!r}" for firewall, policy in found)
+            problems.append(f"--path {value!r}: could be {owners}; rename one")
+        else:
+            problems.append(
+                f"--path {value!r}: no such policy; write FIREWALL::POLICY, see `fireman list policies{named}`"
+            )
+    return chosen
+
+
+def load_requests(make_bdd: Callable[[], BDD], query: Query) -> Loaded:
+    """Compile the chosen policies and turn every request into a rule against them.
 
     Raises:
         click.UsageError: If anything about the input is wrong; all problems are listed together.
@@ -272,25 +352,30 @@ def load_requests(make_bdd: Callable[[], BDD], query: Query) -> tuple[CompiledPo
     inventory = open_workspace(Store(), query.workspace)
     problems: list[str] = []
     requests = _read_requests(query, problems)
-    firewall = next((f for f in inventory.firewalls if f.name == query.firewall), None)
-    policy = next((p for p in firewall.policies if p.name == query.policy), None) if firewall else None
-    if firewall is None:
-        problems.append(f"unknown firewall {query.firewall!r}")
-    elif policy is None:
-        problems.append(f"firewall {query.firewall!r} has no policy {query.policy!r}")
+    before = len(problems)
+    chosen = _policies(query, inventory, problems)
+    bad_choice = len(problems) > before
     actions = [r.action or query.action for r in requests]
     hint = "set it in the request or pass --action" if query.requests is not None else "give accept or deny"
     problems.extend(f"{_where(query, i, 'action')}: missing; {hint}" for i, a in enumerate(actions) if a is None)
-    if firewall is None or policy is None or (problems and not requests):
+    if bad_choice or (problems and not requests):
         raise click.UsageError("\n".join(problems))
     logger.debug("requests read", workspace=query.workspace, requests=len(requests), problems=len(problems))
-    only = m.Inventory(objects=inventory.objects, firewalls=(firewall.model_copy(update={"policies": (policy,)}),))
+    hops = tuple((firewall.name, policy.name) for firewall, policy in chosen)
+    firewalls = {firewall.name: firewall for firewall, _ in chosen}
+    only = m.Inventory(
+        objects=inventory.objects,
+        firewalls=tuple(
+            owner.model_copy(update={"policies": tuple(p for fw, p in chosen if fw.name == name)})
+            for name, owner in firewalls.items()
+        ),
+    )
     compiled = compile_inventory(only, make_bdd())
-    logger.info("request policy compiled", firewall=firewall.name, policy=policy.name, rules=len(policy.rules))
+    logger.info("request policies compiled", path=hops, rules=sum(len(policy.rules) for _, policy in chosen))
     items: list[Item] = []
     for index, (request, action) in enumerate(zip(requests, actions, strict=True)):
         try:
-            traffic = compiled.request(firewall.name, request.sources, request.destinations, request.services)
+            traffic = compiled.path_request(firewalls, request.sources, request.destinations, request.services)
         except ValueError as exc:
             # Each line reads ``field: message``.
             for line in str(exc).splitlines():
@@ -308,4 +393,4 @@ def load_requests(make_bdd: Callable[[], BDD], query: Query) -> tuple[CompiledPo
             items.append(Item(request.name, TrafficRule(action, traffic)))
     if problems:
         raise click.UsageError("\n".join(problems))
-    return compiled.policies[(firewall.name, policy.name)], tuple(items)
+    return Loaded(compiled, hops, tuple(items))

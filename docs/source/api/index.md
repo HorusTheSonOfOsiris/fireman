@@ -106,6 +106,8 @@ classDiagram
         policies: (firewall, policy) to CompiledPolicy
         rules: (firewall, policy) to Rule[]
         request(firewall, sources, destinations, services) TrafficSet
+        path_request(firewalls, sources, destinations, services) TrafficSet
+        path_coverage(hops, rule) PathCoverage
     }
     class CompiledPolicy {
         bdd: BDDManager
@@ -191,15 +193,15 @@ from fireman.model import Finding, Inventory, Placement, Rule  # the data models
 : Plain data: the input models (`Inventory`, `Firewall`, `Policy`,
   `Rule`, the objects and groups, `PlaceRequest`), the results
   (`Finding`, `Anomaly`, `RuleId`, `Placement`, `Insert`, `Widen`,
-  `Decision`, `Coverage`, `PolicyFindings`, `Classification`, `PlacedRequest`,
-  `CoveredRequest`), `Problem`, `Usage` and `NameUsage`, and
+  `Decision`, `Coverage`, `PathCoverage`, `Hop`, `PolicyFindings`, `Classification`,
+  `PlacedRequest`, `CoveredRequest`, `CoveredPath`), `Problem`, `Usage` and `NameUsage`, and
   `TrafficSet`. The input and result models are frozen pydantic models, so
   they compare by value, hash, and dump to JSON. `Usage` and `TrafficSet` are
   frozen pydantic dataclasses; `TrafficSet` holds a BDD, so it does not dump.
 
 **`fireman.report`**
 : `to_json`, `to_yaml`, and the rich tables `to_table`, `to_usage_table`,
-  `to_place_table` and `to_covered_table`.
+  `to_place_table`, `to_covered_table` and `to_path_table`.
 
 **`fireman.bdd`**
 : `FormattedTraffic`, the row type of `TrafficSet.rows`, `Decision.traffic`

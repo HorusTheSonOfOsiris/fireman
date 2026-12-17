@@ -7,10 +7,10 @@ from fireman.model.fqdn_object import FqdnObject
 from fireman.model.group import AddressGroup, GroupT, ServiceGroup
 from fireman.model.inventory import Firewall, Inventory, Objects
 from fireman.model.place_request import PlaceRequest
-from fireman.model.placement import Coverage, Decision, Insert, OptionT, Placement, Widen
+from fireman.model.placement import Coverage, Decision, Hop, Insert, OptionT, PathCoverage, Placement, Widen
 from fireman.model.policy import Policy
 from fireman.model.problem import Problem
-from fireman.model.results import Classification, CoveredRequest, PlacedRequest, PolicyFindings
+from fireman.model.results import Classification, CoveredPath, CoveredRequest, PlacedRequest, PolicyFindings
 from fireman.model.rule import Rule
 from fireman.model.rule_id import RuleId
 from fireman.model.service_object import IcmpEntry, PortEntry, ProtocolEntry, ServiceEntryT, ServiceObject, ServiceRefT
@@ -23,6 +23,7 @@ __all__ = (
     "Anomaly",
     "Classification",
     "Coverage",
+    "CoveredPath",
     "CoveredRequest",
     "Decision",
     "Finding",
@@ -30,6 +31,7 @@ __all__ = (
     "FqdnObject",
     "GroupT",
     "GroupUse",
+    "Hop",
     "IcmpEntry",
     "Insert",
     "Inventory",
@@ -37,6 +39,7 @@ __all__ = (
     "NameUsage",
     "Objects",
     "OptionT",
+    "PathCoverage",
     "PlaceRequest",
     "PlacedRequest",
     "Placement",

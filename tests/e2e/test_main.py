@@ -794,3 +794,158 @@ def test_covered_with_an_accepting_policy(cli_runner: CliRunner, tmp_path: Path)
     assert bad.exit_code == 1
     [missing] = json.loads(bad.output)[0]["coverage"]["missing"]
     assert missing["rule"] == {"order_id": None, "name": None}  # the default action decides
+
+
+PATH_YAML = """\
+addresses:
+  - {name: lan, values: [10.0.0.0/8]}
+  - {name: web, values: [192.168.0.1]}
+firewalls:
+  - name: edge
+    policies:
+      - name: inbound
+        default_action: accept
+        rules:
+          - {order_id: 1, name: no-ssh, action: deny, sources: [lan], destinations: [any], services: [ssh]}
+      - {name: unused}
+  - name: core
+    addresses:
+      - {name: web, values: [192.168.0.2]}
+    policies:
+      - name: transit
+        default_action: accept
+        rules:
+          - {order_id: 1, name: no-http, action: deny, sources: [any], destinations: [any], services: [http]}
+services:
+  - {name: ssh, entries: [{protocol: 6, ports: [22, 22]}]}
+  - {name: http, entries: [{protocol: 6, ports: [80, 80]}]}
+"""
+PATH = ["covered", "--path", "edge::inbound", "--path", "core::transit"]
+
+
+def test_covered_path(cli_runner: CliRunner, tmp_path: Path):
+    """The exit code and the last row answer for the whole path, and each hop keeps its own row."""
+    _load(cli_runner, tmp_path, PATH_YAML)
+    flow = ["--src", "lan", "--dst", "any"]
+    ok = cli_runner.invoke(cli, [*PATH, *flow, "--action", "accept", "--tcp", "443"])
+    assert ok.exit_code == 0, ok.output
+
+    half = [*PATH, *flow, "--tcp", "22", "--tcp", "80", "--format", "json"]
+    denied = cli_runner.invoke(cli, [*half, "--action", "deny"])
+    assert denied.exit_code == 0, denied.output
+    [entry] = json.loads(denied.output)
+    assert entry["coverage"]["covered"] is True
+    assert entry["coverage"]["left"] == []
+    assert [(h["firewall"], h["policy"], h["coverage"]["covered"]) for h in entry["coverage"]["hops"]] == [
+        ("edge", "inbound", False),
+        ("core", "transit", False),
+    ]
+
+    accepted = cli_runner.invoke(cli, [*half, "--action", "accept"])
+    assert accepted.exit_code == 1
+    [entry] = json.loads(accepted.output)
+    assert entry["coverage"]["left"][0]["services"] == ["tcp 22", "tcp 80"]
+    blockers = [h["coverage"]["missing"][0]["rule"]["name"] for h in entry["coverage"]["hops"]]
+    assert blockers == ["no-ssh", "no-http"]
+
+
+def test_covered_path_table(cli_runner: CliRunner, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Each hop shows its own answer and rules; the last row shows the path's answer and what is left."""
+    monkeypatch.setenv("COLUMNS", "160")
+    _load(cli_runner, tmp_path, PATH_YAML)
+
+    def rows(action: str) -> list[list[str]]:
+        flow = ["--src", "lan", "--dst", "192.168.0.1", "--tcp", "22", "--tcp", "443", "--action", action]
+        lines = cli_runner.invoke(cli, [*PATH, *flow]).output.splitlines()
+        return [[cell.strip() for cell in line.split("│")[1:-1]] for line in lines if line.startswith("│")]
+
+    def traffic(*ports: int) -> str:
+        return f"10.0.0.0/8 > 192.168.0.1/32 : {', '.join(f'tcp {port}' for port in ports)}"
+
+    assert rows("accept") == [
+        ["#1", "accept", "edge::inbound", "no", "default action", "no-ssh (order_id 1)"],
+        ["", "", "", "", traffic(443), traffic(22)],
+        ["", "", "core::transit", "yes", "default action", ""],
+        ["", "", "", "", traffic(22, 443), ""],
+        ["", "", "end to end", "no", "", traffic(22)],
+    ]
+    assert rows("deny")[-1] == ["", "", "end to end", "no", "", traffic(443)]
+
+
+def test_covered_path_with_requests_file(cli_runner: CliRunner, tmp_path: Path):
+    """Each request gets its own answer, and a name that differs between hops is blamed on its request."""
+    _load(cli_runner, tmp_path, PATH_YAML)
+    f = tmp_path / "r.yaml"
+    f.write_text(
+        "- {name: ok, sources: [lan], destinations: [192.168.0.1], services: [{protocol: 6, ports: [443, 443]}]}\n"
+        "- {name: ssh, sources: [lan], destinations: [192.168.0.1], services: [ssh]}\n",
+        encoding="utf-8",
+    )
+    args = [*PATH, "--requests", str(f), "--action", "accept", "--format", "json"]
+    result = cli_runner.invoke(cli, args)
+    assert result.exit_code == 1
+    assert [(e["name"], e["coverage"]["covered"]) for e in json.loads(result.output)] == [("ok", True), ("ssh", False)]
+
+    f.write_text("- {sources: [lan], destinations: [web], services: [ssh]}\n", encoding="utf-8")
+    result = cli_runner.invoke(cli, args)
+    assert result.exit_code == 2
+    assert "requests[0].destinations: 'web' on 'edge' is not the same as on 'core'" in result.output
+
+
+@pytest.mark.parametrize(
+    ("scope", "message"),
+    [
+        (
+            ["--path", "edge:inbound", "--path", "core::transit", "--path", "core::transit", "--path", ""],
+            "Error: --path 'edge:inbound': no such policy; write FIREWALL::POLICY, see `fireman list policies`\n"
+            "--path 'core::transit': duplicate value\n"
+            "--path '': no such policy; write FIREWALL::POLICY, see `fireman list policies`\n",
+        ),
+        (["--path", "edge::inbound", "--policy", "inbound"], "--path cannot be combined"),
+        (["--path", "edge::inbound", "--firewall", ""], "--path cannot be combined"),
+        (["--policy", "inbound"], "give --firewall and --policy, or --path"),
+        ([], "give --firewall and --policy, or --path"),
+    ],
+)
+def test_covered_path_input_errors(cli_runner: CliRunner, tmp_path: Path, scope: list[str], message: str):
+    _load(cli_runner, tmp_path, PATH_YAML)
+    result = cli_runner.invoke(
+        cli, ["covered", *scope, "--src", "any", "--dst", "any", "--tcp", "22", "--action", "accept"]
+    )
+    assert result.exit_code == 2
+    assert message in result.output
+
+
+def test_path_label_that_fits_two_policies(cli_runner: CliRunner, tmp_path: Path):
+    """Names may hold ``::``; a label two policies share is refused, one that only looks odd is fine."""
+    text = (
+        "firewalls:\n"
+        "  - {name: a, policies: [{name: 'b::c'}, {name: 'x::y'}]}\n"
+        "  - {name: 'a::b', policies: [{name: c}]}\n"
+    )
+    _load(cli_runner, tmp_path, text)
+    flow = ["--src", "any", "--dst", "any", "--service", "any", "--action", "deny"]
+    both = cli_runner.invoke(cli, ["covered", "--path", "a::b::c", *flow])
+    assert both.exit_code == 2
+    assert "could be policy 'b::c' of firewall 'a', policy 'c' of firewall 'a::b'" in both.output
+    assert cli_runner.invoke(cli, ["covered", "--path", "a::x::y", *flow]).exit_code == 0
+
+
+def test_path_through_two_policies_of_one_firewall(cli_runner: CliRunner, tmp_path: Path):
+    """Both policies of the firewall are compiled, and an empty one denies by default."""
+    _load(cli_runner, tmp_path, PATH_YAML)
+    args = ["covered", "--path", "edge::unused", "--path", "edge::inbound", "--src", "any", "--dst", "any"]
+    result = cli_runner.invoke(cli, [*args, "--tcp", "443", "--action", "accept", "--format", "json"])
+    assert result.exit_code == 1
+    [entry] = json.loads(result.output)
+    assert [h["coverage"]["covered"] for h in entry["coverage"]["hops"]] == [False, True]
+
+
+def test_place_still_needs_one_policy(cli_runner: CliRunner, tmp_path: Path):
+    """``place`` has no ``--path``, so it keeps both options required."""
+    _load(cli_runner, tmp_path, PATH_YAML)
+    flow = ["--src", "any", "--dst", "any", "--tcp", "22", "--action", "accept"]
+    missing = cli_runner.invoke(cli, ["place", "--firewall", "edge", *flow])
+    assert missing.exit_code == 2
+    assert "Missing option '--policy'" in missing.output
+    assert cli_runner.invoke(cli, ["place", "--path", "edge::inbound", *flow]).exit_code == 2

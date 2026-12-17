@@ -238,6 +238,96 @@ class CompiledInventory:
             raise ValueError("\n".join(problems))
         return src & dst & svc
 
+    def path_request(
+        self,
+        firewalls: Iterable[str],
+        sources: Iterable[str],
+        destinations: Iterable[str],
+        services: Iterable[m.ServiceRefT],
+    ) -> m.TrafficSet:
+        """Like :meth:`request`, for a request that crosses several firewalls.
+
+        Each value must mean the same traffic on every firewall, since a firewall's own
+        objects can give a name another meaning.
+
+        Args:
+            firewalls: Firewalls on the path; repeats are fine.
+            sources: Source names or address literals.
+            destinations: Destination names or address literals.
+            services: Service names or entries.
+
+        Returns:
+            The requested traffic.
+
+        Raises:
+            KeyError: If a firewall is unknown.
+            ValueError: If there are no firewalls, or any value is unknown, has the wrong kind or
+                differs between firewalls. One line per problem, led by its field.
+        """
+        names = tuple(dict.fromkeys(firewalls))
+        if not names:
+            raise ValueError("a path needs at least one firewall")
+        if unknown := [name for name in names if name not in self.resolver.defined]:
+            raise KeyError(unknown[0])
+        sources, destinations, services = tuple(sources), tuple(destinations), tuple(services)
+        free = (ANY,)
+        # Each value on its own, so a problem can name it.
+        alone: list[tuple[str, m.ServiceRefT, tuple[Iterable[str], Iterable[str], Iterable[m.ServiceRefT]]]] = [
+            *(("sources", value, ((value,), free, free)) for value in sources),
+            *(("destinations", value, (free, (value,), free)) for value in destinations),
+            *(("services", value, (free, free, (value,))) for value in services),
+        ]
+        problems: list[str] = []
+        for label, value, lists in alone:
+            found: dict[str, m.TrafficSet] = {}
+            failed: dict[str, list[str]] = defaultdict(list)
+            for name in names:
+                try:
+                    found[name] = self.request(name, *lists)
+                except ValueError as exc:
+                    failed[str(exc)].append(name)
+            for message, where in failed.items():
+                on = "" if len(where) == len(names) else f" on {', '.join(map(repr, where))}"
+                problems.append(f"{message}{on}")
+            first = next(iter(found), None)
+            if first is not None and (differ := [name for name in found if found[name] != found[first]]):
+                problems.append(f"{label}: {value!r} on {first!r} is not the same as on {', '.join(map(repr, differ))}")
+        if problems:
+            raise ValueError("\n".join(problems))
+        return self.request(names[0], sources, destinations, services)
+
+    def path_coverage(self, hops: Iterable[tuple[str, str]], rule: TrafficRule) -> m.PathCoverage:
+        """Check whether a path of policies gives ``rule``'s traffic its action end to end.
+
+        Every hop is checked against the whole request, even when an earlier one blocks it, so one
+        answer shows everything in the way. Addresses are taken to stay the same along the path (no NAT).
+
+        Args:
+            hops: ``(firewall, policy)`` pairs in path order.
+            rule: The request, built in :attr:`bdd`; see :meth:`path_request`.
+
+        Returns:
+            The answer for the path and for each hop.
+
+        Raises:
+            KeyError: If a hop is unknown.
+            ValueError: If there are no hops.
+        """
+        path = [(key, self.policies[key]) for key in hops]
+        if not path:
+            raise ValueError("a path needs at least one hop")
+        combine = m.TrafficSet.intersection if rule.action == "accept" else m.TrafficSet.union
+        left = rule.traffic - reduce(combine, (policy.decided(rule.action) for _, policy in path))
+        return m.PathCoverage(
+            action=rule.action,
+            covered=left.is_empty,
+            hops=tuple(
+                m.Hop(firewall=firewall, policy=name, coverage=policy.coverage(rule))
+                for (firewall, name), policy in path
+            ),
+            left=left.rows,
+        )
+
 
 def compile_inventory(inventory: m.Inventory, bdd: BDD) -> CompiledInventory:
     """Resolve an inventory into catalogs and one compiled policy per firewall policy.

@@ -1,4 +1,4 @@
-"""Ask where new traffic fits in edge/inbound: placement, coverage and a table of requests."""
+"""Ask where new traffic fits in edge/inbound: placement, coverage, a path and a table of requests."""
 
 from pathlib import Path
 
@@ -65,6 +65,15 @@ for decision in coverage.missing:
     click.echo(f"  missing, decided by {report.label(decision.rule)}: {flows(decision.traffic)}")
 admin_ssh = TrafficRule("accept", compiled.request("edge", ["lan"], ["dmz-hosts"], ["ssh"]))
 click.echo(f"ssh from lan to dmz-hosts covered: {inbound.is_covered(admin_ssh)}")
+
+click.echo("== along a path")
+both = Pipeline().run(file_source(Path("estate.yaml")), file_source(Path("core.yaml")), bdd=bdd)
+hops = [("core", "from-lan"), ("edge", "outbound")]
+web = both.path_request([firewall for firewall, _ in hops], ["lan"], ["partner-api"], ["web"])
+path = both.path_coverage(hops, TrafficRule("accept", web))
+for hop in path.hops:
+    click.echo(f"  {report.hop_label(hop.firewall, hop.policy)} covered: {hop.coverage.covered}")
+click.echo(f"  end to end covered: {path.covered}, left {flows(path.left)}")
 
 click.echo("== bad requests")
 try:

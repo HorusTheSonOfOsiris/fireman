@@ -20,7 +20,10 @@ EXPECTED = {
         ': {"protocol":6,"ports":[443,443]}\n',
     ),
     "classify_cache.py": ("second run: cached edge/inbound, edge/outbound, branch/outbound;",),
-    "placement.py": ("  option: widen block-abusers (order_id 10); overrides allow-web (order_id 20); left nothing",),
+    "placement.py": (
+        "  option: widen block-abusers (order_id 10); overrides allow-web (order_id 20); left nothing",
+        "  end to end covered: False, left 10.1.0.0/16 > 203.0.113.50/32 : tcp 80",
+    ),
     "traffic_sets.py": ("  order_id 30 shadowed, related ['no-ssh (order_id 10)']",),
     "usage_reports.py": ("  rule edge/outbound/allow-updates via dmz-hosts", '    "cached": false\n'),
 }
@@ -32,7 +35,7 @@ def test_every_script_is_checked():
 
 @pytest.mark.parametrize("script", sorted(EXPECTED))
 def test_script(script: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]):
-    for name in ("estate.yaml", "requests.yaml", "api/branch.json"):
+    for name in ("estate.yaml", "core.yaml", "requests.yaml", "api/branch.json"):
         shutil.copy(EXAMPLES / name, tmp_path)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("COLUMNS", "120")

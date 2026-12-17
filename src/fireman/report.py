@@ -19,6 +19,7 @@ type ReportT = (
     | m.NameUsage
     | tuple[m.PlacedRequest, ...]
     | tuple[m.CoveredRequest, ...]
+    | tuple[m.CoveredPath, ...]
     | tuple[m.Problem, ...]
 )
 """What the commands print: findings, one name's usage, placed requests, coverage or load problems."""
@@ -225,6 +226,11 @@ def _label(order_id: int, name: str | None) -> str:
     return f"order_id {order_id}" if name is None else f"{name} (order_id {order_id})"
 
 
+def hop_label(firewall: str, policy: str) -> str:
+    """Name a policy the way ``--path`` takes it: ``edge::inbound``."""
+    return f"{firewall}::{policy}"
+
+
 def to_place_table(report: tuple[m.PlacedRequest, ...]) -> Table:
     """Placements as a rich table, one row per request and option, best first.
 
@@ -273,4 +279,30 @@ def to_covered_table(report: tuple[m.CoveredRequest, ...]) -> Table:
             _decisions(c.missing),
         )
         table.add_row(*map(_text, cells))
+    return table
+
+
+def to_path_table(report: tuple[m.CoveredPath, ...]) -> Table:
+    """Coverage along a path as a rich table: a row per hop, then one for the path, end to end.
+
+    Missing shows each rule over its traffic for a hop, and the traffic left over for the path.
+    """
+    table = Table(
+        "Request", "Action", "Hop", "Covered", "Decided by", "Missing", title="Path coverage", show_lines=True
+    )
+    for index, entry in enumerate(report, 1):
+        path = entry.coverage
+        head = (entry.name or f"#{index}", path.action)
+        for hop in path.hops:
+            cells = (
+                *head,
+                hop_label(hop.firewall, hop.policy),
+                "yes" if hop.coverage.covered else "no",
+                _decisions(hop.coverage.granted),
+                _decisions(hop.coverage.missing),
+            )
+            table.add_row(*map(_text, cells))
+            head = ("", "")
+        total = ("", "", "end to end", "yes" if path.covered else "no", "", _traffic(path.left))
+        table.add_row(*(_text(cell, "bold") for cell in total))
     return table

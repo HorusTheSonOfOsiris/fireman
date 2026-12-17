@@ -1,0 +1,27 @@
+# A second firewall, `core`, between the LAN and `edge`. Load it next to
+# estate.yaml, whose objects it uses, to check traffic that crosses both.
+
+firewalls:
+  - name: core
+    policies:
+      - name: from-lan
+        rules:
+          - order_id: 10
+            name: allow-dns
+            action: accept
+            sources: [lan]
+            destinations: [any]
+            services: [dns]
+          - order_id: 20
+            name: allow-https
+            action: accept
+            sources: [lan]
+            destinations: [any]
+            services:
+              - {protocol: 6, ports: [443, 443]}
+          - order_id: 30
+            name: allow-ssh
+            action: accept
+            sources: [lan]
+            destinations: [any]
+            services: [ssh]

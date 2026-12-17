@@ -2,6 +2,8 @@
 
 The compiler and the compiled policy. The analyses `classify`, `place`,
 `coverage` and `is_covered` are methods of {py:class}`~fireman.core.compiled.CompiledPolicy`.
+`path_coverage`, which checks several policies, is a method of
+{py:class}`~fireman.core.compiler.CompiledInventory`.
 
 ## fireman.core.compiler
 

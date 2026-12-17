@@ -5,7 +5,7 @@ from __future__ import annotations
 from pydantic import BaseModel, ConfigDict
 
 from fireman.model.finding import Finding
-from fireman.model.placement import Coverage, Placement
+from fireman.model.placement import Coverage, PathCoverage, Placement
 
 
 class PolicyFindings(BaseModel):
@@ -67,3 +67,17 @@ class CoveredRequest(BaseModel):
 
     name: str | None
     coverage: Coverage
+
+
+class CoveredPath(BaseModel):
+    """One request and whether a path of policies gives it its action end to end.
+
+    Attributes:
+        name: The request's name; ``None`` if it has none.
+        coverage: Whether it is covered end to end, and what each hop does with it.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    name: str | None
+    coverage: PathCoverage
