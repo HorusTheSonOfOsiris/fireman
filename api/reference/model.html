@@ -145,6 +145,11 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#fireman.model.Coverage.missing"><code class="docutils literal notranslate"><span class="pre">Coverage.missing</span></code></a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#fireman.model.CoveredPath"><code class="docutils literal notranslate"><span class="pre">CoveredPath</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.model.CoveredPath.name"><code class="docutils literal notranslate"><span class="pre">CoveredPath.name</span></code></a></li>
+<li><a class="reference internal" href="#fireman.model.CoveredPath.coverage"><code class="docutils literal notranslate"><span class="pre">CoveredPath.coverage</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#fireman.model.CoveredRequest"><code class="docutils literal notranslate"><span class="pre">CoveredRequest</span></code></a><ul>
 <li><a class="reference internal" href="#fireman.model.CoveredRequest.name"><code class="docutils literal notranslate"><span class="pre">CoveredRequest.name</span></code></a></li>
 <li><a class="reference internal" href="#fireman.model.CoveredRequest.coverage"><code class="docutils literal notranslate"><span class="pre">CoveredRequest.coverage</span></code></a></li>
@@ -179,6 +184,12 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#fireman.model.GroupUse.scope"><code class="docutils literal notranslate"><span class="pre">GroupUse.scope</span></code></a></li>
 <li><a class="reference internal" href="#fireman.model.GroupUse.name"><code class="docutils literal notranslate"><span class="pre">GroupUse.name</span></code></a></li>
 <li><a class="reference internal" href="#fireman.model.GroupUse.via"><code class="docutils literal notranslate"><span class="pre">GroupUse.via</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fireman.model.Hop"><code class="docutils literal notranslate"><span class="pre">Hop</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.model.Hop.firewall"><code class="docutils literal notranslate"><span class="pre">Hop.firewall</span></code></a></li>
+<li><a class="reference internal" href="#fireman.model.Hop.policy"><code class="docutils literal notranslate"><span class="pre">Hop.policy</span></code></a></li>
+<li><a class="reference internal" href="#fireman.model.Hop.coverage"><code class="docutils literal notranslate"><span class="pre">Hop.coverage</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#fireman.model.IcmpEntry"><code class="docutils literal notranslate"><span class="pre">IcmpEntry</span></code></a><ul>
@@ -220,6 +231,13 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#fireman.model.Objects.kinds"><code class="docutils literal notranslate"><span class="pre">Objects.kinds</span></code></a></li>
 <li><a class="reference internal" href="#fireman.model.Objects.group_problems"><code class="docutils literal notranslate"><span class="pre">Objects.group_problems()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.model.Objects.cycle_problems"><code class="docutils literal notranslate"><span class="pre">Objects.cycle_problems()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fireman.model.PathCoverage"><code class="docutils literal notranslate"><span class="pre">PathCoverage</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.model.PathCoverage.action"><code class="docutils literal notranslate"><span class="pre">PathCoverage.action</span></code></a></li>
+<li><a class="reference internal" href="#fireman.model.PathCoverage.covered"><code class="docutils literal notranslate"><span class="pre">PathCoverage.covered</span></code></a></li>
+<li><a class="reference internal" href="#fireman.model.PathCoverage.hops"><code class="docutils literal notranslate"><span class="pre">PathCoverage.hops</span></code></a></li>
+<li><a class="reference internal" href="#fireman.model.PathCoverage.left"><code class="docutils literal notranslate"><span class="pre">PathCoverage.left</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#fireman.model.PlaceRequest"><code class="docutils literal notranslate"><span class="pre">PlaceRequest</span></code></a><ul>
@@ -670,6 +688,36 @@ without policies counts too.</p>
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="fireman.model.CoveredPath">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.model.</span></span><span class="sig-name descname"><span class="pre">CoveredPath</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coverage</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.model.CoveredPath" title="Link to this definition">#</a></dt>
+<dd><p>One request and whether a path of policies gives it its action end to end.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.model.CoveredPath.name">
+<span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#fireman.model.CoveredPath.name" title="Link to this definition">#</a></dt>
+<dd><p>The request’s name; <code class="docutils literal notranslate"><span class="pre">None</span></code> if it has none.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a> | <em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.model.CoveredPath.coverage">
+<span class="sig-name descname"><span class="pre">coverage</span></span><a class="headerlink" href="#fireman.model.CoveredPath.coverage" title="Link to this definition">#</a></dt>
+<dd><p>Whether it is covered end to end, and what each hop does with it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#fireman.model.PathCoverage" title="fireman.model.placement.PathCoverage"><em>PathCoverage</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="fireman.model.CoveredRequest">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.model.</span></span><span class="sig-name descname"><span class="pre">CoveredRequest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coverage</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.model.CoveredRequest" title="Link to this definition">#</a></dt>
 <dd><p>One request and whether the policy already gives it its action.</p>
@@ -922,6 +970,47 @@ one the name can’t be analysed, so it is rejected.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a> | <em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fireman.model.Hop">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.model.</span></span><span class="sig-name descname"><span class="pre">Hop</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">firewall</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">policy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coverage</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.model.Hop" title="Link to this definition">#</a></dt>
+<dd><p>One policy on a path, checked against the whole request.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.model.Hop.firewall">
+<span class="sig-name descname"><span class="pre">firewall</span></span><a class="headerlink" href="#fireman.model.Hop.firewall" title="Link to this definition">#</a></dt>
+<dd><p>Firewall the policy belongs to.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.model.Hop.policy">
+<span class="sig-name descname"><span class="pre">policy</span></span><a class="headerlink" href="#fireman.model.Hop.policy" title="Link to this definition">#</a></dt>
+<dd><p>Policy name.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.model.Hop.coverage">
+<span class="sig-name descname"><span class="pre">coverage</span></span><a class="headerlink" href="#fireman.model.Hop.coverage" title="Link to this definition">#</a></dt>
+<dd><p>What this policy alone does with the request.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#fireman.model.Coverage" title="fireman.model.placement.Coverage"><em>Coverage</em></a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1239,6 +1328,59 @@ edges: a name that points at the global scope can never point back.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fireman.model.PathCoverage">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.model.</span></span><span class="sig-name descname"><span class="pre">PathCoverage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">action</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">covered</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hops</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">left</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.model.PathCoverage" title="Link to this definition">#</a></dt>
+<dd><p>Whether a path of policies gives a request its action end to end.</p>
+<p>Traffic is accepted end to end when every hop accepts it, and denied when at least one hop denies it.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.model.PathCoverage.action">
+<span class="sig-name descname"><span class="pre">action</span></span><a class="headerlink" href="#fireman.model.PathCoverage.action" title="Link to this definition">#</a></dt>
+<dd><p>Action the request wants.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#fireman.model.types.ActionT" title="fireman.model.types.ActionT"><em>ActionT</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.model.PathCoverage.covered">
+<span class="sig-name descname"><span class="pre">covered</span></span><a class="headerlink" href="#fireman.model.PathCoverage.covered" title="Link to this definition">#</a></dt>
+<dd><p>Every part of the request gets it end to end.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.model.PathCoverage.hops">
+<span class="sig-name descname"><span class="pre">hops</span></span><a class="headerlink" href="#fireman.model.PathCoverage.hops" title="Link to this definition">#</a></dt>
+<dd><p>Each policy in path order.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference internal" href="#fireman.model.Hop" title="fireman.model.placement.Hop"><em>Hop</em></a>, …]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.model.PathCoverage.left">
+<span class="sig-name descname"><span class="pre">left</span></span><a class="headerlink" href="#fireman.model.PathCoverage.left" title="Link to this definition">#</a></dt>
+<dd><p>Part of the request that doesn’t get it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference internal" href="bdd.html#fireman.bdd.FormattedTraffic" title="fireman.bdd.formatting.FormattedTraffic"><em>FormattedTraffic</em></a>, …]</p>
 </dd>
 </dl>
 </dd></dl>

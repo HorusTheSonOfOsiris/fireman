@@ -40,7 +40,8 @@ fireman covered --firewall edge --policy inbound \
 : Show where a new rule would go, or which rule to widen.
 
 {doc}`fireman covered <covered>`
-: Check whether a policy already gives some traffic the action you want.
+: Check whether a policy, or a path of them, already gives some traffic the
+action you want.
 
 {doc}`usage`
 : List the groups and rules that use a name, directly or through groups.

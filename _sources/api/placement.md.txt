@@ -2,11 +2,11 @@
 
 These are the calls behind `fireman place` and `fireman covered`: is some
 traffic already allowed (or blocked), and if not, where does a rule go? A
-request is checked against one compiled policy as it stands; nothing is
-changed.
+request is checked against one compiled policy, or a path of them, as they
+stand; nothing is changed.
 
-The full script is below; it reads `estate.yaml` and `requests.yaml` from the
-current directory.
+The full script is below; it reads `estate.yaml`, `core.yaml` and
+`requests.yaml` from the current directory.
 
 :::{dropdown} `placement.py`
 
@@ -19,6 +19,14 @@ current directory.
 :::{dropdown} `estate.yaml`
 
 ```{literalinclude} ../../examples/estate.yaml
+:language: yaml
+```
+
+:::
+
+:::{dropdown} `core.yaml`
+
+```{literalinclude} ../../examples/core.yaml
 :language: yaml
 ```
 
@@ -125,8 +133,33 @@ just the yes or no. Both ignore traffic outside the policy's `universe`. Neither
 ```{literalinclude} ../../examples/api/placement.py
 :language: python
 :start-at: "click.echo(\"== coverage\")"
+:end-before: "click.echo(\"== along a path\")"
+```
+
+## Along a path
+
+For traffic that crosses several firewalls, `CompiledInventory` has two more
+calls:
+
+**`path_request(firewalls, sources, destinations, services)`**
+: Like `request`, but every value must mean the same traffic on each firewall.
+A name that one of them overrides with something else is a `ValueError`.
+
+**`path_coverage(hops, rule)`**
+: Checks the request against each `(firewall, policy)` pair and returns a
+`PathCoverage(action, covered, hops, left)` model. Accept is covered when every
+hop accepts all of the request, deny when each part is denied by at least one
+hop. `hops` has a `Hop(firewall, policy, coverage)` model per pair, checked
+against the whole request, and `left` is the traffic that doesn't get the action.
+
+```{literalinclude} ../../examples/api/placement.py
+:language: python
+:start-at: "click.echo(\"== along a path\")"
 :end-before: "click.echo(\"== bad requests\")"
 ```
+
+Both raise `KeyError` for an unknown firewall or policy. Addresses are taken to
+stay the same along the path, so NAT is not followed.
 
 ## Many requests and a table
 
@@ -142,8 +175,9 @@ default", so the script falls back to `accept`.
 ```
 
 For `covered`, wrap `Coverage` results in `CoveredRequest(name, coverage)`
-models and use `report.to_covered_table`. `report.to_json` and
-`report.to_yaml` take either tuple too, with the traffic of every decision in
+models and use `report.to_covered_table`. For a path, wrap `PathCoverage` results
+in `CoveredPath(name, coverage)` models and use `report.to_path_table`.
+`report.to_json` and `report.to_yaml` take any of these tuples too, with the traffic of every decision in
 full.
 
 ## Output
@@ -167,6 +201,10 @@ web from anywhere covered: False (is_covered: False)
   granted by allow-web (order_id 20)
   missing, decided by block-abusers (order_id 10): 198.51.100.0/24 > 192.168.10.10/31 : tcp 80, tcp 443
 ssh from lan to dmz-hosts covered: True
+== along a path
+  core::from-lan covered: False
+  edge::outbound covered: True
+  end to end covered: False, left 10.1.0.0/16 > 203.0.113.50/32 : tcp 80
 == bad requests
 KeyError: unknown firewall 'core'
 ValueError, one line per bad value: 3 lines
@@ -232,7 +270,7 @@ sequenceDiagram
     Policy-->>You: Coverage / bool
 ```
 
-The CLI compiles only the chosen policy for each run, from an inventory with
-the global objects and that one firewall holding that one policy. Do the same
-when your estate is large and you only need one policy: build that
+The CLI compiles only the chosen policies for each run, one or a path of them,
+from an inventory with the global objects and just the firewalls and policies it
+needs. Do the same when your estate is large and you only need a few: build that
 `Inventory` model and pass it to `compile_inventory`.

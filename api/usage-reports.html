@@ -424,13 +424,13 @@ or to put in your own layout. <code class="docutils literal notranslate"><span c
 tables use for a rule: <code class="docutils literal notranslate"><span class="pre">order_id</span> <span class="pre">20</span></code>, or <code class="docutils literal notranslate"><span class="pre">web-in</span> <span class="pre">(order_id</span> <span class="pre">20)</span></code> when it has a name.</p>
 <dl class="simple myst">
 <dt><strong><code class="docutils literal notranslate"><span class="pre">to_json(report)</span></code>, <code class="docutils literal notranslate"><span class="pre">to_yaml(report)</span></code></strong></dt><dd><p>Any report model: a tuple of <code class="docutils literal notranslate"><span class="pre">PolicyFindings</span></code>, a <code class="docutils literal notranslate"><span class="pre">NameUsage</span></code>, or a tuple of
-<code class="docutils literal notranslate"><span class="pre">PlacedRequest</span></code> or <code class="docutils literal notranslate"><span class="pre">CoveredRequest</span></code>. Fields keep model order.</p>
+<code class="docutils literal notranslate"><span class="pre">PlacedRequest</span></code>, <code class="docutils literal notranslate"><span class="pre">CoveredRequest</span></code> or <code class="docutils literal notranslate"><span class="pre">CoveredPath</span></code>. Fields keep model order.</p>
 </dd>
 <dt><strong><code class="docutils literal notranslate"><span class="pre">to_table(findings)</span></code></strong></dt><dd><p>One row per finding.</p>
 </dd>
 <dt><strong><code class="docutils literal notranslate"><span class="pre">to_usage_table(usage)</span></code></strong></dt><dd><p>Groups first, then rules.</p>
 </dd>
-<dt><strong><code class="docutils literal notranslate"><span class="pre">to_place_table(placed)</span></code>, <code class="docutils literal notranslate"><span class="pre">to_covered_table(covered)</span></code></strong></dt><dd><p>See <a class="reference internal" href="placement.html"><span class="doc">Placing and checking requests</span></a>.</p>
+<dt><strong><code class="docutils literal notranslate"><span class="pre">to_place_table(placed)</span></code>, <code class="docutils literal notranslate"><span class="pre">to_covered_table(covered)</span></code>, <code class="docutils literal notranslate"><span class="pre">to_path_table(paths)</span></code></strong></dt><dd><p>See <a class="reference internal" href="placement.html"><span class="doc">Placing and checking requests</span></a>.</p>
 </dd>
 </dl>
 <p>Reports are plain data, so you can filter or rebuild them before rendering.

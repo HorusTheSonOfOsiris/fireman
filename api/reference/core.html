@@ -120,6 +120,8 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#fireman.core.compiler.CompiledInventory.policies"><code class="docutils literal notranslate"><span class="pre">CompiledInventory.policies</span></code></a></li>
 <li><a class="reference internal" href="#fireman.core.compiler.CompiledInventory.rules"><code class="docutils literal notranslate"><span class="pre">CompiledInventory.rules</span></code></a></li>
 <li><a class="reference internal" href="#fireman.core.compiler.CompiledInventory.request"><code class="docutils literal notranslate"><span class="pre">CompiledInventory.request()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiler.CompiledInventory.path_request"><code class="docutils literal notranslate"><span class="pre">CompiledInventory.path_request()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiler.CompiledInventory.path_coverage"><code class="docutils literal notranslate"><span class="pre">CompiledInventory.path_coverage()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#fireman.core.compiler.compile_inventory"><code class="docutils literal notranslate"><span class="pre">compile_inventory()</span></code></a></li>
@@ -151,6 +153,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.is_covered"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.is_covered()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.classify"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.classify()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.coverage"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.coverage()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.decided"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.decided()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.core.compiled.CompiledPolicy.place"><code class="docutils literal notranslate"><span class="pre">CompiledPolicy.place()</span></code></a></li>
 </ul>
 </li>
@@ -232,7 +235,9 @@ data-aria-dark="Switch to auto color mode">
           <section id="fireman-core">
 <span id="firemancore"></span><h1>fireman.core<a class="headerlink" href="#fireman-core" title="Link to this heading">#</a></h1>
 <p>The compiler and the compiled policy. The analyses <code class="docutils literal notranslate"><span class="pre">classify</span></code>, <code class="docutils literal notranslate"><span class="pre">place</span></code>,
-<code class="docutils literal notranslate"><span class="pre">coverage</span></code> and <code class="docutils literal notranslate"><span class="pre">is_covered</span></code> are methods of <a class="reference internal" href="#fireman.core.compiled.CompiledPolicy" title="fireman.core.compiled.CompiledPolicy"><code class="xref py py-class docutils literal notranslate"><span class="pre">CompiledPolicy</span></code></a>.</p>
+<code class="docutils literal notranslate"><span class="pre">coverage</span></code> and <code class="docutils literal notranslate"><span class="pre">is_covered</span></code> are methods of <a class="reference internal" href="#fireman.core.compiled.CompiledPolicy" title="fireman.core.compiled.CompiledPolicy"><code class="xref py py-class docutils literal notranslate"><span class="pre">CompiledPolicy</span></code></a>.
+<code class="docutils literal notranslate"><span class="pre">path_coverage</span></code>, which checks several policies, is a method of
+<a class="reference internal" href="#fireman.core.compiler.CompiledInventory" title="fireman.core.compiler.CompiledInventory"><code class="xref py py-class docutils literal notranslate"><span class="pre">CompiledInventory</span></code></a>.</p>
 <section id="module-fireman.core.compiler">
 <span id="fireman-core-compiler"></span><span id="firemancorecompiler"></span><h2>fireman.core.compiler<a class="headerlink" href="#module-fireman.core.compiler" title="Link to this heading">#</a></h2>
 <p>Compile an inventory into catalogs and one compiled policy per firewall policy.</p>
@@ -319,6 +324,65 @@ service entry. Each list is unioned, then the three are intersected.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="model.html#fireman.model.TrafficSet" title="fireman.model.TrafficSet"><em>TrafficSet</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.core.compiler.CompiledInventory.path_request">
+<span class="sig-name descname"><span class="pre">path_request</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">firewalls</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sources</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">destinations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">services</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiler.CompiledInventory.path_request" title="Link to this definition">#</a></dt>
+<dd><p>Like <a class="reference internal" href="#fireman.core.compiler.CompiledInventory.request" title="fireman.core.compiler.CompiledInventory.request"><code class="xref py py-meth docutils literal notranslate"><span class="pre">request()</span></code></a>, for a request that crosses several firewalls.</p>
+<p>Each value must mean the same traffic on every firewall, since a firewall’s own
+objects can give a name another meaning.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>firewalls</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><em>Iterable</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – Firewalls on the path; repeats are fine.</p></li>
+<li><p><strong>sources</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><em>Iterable</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – Source names or address literals.</p></li>
+<li><p><strong>destinations</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><em>Iterable</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – Destination names or address literals.</p></li>
+<li><p><strong>services</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><em>Iterable</em></a><em>[</em><em>TypeAliasForwardRef</em><em>(</em><em>'fireman.model.service_object.ServiceRefT'</em><em>)</em><em>]</em>) – Service names or entries.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The requested traffic.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – If a firewall is unknown.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If there are no firewalls, or any value is unknown, has the wrong kind or
+    differs between firewalls. One line per problem, led by its field.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="model.html#fireman.model.TrafficSet" title="fireman.model.TrafficSet"><em>TrafficSet</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.core.compiler.CompiledInventory.path_coverage">
+<span class="sig-name descname"><span class="pre">path_coverage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hops</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rule</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiler.CompiledInventory.path_coverage" title="Link to this definition">#</a></dt>
+<dd><p>Check whether a path of policies gives <code class="docutils literal notranslate"><span class="pre">rule</span></code>’s traffic its action end to end.</p>
+<p>Every hop is checked against the whole request, even when an earlier one blocks it, so one
+answer shows everything in the way. Addresses are taken to stay the same along the path (no NAT).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>hops</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><em>Iterable</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>]</em>) – <code class="docutils literal notranslate"><span class="pre">(firewall,</span> <span class="pre">policy)</span></code> pairs in path order.</p></li>
+<li><p><strong>rule</strong> (<a class="reference internal" href="#fireman.core.compiled.TrafficRule" title="fireman.core.compiled.TrafficRule"><em>TrafficRule</em></a>) – The request, built in <a class="reference internal" href="#fireman.core.compiler.CompiledInventory.bdd" title="fireman.core.compiler.CompiledInventory.bdd"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bdd</span></code></a>; see <a class="reference internal" href="#fireman.core.compiler.CompiledInventory.path_request" title="fireman.core.compiler.CompiledInventory.path_request"><code class="xref py py-meth docutils literal notranslate"><span class="pre">path_request()</span></code></a>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The answer for the path and for each hop.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><strong>KeyError</strong></a> – If a hop is unknown.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If there are no hops.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="model.html#fireman.model.PathCoverage" title="fireman.model.PathCoverage"><em>PathCoverage</em></a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -591,6 +655,14 @@ outside <a class="reference internal" href="#fireman.core.compiled.CompiledPolic
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="model.html#fireman.model.Coverage" title="fireman.model.Coverage"><em>Coverage</em></a></p>
 </dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fireman.core.compiled.CompiledPolicy.decided">
+<span class="sig-name descname"><span class="pre">decided</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">want</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.core.compiled.CompiledPolicy.decided" title="Link to this definition">#</a></dt>
+<dd><p>All traffic the policy gives <code class="docutils literal notranslate"><span class="pre">want</span></code>, its default action included.</p>
+<dl class="field-list simple">
 </dl>
 </dd></dl>
 

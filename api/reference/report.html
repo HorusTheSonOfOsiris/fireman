@@ -123,8 +123,10 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#fireman.report.to_policies_table"><code class="docutils literal notranslate"><span class="pre">to_policies_table()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.report.to_rules_table"><code class="docutils literal notranslate"><span class="pre">to_rules_table()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.report.label"><code class="docutils literal notranslate"><span class="pre">label()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.report.hop_label"><code class="docutils literal notranslate"><span class="pre">hop_label()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.report.to_place_table"><code class="docutils literal notranslate"><span class="pre">to_place_table()</span></code></a></li>
 <li><a class="reference internal" href="#fireman.report.to_covered_table"><code class="docutils literal notranslate"><span class="pre">to_covered_table()</span></code></a></li>
+<li><a class="reference internal" href="#fireman.report.to_path_table"><code class="docutils literal notranslate"><span class="pre">to_path_table()</span></code></a></li>
 </ul>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
@@ -294,6 +296,14 @@ data-aria-dark="Switch to auto color mode">
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="fireman.report.hop_label">
+<span class="sig-prename descclassname"><span class="pre">fireman.report.</span></span><span class="sig-name descname"><span class="pre">hop_label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">firewall</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">policy</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.report.hop_label" title="Link to this definition">#</a></dt>
+<dd><p>Name a policy the way <code class="docutils literal notranslate"><span class="pre">--path</span></code> takes it: <code class="docutils literal notranslate"><span class="pre">edge::inbound</span></code>.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="fireman.report.to_place_table">
 <span class="sig-prename descclassname"><span class="pre">fireman.report.</span></span><span class="sig-name descname"><span class="pre">to_place_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">report</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.report.to_place_table" title="Link to this definition">#</a></dt>
 <dd><p>Placements as a rich table, one row per request and option, best first.</p>
@@ -306,6 +316,15 @@ data-aria-dark="Switch to auto color mode">
 <dt class="sig sig-object py" id="fireman.report.to_covered_table">
 <span class="sig-prename descclassname"><span class="pre">fireman.report.</span></span><span class="sig-name descname"><span class="pre">to_covered_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">report</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.report.to_covered_table" title="Link to this definition">#</a></dt>
 <dd><p>Coverage as a rich table, one row per request; Decided by and Missing show each rule over its traffic.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.report.to_path_table">
+<span class="sig-prename descclassname"><span class="pre">fireman.report.</span></span><span class="sig-name descname"><span class="pre">to_path_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">report</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.report.to_path_table" title="Link to this definition">#</a></dt>
+<dd><p>Coverage along a path as a rich table: a row per hop, then one for the path, end to end.</p>
+<p>Missing shows each rule over its traffic for a hop, and the traffic left over for the path.</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>

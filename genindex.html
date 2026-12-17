@@ -66,6 +66,7 @@ data-aria-dark="Switch to auto color mode">
  | <a href="#E"><strong>E</strong></a>
  | <a href="#F"><strong>F</strong></a>
  | <a href="#G"><strong>G</strong></a>
+ | <a href="#H"><strong>H</strong></a>
  | <a href="#I"><strong>I</strong></a>
  | <a href="#J"><strong>J</strong></a>
  | <a href="#K"><strong>K</strong></a>
@@ -95,6 +96,8 @@ data-aria-dark="Switch to auto color mode">
       <ul>
         <li><a href="api/reference/model.html#fireman.model.Coverage.action">(fireman.model.Coverage attribute)</a>
 </li>
+        <li><a href="api/reference/model.html#fireman.model.PathCoverage.action">(fireman.model.PathCoverage attribute)</a>
+</li>
         <li><a href="api/reference/model.html#fireman.model.Placement.action">(fireman.model.Placement attribute)</a>
 </li>
         <li><a href="api/reference/model.html#fireman.model.PlaceRequest.action">(fireman.model.PlaceRequest attribute)</a>
@@ -106,10 +109,10 @@ data-aria-dark="Switch to auto color mode">
 </li>
       <li><a href="api/reference/load.html#fireman.load.Resource.add_map">add_map() (fireman.load.Resource method)</a>
 </li>
-      <li><a href="api/reference/model.html#fireman.model.types.ADDRESS_LITERAL">ADDRESS_LITERAL (in module fireman.model.types)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/reference/model.html#fireman.model.types.ADDRESS_LITERAL">ADDRESS_LITERAL (in module fireman.model.types)</a>
+</li>
       <li><a href="api/reference/model.html#fireman.model.FqdnObject.addresses">addresses (fireman.model.FqdnObject attribute)</a>
 
       <ul>
@@ -200,12 +203,12 @@ data-aria-dark="Switch to auto color mode">
 </li>
       <li><a href="api/reference/bdd.html#fireman.bdd.IcmpCodec.CODE_MASK">CODE_MASK (fireman.bdd.IcmpCodec attribute)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/reference/core.html#fireman.core.compiler.compile_inventory">compile_inventory() (in module fireman.core.compiler)</a>
 </li>
       <li><a href="api/reference/core.html#fireman.core.compiler.CompiledInventory">CompiledInventory (class in fireman.core.compiler)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/reference/core.html#fireman.core.compiled.CompiledPolicy">CompiledPolicy (class in fireman.core.compiled)</a>
 </li>
       <li><a href="api/reference/logging.html#fireman.logging.configure_logging">configure_logging() (in module fireman.logging)</a>
@@ -214,11 +217,23 @@ data-aria-dark="Switch to auto color mode">
 </li>
       <li><a href="api/reference/model.html#fireman.model.Coverage">Coverage (class in fireman.model)</a>
 </li>
-      <li><a href="api/reference/model.html#fireman.model.CoveredRequest.coverage">coverage (fireman.model.CoveredRequest attribute)</a>
+      <li><a href="api/reference/model.html#fireman.model.CoveredPath.coverage">coverage (fireman.model.CoveredPath attribute)</a>
+
+      <ul>
+        <li><a href="api/reference/model.html#fireman.model.CoveredRequest.coverage">(fireman.model.CoveredRequest attribute)</a>
 </li>
+        <li><a href="api/reference/model.html#fireman.model.Hop.coverage">(fireman.model.Hop attribute)</a>
+</li>
+      </ul></li>
       <li><a href="api/reference/core.html#fireman.core.compiled.CompiledPolicy.coverage">coverage() (fireman.core.compiled.CompiledPolicy method)</a>
 </li>
       <li><a href="api/reference/model.html#fireman.model.Coverage.covered">covered (fireman.model.Coverage attribute)</a>
+
+      <ul>
+        <li><a href="api/reference/model.html#fireman.model.PathCoverage.covered">(fireman.model.PathCoverage attribute)</a>
+</li>
+      </ul></li>
+      <li><a href="api/reference/model.html#fireman.model.CoveredPath">CoveredPath (class in fireman.model)</a>
 </li>
       <li><a href="api/reference/model.html#fireman.model.CoveredRequest">CoveredRequest (class in fireman.model)</a>
 </li>
@@ -238,6 +253,8 @@ data-aria-dark="Switch to auto color mode">
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/reference/bdd.html#fireman.bdd.BDD.dd">dd (fireman.bdd.BDD attribute)</a>
 </li>
+      <li><a href="api/reference/core.html#fireman.core.compiled.CompiledPolicy.decided">decided() (fireman.core.compiled.CompiledPolicy method)</a>
+</li>
       <li><a href="api/reference/model.html#fireman.model.Decision">Decision (class in fireman.model)</a>
 </li>
       <li><a href="api/reference/core.html#fireman.core.compiled.CompiledPolicy.default_action">default_action (fireman.core.compiled.CompiledPolicy attribute)</a>
@@ -254,10 +271,10 @@ data-aria-dark="Switch to auto color mode">
 </li>
       <li><a href="api/reference/core.html#fireman.core.compiled.State.deny">deny (fireman.core.compiled.State attribute)</a>
 </li>
-      <li><a href="api/reference/model.html#fireman.model.Rule.description">description (fireman.model.Rule attribute)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/reference/model.html#fireman.model.Rule.description">description (fireman.model.Rule attribute)</a>
+</li>
       <li><a href="api/reference/model.html#fireman.model.Rule.destination_negate">destination_negate (fireman.model.Rule attribute)</a>
 </li>
       <li><a href="api/reference/bdd.html#fireman.bdd.FormattedTraffic.destinations">destinations (fireman.bdd.FormattedTraffic attribute)</a>
@@ -383,8 +400,6 @@ data-aria-dark="Switch to auto color mode">
         <li><a href="api/reference/model.html#module-fireman.model.types">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     fireman.pipeline
 
@@ -392,6 +407,8 @@ data-aria-dark="Switch to auto color mode">
         <li><a href="api/reference/fireman.html#module-fireman.pipeline">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     fireman.report
 
@@ -419,6 +436,8 @@ data-aria-dark="Switch to auto color mode">
 
       <ul>
         <li><a href="api/reference/model.html#fireman.model.catalog.RuleRef.firewall">(fireman.model.catalog.RuleRef attribute)</a>
+</li>
+        <li><a href="api/reference/model.html#fireman.model.Hop.firewall">(fireman.model.Hop attribute)</a>
 </li>
         <li><a href="api/reference/model.html#fireman.model.PolicyFindings.firewall">(fireman.model.PolicyFindings attribute)</a>
 </li>
@@ -476,6 +495,20 @@ data-aria-dark="Switch to auto color mode">
       <li><a href="api/reference/model.html#fireman.model.group.GroupT">GroupT (in module fireman.model.group)</a>
 </li>
       <li><a href="api/reference/model.html#fireman.model.GroupUse">GroupUse (class in fireman.model)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="H">H</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/reference/model.html#fireman.model.Hop">Hop (class in fireman.model)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/reference/report.html#fireman.report.hop_label">hop_label() (in module fireman.report)</a>
+</li>
+      <li><a href="api/reference/model.html#fireman.model.PathCoverage.hops">hops (fireman.model.PathCoverage attribute)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -578,13 +611,15 @@ data-aria-dark="Switch to auto color mode">
       <li><a href="api/reference/model.html#fireman.model.Insert.left">left (fireman.model.Insert attribute)</a>
 
       <ul>
+        <li><a href="api/reference/model.html#fireman.model.PathCoverage.left">(fireman.model.PathCoverage attribute)</a>
+</li>
         <li><a href="api/reference/model.html#fireman.model.Widen.left">(fireman.model.Widen attribute)</a>
 </li>
       </ul></li>
-      <li><a href="api/reference/fireman.html#fireman.pipeline.Pipeline.load">load() (fireman.pipeline.Pipeline method)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/reference/fireman.html#fireman.pipeline.Pipeline.load">load() (fireman.pipeline.Pipeline method)</a>
+</li>
       <li><a href="api/reference/load.html#fireman.load.load_json">load_json() (in module fireman.load)</a>
 </li>
       <li><a href="api/reference/load.html#fireman.load.load_yaml">load_yaml() (in module fireman.load)</a>
@@ -660,6 +695,8 @@ data-aria-dark="Switch to auto color mode">
         <li><a href="api/reference/model.html#fireman.model.AddressObject.name">(fireman.model.AddressObject attribute)</a>
 </li>
         <li><a href="api/reference/model.html#fireman.model.catalog.GroupRef.name">(fireman.model.catalog.GroupRef attribute)</a>
+</li>
+        <li><a href="api/reference/model.html#fireman.model.CoveredPath.name">(fireman.model.CoveredPath attribute)</a>
 </li>
         <li><a href="api/reference/model.html#fireman.model.CoveredRequest.name">(fireman.model.CoveredRequest attribute)</a>
 </li>
@@ -762,6 +799,12 @@ data-aria-dark="Switch to auto color mode">
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/reference/store.html#fireman.store.UnreadableFileError.path">path (fireman.store.UnreadableFileError attribute)</a>
 </li>
+      <li><a href="api/reference/core.html#fireman.core.compiler.CompiledInventory.path_coverage">path_coverage() (fireman.core.compiler.CompiledInventory method)</a>
+</li>
+      <li><a href="api/reference/core.html#fireman.core.compiler.CompiledInventory.path_request">path_request() (fireman.core.compiler.CompiledInventory method)</a>
+</li>
+      <li><a href="api/reference/model.html#fireman.model.PathCoverage">PathCoverage (class in fireman.model)</a>
+</li>
       <li><a href="api/reference/load.html#fireman.load.Resource.paths">paths (fireman.load.Resource attribute)</a>
 
       <ul>
@@ -796,6 +839,8 @@ data-aria-dark="Switch to auto color mode">
 
       <ul>
         <li><a href="api/reference/model.html#fireman.model.catalog.RuleRef.policy">(fireman.model.catalog.RuleRef attribute)</a>
+</li>
+        <li><a href="api/reference/model.html#fireman.model.Hop.policy">(fireman.model.Hop attribute)</a>
 </li>
         <li><a href="api/reference/model.html#fireman.model.PolicyFindings.policy">(fireman.model.PolicyFindings attribute)</a>
 </li>
@@ -1023,6 +1068,8 @@ data-aria-dark="Switch to auto color mode">
       <li><a href="api/reference/report.html#fireman.report.to_firewalls_table">to_firewalls_table() (in module fireman.report)</a>
 </li>
       <li><a href="api/reference/report.html#fireman.report.to_json">to_json() (in module fireman.report)</a>
+</li>
+      <li><a href="api/reference/report.html#fireman.report.to_path_table">to_path_table() (in module fireman.report)</a>
 </li>
       <li><a href="api/reference/report.html#fireman.report.to_place_table">to_place_table() (in module fireman.report)</a>
 </li>

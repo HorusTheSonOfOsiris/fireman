@@ -117,6 +117,7 @@ data-aria-dark="Switch to auto color mode">
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#synopsis">Synopsis</a></li>
 <li><a class="reference internal" href="#examples">Examples</a></li>
+<li><a class="reference internal" href="#along-a-path">Along a path</a></li>
 <li><a class="reference internal" href="#common-errors">Common errors</a></li>
 </ul>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
@@ -192,17 +193,18 @@ data-aria-dark="Switch to auto color mode">
 <p><code class="docutils literal notranslate"><span class="pre">covered</span></code> answers “is this already allowed?” (or blocked). For each request it
 tells you whether the policy gives all of that traffic the action you want, and
 which rules decide each part. The exit code carries the answer, so it works as
-a check in scripts. It takes exactly the same inputs as <a class="reference internal" href="place.html"><span class="doc">fireman place</span></a>, and
-compiles only the chosen policy.</p>
+a check in scripts. It takes the same inputs as <a class="reference internal" href="place.html"><span class="doc">fireman place</span></a>, and
+compiles only the chosen policy. With <code class="docutils literal notranslate"><span class="pre">--path</span></code> it follows a request
+<a class="reference internal" href="#along-a-path">through several policies</a> instead of one.</p>
 <section id="synopsis">
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">#</a></h2>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman covered --firewall FW --policy P [--action accept|deny]
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman covered (--firewall FW --policy P | --path FW::P...) [--action accept|deny]
 </span><span data-line="2">                (--src V... --dst V... SERVICE... | --requests FILE)
 </span><span data-line="3">                [--name WORKSPACE] [--format table|json|yaml]
 </span></pre></div>
 </div>
-<p>The options are those of <code class="docutils literal notranslate"><span class="pre">place</span></code>; see <a class="reference internal" href="place.html#synopsis"><span class="std std-ref">its table</span></a>. In
-short: <code class="docutils literal notranslate"><span class="pre">--firewall</span></code> and <code class="docutils literal notranslate"><span class="pre">--policy</span></code> are required, the request comes from
+<p>The options are those of <code class="docutils literal notranslate"><span class="pre">place</span></code>, plus <code class="docutils literal notranslate"><span class="pre">--path</span></code>; see <a class="reference internal" href="place.html#synopsis"><span class="std std-ref">its table</span></a>. In
+short: give <code class="docutils literal notranslate"><span class="pre">--firewall</span></code> and <code class="docutils literal notranslate"><span class="pre">--policy</span></code>, or one <code class="docutils literal notranslate"><span class="pre">--path</span></code> per hop. The request comes from
 <code class="docutils literal notranslate"><span class="pre">--src</span></code>/<code class="docutils literal notranslate"><span class="pre">--dst</span></code> plus services (<code class="docutils literal notranslate"><span class="pre">--service</span></code>, <code class="docutils literal notranslate"><span class="pre">--tcp</span></code>, <code class="docutils literal notranslate"><span class="pre">--udp</span></code>, <code class="docutils literal notranslate"><span class="pre">--tcp-range</span></code>,
 <code class="docutils literal notranslate"><span class="pre">--udp-range</span></code>, <code class="docutils literal notranslate"><span class="pre">--icmp</span></code>, <code class="docutils literal notranslate"><span class="pre">--icmp-code</span></code>, <code class="docutils literal notranslate"><span class="pre">--protocol</span></code>, narrowed by <code class="docutils literal notranslate"><span class="pre">--src-ports</span></code>)
 or from <code class="docutils literal notranslate"><span class="pre">--requests</span> <span class="pre">FILE</span></code>, and <code class="docutils literal notranslate"><span class="pre">--action</span></code> applies to requests without their own.</p>
@@ -229,7 +231,8 @@ or from <code class="docutils literal notranslate"><span class="pre">--requests<
 </div>
 <p>An empty requests file, or one holding <code class="docutils literal notranslate"><span class="pre">[]</span></code>, is bad input (exit 2), so a CI
 gate never passes on zero requests.</p>
-<p>Traffic no rule decides (the policy’s <code class="docutils literal notranslate"><span class="pre">default_action</span></code> is <code class="docutils literal notranslate"><span class="pre">unknown</span></code>) is not covered.</p>
+<p>Traffic no rule decides (the policy’s <code class="docutils literal notranslate"><span class="pre">default_action</span></code> is <code class="docutils literal notranslate"><span class="pre">unknown</span></code>) is not covered.
+On a path, another hop can still deny it.</p>
 </section>
 <section id="examples">
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">#</a></h2>
@@ -498,6 +501,123 @@ action, and a <code class="docutils literal notranslate"><span class="pre">rule<
 <code class="docutils literal notranslate"><span class="pre">dmz-hosts</span></code> resolves: the DMZ minus the three global web servers, as prefixes.
 Run <a class="reference internal" href="place.html"><span class="doc">fireman place</span></a> with the same file to see how to fix the other two.</p>
 </section>
+<section id="along-a-path">
+<h2>Along a path<a class="headerlink" href="#along-a-path" title="Link to this heading">#</a></h2>
+<p>Traffic often crosses more than one firewall. Give one <code class="docutils literal notranslate"><span class="pre">--path</span> <span class="pre">FIREWALL::POLICY</span></code>
+per hop to ask about all of them at once. The order of the hops changes the order
+of the rows, not the answer. What counts as covered depends on the action:</p>
+<dl class="simple myst">
+<dt><strong>Accept</strong></dt><dd><p>Covered when every hop accepts all of the traffic.</p>
+</dd>
+<dt><strong>Deny</strong></dt><dd><p>Covered when every part of the traffic is denied by at least one hop.</p>
+</dd>
+</dl>
+<p>The example adds a second firewall, <code class="docutils literal notranslate"><span class="pre">core</span></code>, between the LAN and <code class="docutils literal notranslate"><span class="pre">edge</span></code>. Load
+both files with <code class="docutils literal notranslate"><span class="pre">fireman</span> <span class="pre">load</span> <span class="pre">estate.yaml</span> <span class="pre">core.yaml</span></code>:</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">core.yaml</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># A second firewall, `core`, between the LAN and `edge`. Load it next to</span>
+</span><span data-line="2"><span class="c1"># estate.yaml, whose objects it uses, to check traffic that crosses both.</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="nt">firewalls</span><span class="p">:</span>
+</span><span data-line="5"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">core</span>
+</span><span data-line="6"><span class="w">    </span><span class="nt">policies</span><span class="p">:</span>
+</span><span data-line="7"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">from-lan</span>
+</span><span data-line="8"><span class="w">        </span><span class="nt">rules</span><span class="p">:</span>
+</span><span data-line="9"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+</span><span data-line="10"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-dns</span>
+</span><span data-line="11"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="12"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="13"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">any</span><span class="p p-Indicator">]</span>
+</span><span data-line="14"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dns</span><span class="p p-Indicator">]</span>
+</span><span data-line="15"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
+</span><span data-line="16"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-https</span>
+</span><span data-line="17"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="18"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="19"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">any</span><span class="p p-Indicator">]</span>
+</span><span data-line="20"><span class="w">            </span><span class="nt">services</span><span class="p">:</span>
+</span><span data-line="21"><span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">443</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">443</span><span class="p p-Indicator">]}</span>
+</span><span data-line="22"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span>
+</span><span data-line="23"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-ssh</span>
+</span><span data-line="24"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="25"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="26"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">any</span><span class="p p-Indicator">]</span>
+</span><span data-line="27"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">ssh</span><span class="p p-Indicator">]</span>
+</span></pre></div>
+</div>
+</div>
+</details><p>Can the LAN reach the partner’s web server through both?</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman<span class="w"> </span>covered<span class="w"> </span>--path<span class="w"> </span>core::from-lan<span class="w"> </span>--path<span class="w"> </span>edge::outbound<span class="w"> </span>--action<span class="w"> </span>accept<span class="w"> </span><span class="se">\</span>
+</span><span data-line="2"><span class="w">  </span>--src<span class="w"> </span>lan<span class="w"> </span>--dst<span class="w"> </span>partner-api<span class="w"> </span>--service<span class="w"> </span>web
+</span><span data-line="3"><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
+</span></pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">                                                     Path coverage
+</span><span data-line="2">┏━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+</span><span data-line="3">┃ Request ┃ Action ┃ Hop            ┃ Covered ┃ Decided by                         ┃ Missing                           ┃
+</span><span data-line="4">┡━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+</span><span data-line="5">│ #1      │ accept │ core::from-lan │ no      │ allow-https (order_id 20)          │ default action                    │
+</span><span data-line="6">│         │        │                │         │ 10.1.0.0/16 &gt; 203.0.113.50/32 :    │ 10.1.0.0/16 &gt; 203.0.113.50/32 :   │
+</span><span data-line="7">│         │        │                │         │ tcp 443                            │ tcp 80                            │
+</span><span data-line="8">├─────────┼────────┼────────────────┼─────────┼────────────────────────────────────┼───────────────────────────────────┤
+</span><span data-line="9">│         │        │ edge::outbound │ yes     │ allow-web-out (order_id 30)        │                                   │
+</span><span data-line="10">│         │        │                │         │ 10.1.0.0/16 &gt; 203.0.113.50/32 :    │                                   │
+</span><span data-line="11">│         │        │                │         │ tcp 80, tcp 443                    │                                   │
+</span><span data-line="12">├─────────┼────────┼────────────────┼─────────┼────────────────────────────────────┼───────────────────────────────────┤
+</span><span data-line="13">│         │        │ end to end     │ no      │                                    │ 10.1.0.0/16 &gt; 203.0.113.50/32 :   │
+</span><span data-line="14">│         │        │                │         │                                    │ tcp 80                            │
+</span><span data-line="15">└─────────┴────────┴────────────────┴─────────┴────────────────────────────────────┴───────────────────────────────────┘
+</span><span data-line="16">1
+</span></pre></div>
+</div>
+<p>Each hop has a row with its own answer, and the last row, <code class="docutils literal notranslate"><span class="pre">end</span> <span class="pre">to</span> <span class="pre">end</span></code>, answers
+for the whole path. Its <strong>Missing</strong> is the traffic that doesn’t get the action,
+and the exit code follows it. Here <code class="docutils literal notranslate"><span class="pre">edge</span></code> allows HTTP and HTTPS, but <code class="docutils literal notranslate"><span class="pre">core</span></code>
+only HTTPS, so HTTP doesn’t get through.</p>
+<p>Every hop is checked against the whole request, even when an earlier one blocks
+it, so one run shows what blocks it at each hop.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">--action</span> <span class="pre">deny</span></code>, the hops can block a request between them:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman<span class="w"> </span>covered<span class="w"> </span>--path<span class="w"> </span>core::from-lan<span class="w"> </span>--path<span class="w"> </span>edge::outbound<span class="w"> </span>--action<span class="w"> </span>deny<span class="w"> </span><span class="se">\</span>
+</span><span data-line="2"><span class="w">  </span>--src<span class="w"> </span>lan<span class="w"> </span>--dst<span class="w"> </span>partner-api<span class="w"> </span>--tcp<span class="w"> </span><span class="m">22</span><span class="w"> </span>--tcp<span class="w"> </span><span class="m">80</span>
+</span><span data-line="3"><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
+</span></pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">                                                     Path coverage
+</span><span data-line="2">┏━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+</span><span data-line="3">┃ Request ┃ Action ┃ Hop            ┃ Covered ┃ Decided by                         ┃ Missing                           ┃
+</span><span data-line="4">┡━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+</span><span data-line="5">│ #1      │ deny   │ core::from-lan │ no      │ default action                     │ allow-ssh (order_id 30)           │
+</span><span data-line="6">│         │        │                │         │ 10.1.0.0/16 &gt; 203.0.113.50/32 :    │ 10.1.0.0/16 &gt; 203.0.113.50/32 :   │
+</span><span data-line="7">│         │        │                │         │ tcp 80                             │ tcp 22                            │
+</span><span data-line="8">├─────────┼────────┼────────────────┼─────────┼────────────────────────────────────┼───────────────────────────────────┤
+</span><span data-line="9">│         │        │ edge::outbound │ no      │ default action                     │ allow-web-out (order_id 30)       │
+</span><span data-line="10">│         │        │                │         │ 10.1.0.0/16 &gt; 203.0.113.50/32 :    │ 10.1.0.0/16 &gt; 203.0.113.50/32 :   │
+</span><span data-line="11">│         │        │                │         │ tcp 22                             │ tcp 80                            │
+</span><span data-line="12">├─────────┼────────┼────────────────┼─────────┼────────────────────────────────────┼───────────────────────────────────┤
+</span><span data-line="13">│         │        │ end to end     │ yes     │                                    │                                   │
+</span><span data-line="14">└─────────┴────────┴────────────────┴─────────┴────────────────────────────────────┴───────────────────────────────────┘
+</span><span data-line="15">0
+</span></pre></div>
+</div>
+<p>Neither firewall denies all of it, but <code class="docutils literal notranslate"><span class="pre">core</span></code> stops HTTP and <code class="docutils literal notranslate"><span class="pre">edge</span></code> stops SSH,
+so nothing gets through.</p>
+<p>In JSON and YAML, <code class="docutils literal notranslate"><span class="pre">coverage</span></code> holds the end-to-end <code class="docutils literal notranslate"><span class="pre">action</span></code> and <code class="docutils literal notranslate"><span class="pre">covered</span></code>, the
+<code class="docutils literal notranslate"><span class="pre">hops</span></code> (each with its <code class="docutils literal notranslate"><span class="pre">firewall</span></code>, <code class="docutils literal notranslate"><span class="pre">policy</span></code> and own <code class="docutils literal notranslate"><span class="pre">coverage</span></code>) and <code class="docutils literal notranslate"><span class="pre">left</span></code>, the
+traffic that doesn’t get the action end to end.</p>
+<p>Good to know:</p>
+<ul class="simple">
+<li><p>Every hop is checked with the same addresses. If a firewall translates them
+(NAT), run one check per side, with the addresses seen there, and put that
+firewall on the side whose addresses its rules use. To accept, both sides must
+be covered; to deny, one is enough, but two uncovered sides don’t prove that
+anything gets through.</p></li>
+<li><p>Only the direction you ask about is checked. Stateful firewalls let replies
+through on their own; for connections opened from the other side, ask again
+with the hops, source and destination that apply there.</p></li>
+<li><p>Fireman doesn’t know your network layout, so you choose the hops.</p></li>
+</ul>
+</section>
 <section id="common-errors">
 <h2>Common errors<a class="headerlink" href="#common-errors" title="Link to this heading">#</a></h2>
 <p>The same as for <a class="reference internal" href="place.html#common-errors"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">place</span></code></span></a>, all with exit 2, including a request that
@@ -508,6 +628,18 @@ meet with a requests file:</p>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">lab</span></code> in the second request (<code class="docutils literal notranslate"><span class="pre">admin-ssh</span></code>, index from 0) is neither a name in
 the workspace nor an address.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">--path</span></code>, a name must mean the same on every hop, since a firewall’s own
+objects override global ones:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Error: --dst: 'web-servers' on 'core' is not the same as on 'edge'
+</span></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">edge</span></code> has its own <code class="docutils literal notranslate"><span class="pre">web-servers</span></code>, with one address fewer than the global one
+<code class="docutils literal notranslate"><span class="pre">core</span></code> sees. Write the addresses out instead.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Error: --path 'core:from-lan': no such policy; write FIREWALL::POLICY, see `fireman list policies`
+</span></pre></div>
+</div>
+<p>The separator is two colons. Quote a value whose names hold spaces, as in
+<code class="docutils literal notranslate"><span class="pre">--path</span> <span class="pre">&quot;dc</span> <span class="pre">1::from</span> <span class="pre">lan&quot;</span></code>.</p>
 </section>
 </section>
 

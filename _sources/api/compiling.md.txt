@@ -76,7 +76,7 @@ you built or changed yourself. A policy gets one state per rule and, unless its
 **BDD**
 : The manager every set was built in, for building more sets that meet them.
 
-It also has `request()`, covered in {doc}`placement`.
+It also has `request()`, `path_request()` and `path_coverage()`, covered in {doc}`placement`.
 
 ## Classify and map back to rules
 

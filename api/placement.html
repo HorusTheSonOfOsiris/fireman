@@ -116,6 +116,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#from-values-to-a-request">From values to a request</a></li>
 <li><a class="reference internal" href="#placement">Placement</a></li>
 <li><a class="reference internal" href="#coverage">Coverage</a></li>
+<li><a class="reference internal" href="#along-a-path">Along a path</a></li>
 <li><a class="reference internal" href="#many-requests-and-a-table">Many requests and a table</a></li>
 <li><a class="reference internal" href="#output">Output</a></li>
 <li><a class="reference internal" href="#the-flow">The flow</a></li>
@@ -192,14 +193,14 @@ data-aria-dark="Switch to auto color mode">
 <h1>Placing and checking requests<a class="headerlink" href="#placing-and-checking-requests" title="Link to this heading">#</a></h1>
 <p>These are the calls behind <code class="docutils literal notranslate"><span class="pre">fireman</span> <span class="pre">place</span></code> and <code class="docutils literal notranslate"><span class="pre">fireman</span> <span class="pre">covered</span></code>: is some
 traffic already allowed (or blocked), and if not, where does a rule go? A
-request is checked against one compiled policy as it stands; nothing is
-changed.</p>
-<p>The full script is below; it reads <code class="docutils literal notranslate"><span class="pre">estate.yaml</span></code> and <code class="docutils literal notranslate"><span class="pre">requests.yaml</span></code> from the
-current directory.</p>
+request is checked against one compiled policy, or a path of them, as they
+stand; nothing is changed.</p>
+<p>The full script is below; it reads <code class="docutils literal notranslate"><span class="pre">estate.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">core.yaml</span></code> and
+<code class="docutils literal notranslate"><span class="pre">requests.yaml</span></code> from the current directory.</p>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">placement.py</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="sd">"""Ask where new traffic fits in edge/inbound: placement, coverage and a table of requests."""</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="sd">"""Ask where new traffic fits in edge/inbound: placement, coverage, a path and a table of requests."""</span>
 </span><span data-line="2">
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 </span><span data-line="4">
@@ -267,26 +268,35 @@ current directory.</p>
 </span><span data-line="66"><span class="n">admin_ssh</span> <span class="o">=</span> <span class="n">TrafficRule</span><span class="p">(</span><span class="s2">"accept"</span><span class="p">,</span> <span class="n">compiled</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="s2">"edge"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"lan"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"dmz-hosts"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"ssh"</span><span class="p">]))</span>
 </span><span data-line="67"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ssh from lan to dmz-hosts covered: </span><span class="si">{</span><span class="n">inbound</span><span class="o">.</span><span class="n">is_covered</span><span class="p">(</span><span class="n">admin_ssh</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span><span data-line="68">
-</span><span data-line="69"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"== bad requests"</span><span class="p">)</span>
-</span><span data-line="70"><span class="k">try</span><span class="p">:</span>
-</span><span data-line="71">    <span class="n">compiled</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="s2">"core"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"lan"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"dmz"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"ssh"</span><span class="p">])</span>
-</span><span data-line="72"><span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-</span><span data-line="73">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"KeyError: unknown firewall </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="74"><span class="k">try</span><span class="p">:</span>
-</span><span data-line="75">    <span class="n">compiled</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="s2">"edge"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"lab"</span><span class="p">,</span> <span class="s2">"ssh"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"dmz"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"http"</span><span class="p">])</span>
-</span><span data-line="76"><span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-</span><span data-line="77">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ValueError, one line per bad value: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">())</span><span class="si">}</span><span class="s2"> lines"</span><span class="p">)</span>
-</span><span data-line="78">
-</span><span data-line="79"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"== requests.yaml as a table"</span><span class="p">)</span>
-</span><span data-line="80"><span class="n">requests</span> <span class="o">=</span> <span class="n">TypeAdapter</span><span class="p">(</span><span class="nb">list</span><span class="p">[</span><span class="n">PlaceRequest</span><span class="p">])</span><span class="o">.</span><span class="n">validate_python</span><span class="p">(</span>
-</span><span data-line="81">    <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"requests.yaml"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
-</span><span data-line="82"><span class="p">)</span>
-</span><span data-line="83"><span class="n">placed</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="84"><span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">requests</span><span class="p">:</span>
-</span><span data-line="85">    <span class="n">traffic</span> <span class="o">=</span> <span class="n">compiled</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="s2">"edge"</span><span class="p">,</span> <span class="n">item</span><span class="o">.</span><span class="n">sources</span><span class="p">,</span> <span class="n">item</span><span class="o">.</span><span class="n">destinations</span><span class="p">,</span> <span class="n">item</span><span class="o">.</span><span class="n">services</span><span class="p">)</span>
-</span><span data-line="86">    <span class="n">placement</span> <span class="o">=</span> <span class="n">inbound</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">TrafficRule</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">action</span> <span class="ow">or</span> <span class="s2">"accept"</span><span class="p">,</span> <span class="n">traffic</span><span class="p">))</span>
-</span><span data-line="87">    <span class="n">placed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">PlacedRequest</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">placement</span><span class="o">=</span><span class="n">placement</span><span class="p">))</span>
-</span><span data-line="88"><span class="n">Console</span><span class="p">()</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">to_place_table</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">placed</span><span class="p">)))</span>
+</span><span data-line="69"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"== along a path"</span><span class="p">)</span>
+</span><span data-line="70"><span class="n">both</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">()</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">file_source</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"estate.yaml"</span><span class="p">)),</span> <span class="n">file_source</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"core.yaml"</span><span class="p">)),</span> <span class="n">bdd</span><span class="o">=</span><span class="n">bdd</span><span class="p">)</span>
+</span><span data-line="71"><span class="n">hops</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"core"</span><span class="p">,</span> <span class="s2">"from-lan"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"edge"</span><span class="p">,</span> <span class="s2">"outbound"</span><span class="p">)]</span>
+</span><span data-line="72"><span class="n">web</span> <span class="o">=</span> <span class="n">both</span><span class="o">.</span><span class="n">path_request</span><span class="p">([</span><span class="n">firewall</span> <span class="k">for</span> <span class="n">firewall</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">hops</span><span class="p">],</span> <span class="p">[</span><span class="s2">"lan"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"partner-api"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"web"</span><span class="p">])</span>
+</span><span data-line="73"><span class="n">path</span> <span class="o">=</span> <span class="n">both</span><span class="o">.</span><span class="n">path_coverage</span><span class="p">(</span><span class="n">hops</span><span class="p">,</span> <span class="n">TrafficRule</span><span class="p">(</span><span class="s2">"accept"</span><span class="p">,</span> <span class="n">web</span><span class="p">))</span>
+</span><span data-line="74"><span class="k">for</span> <span class="n">hop</span> <span class="ow">in</span> <span class="n">path</span><span class="o">.</span><span class="n">hops</span><span class="p">:</span>
+</span><span data-line="75">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">report</span><span class="o">.</span><span class="n">hop_label</span><span class="p">(</span><span class="n">hop</span><span class="o">.</span><span class="n">firewall</span><span class="p">,</span><span class="w"> </span><span class="n">hop</span><span class="o">.</span><span class="n">policy</span><span class="p">)</span><span class="si">}</span><span class="s2"> covered: </span><span class="si">{</span><span class="n">hop</span><span class="o">.</span><span class="n">coverage</span><span class="o">.</span><span class="n">covered</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="76"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  end to end covered: </span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">covered</span><span class="si">}</span><span class="s2">, left </span><span class="si">{</span><span class="n">flows</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">left</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="77">
+</span><span data-line="78"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"== bad requests"</span><span class="p">)</span>
+</span><span data-line="79"><span class="k">try</span><span class="p">:</span>
+</span><span data-line="80">    <span class="n">compiled</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="s2">"core"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"lan"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"dmz"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"ssh"</span><span class="p">])</span>
+</span><span data-line="81"><span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+</span><span data-line="82">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"KeyError: unknown firewall </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="83"><span class="k">try</span><span class="p">:</span>
+</span><span data-line="84">    <span class="n">compiled</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="s2">"edge"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"lab"</span><span class="p">,</span> <span class="s2">"ssh"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"dmz"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"http"</span><span class="p">])</span>
+</span><span data-line="85"><span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+</span><span data-line="86">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ValueError, one line per bad value: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">())</span><span class="si">}</span><span class="s2"> lines"</span><span class="p">)</span>
+</span><span data-line="87">
+</span><span data-line="88"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"== requests.yaml as a table"</span><span class="p">)</span>
+</span><span data-line="89"><span class="n">requests</span> <span class="o">=</span> <span class="n">TypeAdapter</span><span class="p">(</span><span class="nb">list</span><span class="p">[</span><span class="n">PlaceRequest</span><span class="p">])</span><span class="o">.</span><span class="n">validate_python</span><span class="p">(</span>
+</span><span data-line="90">    <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"requests.yaml"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+</span><span data-line="91"><span class="p">)</span>
+</span><span data-line="92"><span class="n">placed</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="93"><span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">requests</span><span class="p">:</span>
+</span><span data-line="94">    <span class="n">traffic</span> <span class="o">=</span> <span class="n">compiled</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="s2">"edge"</span><span class="p">,</span> <span class="n">item</span><span class="o">.</span><span class="n">sources</span><span class="p">,</span> <span class="n">item</span><span class="o">.</span><span class="n">destinations</span><span class="p">,</span> <span class="n">item</span><span class="o">.</span><span class="n">services</span><span class="p">)</span>
+</span><span data-line="95">    <span class="n">placement</span> <span class="o">=</span> <span class="n">inbound</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">TrafficRule</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">action</span> <span class="ow">or</span> <span class="s2">"accept"</span><span class="p">,</span> <span class="n">traffic</span><span class="p">))</span>
+</span><span data-line="96">    <span class="n">placed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">PlacedRequest</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">placement</span><span class="o">=</span><span class="n">placement</span><span class="p">))</span>
+</span><span data-line="97"><span class="n">Console</span><span class="p">()</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">to_place_table</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">placed</span><span class="p">)))</span>
 </span></pre></div>
 </div>
 </div>
@@ -410,6 +420,39 @@ current directory.</p>
 </span><span data-line="115"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">any</span><span class="p p-Indicator">]</span>
 </span><span data-line="116"><span class="w">            </span><span class="nt">services</span><span class="p">:</span>
 </span><span data-line="117"><span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">1</span><span class="p p-Indicator">,</span><span class="nt"> icmp_type</span><span class="p">:</span><span class="w"> </span><span class="nv">8</span><span class="p p-Indicator">}</span>
+</span></pre></div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">core.yaml</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># A second firewall, `core`, between the LAN and `edge`. Load it next to</span>
+</span><span data-line="2"><span class="c1"># estate.yaml, whose objects it uses, to check traffic that crosses both.</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="nt">firewalls</span><span class="p">:</span>
+</span><span data-line="5"><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">core</span>
+</span><span data-line="6"><span class="w">    </span><span class="nt">policies</span><span class="p">:</span>
+</span><span data-line="7"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">from-lan</span>
+</span><span data-line="8"><span class="w">        </span><span class="nt">rules</span><span class="p">:</span>
+</span><span data-line="9"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+</span><span data-line="10"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-dns</span>
+</span><span data-line="11"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="12"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="13"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">any</span><span class="p p-Indicator">]</span>
+</span><span data-line="14"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dns</span><span class="p p-Indicator">]</span>
+</span><span data-line="15"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
+</span><span data-line="16"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-https</span>
+</span><span data-line="17"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="18"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="19"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">any</span><span class="p p-Indicator">]</span>
+</span><span data-line="20"><span class="w">            </span><span class="nt">services</span><span class="p">:</span>
+</span><span data-line="21"><span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">443</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">443</span><span class="p p-Indicator">]}</span>
+</span><span data-line="22"><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">order_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span>
+</span><span data-line="23"><span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">allow-ssh</span>
+</span><span data-line="24"><span class="w">            </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accept</span>
+</span><span data-line="25"><span class="w">            </span><span class="nt">sources</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">lan</span><span class="p p-Indicator">]</span>
+</span><span data-line="26"><span class="w">            </span><span class="nt">destinations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">any</span><span class="p p-Indicator">]</span>
+</span><span data-line="27"><span class="w">            </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">ssh</span><span class="p p-Indicator">]</span>
 </span></pre></div>
 </div>
 </div>
@@ -578,6 +621,35 @@ just the yes or no. Both ignore traffic outside the policy’s <code class="docu
 </span></pre></div>
 </div>
 </section>
+<section id="along-a-path">
+<h2>Along a path<a class="headerlink" href="#along-a-path" title="Link to this heading">#</a></h2>
+<p>For traffic that crosses several firewalls, <code class="docutils literal notranslate"><span class="pre">CompiledInventory</span></code> has two more
+calls:</p>
+<dl class="simple myst">
+<dt><strong><code class="docutils literal notranslate"><span class="pre">path_request(firewalls,</span> <span class="pre">sources,</span> <span class="pre">destinations,</span> <span class="pre">services)</span></code></strong></dt><dd><p>Like <code class="docutils literal notranslate"><span class="pre">request</span></code>, but every value must mean the same traffic on each firewall.
+A name that one of them overrides with something else is a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
+</dd>
+<dt><strong><code class="docutils literal notranslate"><span class="pre">path_coverage(hops,</span> <span class="pre">rule)</span></code></strong></dt><dd><p>Checks the request against each <code class="docutils literal notranslate"><span class="pre">(firewall,</span> <span class="pre">policy)</span></code> pair and returns a
+<code class="docutils literal notranslate"><span class="pre">PathCoverage(action,</span> <span class="pre">covered,</span> <span class="pre">hops,</span> <span class="pre">left)</span></code> model. Accept is covered when every
+hop accepts all of the request, deny when each part is denied by at least one
+hop. <code class="docutils literal notranslate"><span class="pre">hops</span></code> has a <code class="docutils literal notranslate"><span class="pre">Hop(firewall,</span> <span class="pre">policy,</span> <span class="pre">coverage)</span></code> model per pair, checked
+against the whole request, and <code class="docutils literal notranslate"><span class="pre">left</span></code> is the traffic that doesn’t get the action.</p>
+</dd>
+</dl>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">"== along a path"</span><span class="p">)</span>
+</span><span data-line="2"><span class="n">both</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">()</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">file_source</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"estate.yaml"</span><span class="p">)),</span> <span class="n">file_source</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"core.yaml"</span><span class="p">)),</span> <span class="n">bdd</span><span class="o">=</span><span class="n">bdd</span><span class="p">)</span>
+</span><span data-line="3"><span class="n">hops</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"core"</span><span class="p">,</span> <span class="s2">"from-lan"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"edge"</span><span class="p">,</span> <span class="s2">"outbound"</span><span class="p">)]</span>
+</span><span data-line="4"><span class="n">web</span> <span class="o">=</span> <span class="n">both</span><span class="o">.</span><span class="n">path_request</span><span class="p">([</span><span class="n">firewall</span> <span class="k">for</span> <span class="n">firewall</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">hops</span><span class="p">],</span> <span class="p">[</span><span class="s2">"lan"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"partner-api"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"web"</span><span class="p">])</span>
+</span><span data-line="5"><span class="n">path</span> <span class="o">=</span> <span class="n">both</span><span class="o">.</span><span class="n">path_coverage</span><span class="p">(</span><span class="n">hops</span><span class="p">,</span> <span class="n">TrafficRule</span><span class="p">(</span><span class="s2">"accept"</span><span class="p">,</span> <span class="n">web</span><span class="p">))</span>
+</span><span data-line="6"><span class="k">for</span> <span class="n">hop</span> <span class="ow">in</span> <span class="n">path</span><span class="o">.</span><span class="n">hops</span><span class="p">:</span>
+</span><span data-line="7">    <span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">report</span><span class="o">.</span><span class="n">hop_label</span><span class="p">(</span><span class="n">hop</span><span class="o">.</span><span class="n">firewall</span><span class="p">,</span><span class="w"> </span><span class="n">hop</span><span class="o">.</span><span class="n">policy</span><span class="p">)</span><span class="si">}</span><span class="s2"> covered: </span><span class="si">{</span><span class="n">hop</span><span class="o">.</span><span class="n">coverage</span><span class="o">.</span><span class="n">covered</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="8"><span class="n">click</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  end to end covered: </span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">covered</span><span class="si">}</span><span class="s2">, left </span><span class="si">{</span><span class="n">flows</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">left</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="9">
+</span></pre></div>
+</div>
+<p>Both raise <code class="docutils literal notranslate"><span class="pre">KeyError</span></code> for an unknown firewall or policy. Addresses are taken to
+stay the same along the path, so NAT is not followed.</p>
+</section>
 <section id="many-requests-and-a-table">
 <h2>Many requests and a table<a class="headerlink" href="#many-requests-and-a-table" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">PlaceRequest</span></code> is the model of one entry in a requests file. Validate a list
@@ -598,8 +670,9 @@ default”, so the script falls back to <code class="docutils literal notranslat
 </span></pre></div>
 </div>
 <p>For <code class="docutils literal notranslate"><span class="pre">covered</span></code>, wrap <code class="docutils literal notranslate"><span class="pre">Coverage</span></code> results in <code class="docutils literal notranslate"><span class="pre">CoveredRequest(name,</span> <span class="pre">coverage)</span></code>
-models and use <code class="docutils literal notranslate"><span class="pre">report.to_covered_table</span></code>. <code class="docutils literal notranslate"><span class="pre">report.to_json</span></code> and
-<code class="docutils literal notranslate"><span class="pre">report.to_yaml</span></code> take either tuple too, with the traffic of every decision in
+models and use <code class="docutils literal notranslate"><span class="pre">report.to_covered_table</span></code>. For a path, wrap <code class="docutils literal notranslate"><span class="pre">PathCoverage</span></code> results
+in <code class="docutils literal notranslate"><span class="pre">CoveredPath(name,</span> <span class="pre">coverage)</span></code> models and use <code class="docutils literal notranslate"><span class="pre">report.to_path_table</span></code>.
+<code class="docutils literal notranslate"><span class="pre">report.to_json</span></code> and <code class="docutils literal notranslate"><span class="pre">report.to_yaml</span></code> take any of these tuples too, with the traffic of every decision in
 full.</p>
 </section>
 <section id="output">
@@ -622,30 +695,34 @@ full.</p>
 </span><span data-line="16">  granted by allow-web (order_id 20)
 </span><span data-line="17">  missing, decided by block-abusers (order_id 10): 198.51.100.0/24 &gt; 192.168.10.10/31 : tcp 80, tcp 443
 </span><span data-line="18">ssh from lan to dmz-hosts covered: True
-</span><span data-line="19">== bad requests
-</span><span data-line="20">KeyError: unknown firewall 'core'
-</span><span data-line="21">ValueError, one line per bad value: 3 lines
-</span><span data-line="22">== requests.yaml as a table
-</span><span data-line="23">                                                       Placement
-</span><span data-line="24">┏━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━┳━━━━━━┓
-</span><span data-line="25">┃ Request         ┃ Action ┃ Granted            ┃ Missing            ┃ Option              ┃ Overrides          ┃ Left ┃
-</span><span data-line="26">┡━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━╇━━━━━━┩
-</span><span data-line="27">│ partner-https   │ accept │ allow-web          │                    │ none needed         │                    │      │
-</span><span data-line="28">│                 │        │ (order_id 20)      │                    │                     │                    │      │
-</span><span data-line="29">├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
-</span><span data-line="30">│ admin-ssh       │ accept │ allow-admin-ssh    │                    │ none needed         │                    │      │
-</span><span data-line="31">│                 │        │ (order_id 60)      │                    │                     │                    │      │
-</span><span data-line="32">├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
-</span><span data-line="33">│ monitoring-ping │ accept │                    │ default action     │ insert after top,   │                    │      │
-</span><span data-line="34">│                 │        │                    │                    │ before end          │                    │      │
-</span><span data-line="35">├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
-</span><span data-line="36">│ block-scanners  │ deny   │                    │ allow-web          │ widen block-abusers │ allow-web          │      │
-</span><span data-line="37">│                 │        │                    │ (order_id 20)      │ (order_id 10)       │ (order_id 20)      │      │
-</span><span data-line="38">├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
-</span><span data-line="39">│                 │        │                    │                    │ insert after top,   │ allow-web          │      │
-</span><span data-line="40">│                 │        │                    │                    │ before allow-web    │ (order_id 20)      │      │
-</span><span data-line="41">│                 │        │                    │                    │ (order_id 20)       │                    │      │
-</span><span data-line="42">└─────────────────┴────────┴────────────────────┴────────────────────┴─────────────────────┴────────────────────┴──────┘
+</span><span data-line="19">== along a path
+</span><span data-line="20">  core::from-lan covered: False
+</span><span data-line="21">  edge::outbound covered: True
+</span><span data-line="22">  end to end covered: False, left 10.1.0.0/16 &gt; 203.0.113.50/32 : tcp 80
+</span><span data-line="23">== bad requests
+</span><span data-line="24">KeyError: unknown firewall 'core'
+</span><span data-line="25">ValueError, one line per bad value: 3 lines
+</span><span data-line="26">== requests.yaml as a table
+</span><span data-line="27">                                                       Placement
+</span><span data-line="28">┏━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━┳━━━━━━┓
+</span><span data-line="29">┃ Request         ┃ Action ┃ Granted            ┃ Missing            ┃ Option              ┃ Overrides          ┃ Left ┃
+</span><span data-line="30">┡━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━╇━━━━━━┩
+</span><span data-line="31">│ partner-https   │ accept │ allow-web          │                    │ none needed         │                    │      │
+</span><span data-line="32">│                 │        │ (order_id 20)      │                    │                     │                    │      │
+</span><span data-line="33">├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
+</span><span data-line="34">│ admin-ssh       │ accept │ allow-admin-ssh    │                    │ none needed         │                    │      │
+</span><span data-line="35">│                 │        │ (order_id 60)      │                    │                     │                    │      │
+</span><span data-line="36">├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
+</span><span data-line="37">│ monitoring-ping │ accept │                    │ default action     │ insert after top,   │                    │      │
+</span><span data-line="38">│                 │        │                    │                    │ before end          │                    │      │
+</span><span data-line="39">├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
+</span><span data-line="40">│ block-scanners  │ deny   │                    │ allow-web          │ widen block-abusers │ allow-web          │      │
+</span><span data-line="41">│                 │        │                    │ (order_id 20)      │ (order_id 10)       │ (order_id 20)      │      │
+</span><span data-line="42">├─────────────────┼────────┼────────────────────┼────────────────────┼─────────────────────┼────────────────────┼──────┤
+</span><span data-line="43">│                 │        │                    │                    │ insert after top,   │ allow-web          │      │
+</span><span data-line="44">│                 │        │                    │                    │ before allow-web    │ (order_id 20)      │      │
+</span><span data-line="45">│                 │        │                    │                    │ (order_id 20)       │                    │      │
+</span><span data-line="46">└─────────────────┴────────┴────────────────────┴────────────────────┴─────────────────────┴────────────────────┴──────┘
 </span></pre></div>
 </div>
 <p>A few things to read off it:</p>
@@ -686,9 +763,9 @@ override <code class="docutils literal notranslate"><span class="pre">allow-web<
     Policy--&gt;&gt;You: Placement
     You-&gt;&gt;Policy: coverage(rule) / is_covered(rule)
     Policy--&gt;&gt;You: Coverage / bool
-    </pre><p>The CLI compiles only the chosen policy for each run, from an inventory with
-the global objects and that one firewall holding that one policy. Do the same
-when your estate is large and you only need one policy: build that
+    </pre><p>The CLI compiles only the chosen policies for each run, one or a path of them,
+from an inventory with the global objects and just the firewalls and policies it
+needs. Do the same when your estate is large and you only need a few: build that
 <code class="docutils literal notranslate"><span class="pre">Inventory</span></code> model and pass it to <code class="docutils literal notranslate"><span class="pre">compile_inventory</span></code>.</p>
 </section>
 </section>
