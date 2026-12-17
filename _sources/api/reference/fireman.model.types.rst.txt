@@ -1,0 +1,6 @@
+fireman.model.types module
+==========================
+
+.. automodule:: fireman.model.types
+   :members:
+   :show-inheritance:

@@ -6,15 +6,51 @@
   <url><loc>https://horusthesonofosiris.github.io/fireman/api/compiling.html</loc></url>
   <url><loc>https://horusthesonofosiris.github.io/fireman/api/loading.html</loc></url>
   <url><loc>https://horusthesonofosiris.github.io/fireman/api/placement.html</loc></url>
-  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/</loc></url>
-  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/bdd.html</loc></url>
-  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/core.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.bdd.formatting.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.bdd.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.bdd.icmp.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.bdd.manager.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.bdd.ranges.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.build.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.core.compiled.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.core.compiler.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.core.html</loc></url>
   <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.html</loc></url>
-  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/load.html</loc></url>
-  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/logging.html</loc></url>
-  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/model.html</loc></url>
-  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/report.html</loc></url>
-  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/store.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.load.errors.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.load.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.load.parsing.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.load.readers.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.load.resource.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.load.source.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.logging.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.address_object.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.catalog.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.errors.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.finding.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.fqdn_object.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.group.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.inventory.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.place_request.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.placement.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.policy.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.problem.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.results.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.rule.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.rule_id.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.service_object.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.traffic_set.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.types.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.model.usage.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.pipeline.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.report.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.store.db.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.store.errors.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.store.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.store.store.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.util.errors.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.util.html</loc></url>
+  <url><loc>https://horusthesonofosiris.github.io/fireman/api/reference/fireman.util.validators.html</loc></url>
   <url><loc>https://horusthesonofosiris.github.io/fireman/api/traffic-sets.html</loc></url>
   <url><loc>https://horusthesonofosiris.github.io/fireman/api/usage-reports.html</loc></url>
   <url><loc>https://horusthesonofosiris.github.io/fireman/cli/</loc></url>
