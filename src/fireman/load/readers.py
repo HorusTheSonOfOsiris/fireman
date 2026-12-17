@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import csv
 import functools
-import json
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import field
 from pathlib import Path
@@ -241,7 +240,7 @@ def json_file(path: Path) -> Source:
     Raises:
         LoadError: If the file cannot be read or parsed, or its layout is wrong.
     """
-    return _source(path, _parse(path, load_json, (json.JSONDecodeError,)))
+    return _source(path, _parse(path, load_json, (ValueError,)))
 
 
 def file_source(path: Path) -> Source:

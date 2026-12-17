@@ -494,6 +494,17 @@ def test_requests_file_nested_too_deeply(cli_runner: CliRunner, tmp_path: Path):
     assert "nested too deeply" in result.output
 
 
+def test_requests_file_with_an_impossible_date(cli_runner: CliRunner, tmp_path: Path):
+    """A value YAML cannot build is a usage error with its line, not a traceback."""
+    _load(cli_runner, tmp_path, PLACE_YAML)
+    file = tmp_path / "date.yaml"
+    file.write_text("- name: 2024-02-30\n", encoding="utf-8")
+    result = cli_runner.invoke(cli, ["place", *BASE, "--action", "accept", "--requests", str(file)])
+    assert result.exit_code == 2
+    assert "not a valid timestamp" in result.output
+    assert "line 1, column 9" in result.output
+
+
 def test_flag_problems_come_out_together(cli_runner: CliRunner, tmp_path: Path):
     """A bad typed flag does not hide the other problems, and each names its flag."""
     _load(cli_runner, tmp_path, PLACE_YAML)

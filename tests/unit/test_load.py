@@ -291,6 +291,28 @@ def test_malformed_file_raises_load_error(
     assert problem.message
 
 
+@pytest.mark.parametrize(
+    ("value", "kind"),
+    [
+        ("2024-02-30", "timestamp"),
+        ("!!timestamp x", "timestamp"),
+        ("!!int x", "int"),
+        ("!!float ''", "float"),
+        ("!!bool maybe", "bool"),
+        ("9" * 5000, "int"),
+    ],
+)
+def test_yaml_value_that_cannot_be_built_is_a_problem(tmp_path: Path, value: str, kind: str) -> None:
+    (message,) = _problems(yaml_file, tmp_path / "v.yaml", f"addresses:\n  - name: {value}\n")
+    assert message.startswith(f"not a valid {kind}")
+    assert "line 2, column 11" in message
+
+
+def test_json_number_too_long_is_a_problem(tmp_path: Path) -> None:
+    (message,) = _problems(json_file, tmp_path / "n.json", f"[{'9' * 5000}]")
+    assert "4300 digits" in message
+
+
 def test_generator_errors_become_one_problem() -> None:
     def gen() -> Iterator[object]:
         yield 1
