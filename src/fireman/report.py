@@ -105,7 +105,7 @@ def to_problems_table(problems: tuple[m.Problem, ...]) -> Table:
     """Render load problems as a rich table, by scope and then rule order.
 
     Args:
-        problems: The problems. Their order is kept otherwise.
+        problems: The problems; those that sort the same keep their order.
 
     Returns:
         The table, one row per problem.

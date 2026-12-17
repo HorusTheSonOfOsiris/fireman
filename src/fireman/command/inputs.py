@@ -91,7 +91,7 @@ def build_sources(files: tuple[Path, ...], specs: tuple[str, ...]) -> tuple[list
     Raises:
         click.UsageError: If there is no input, or a ``--source`` is not a function giving a ``Source``.
         click.ClickException: If a ``--source`` module or function crashes.
-        LoadError: If a file cannot be read or parsed.
+        LoadError: If a file or a ``--source`` cannot be loaded.
     """
     if not files and not specs:
         raise click.UsageError("Give at least one file or --source")

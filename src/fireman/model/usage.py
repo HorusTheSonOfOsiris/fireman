@@ -122,6 +122,9 @@ class Usage:
 
         Returns:
             ``scope`` itself if it defines ``name``, else ``None`` for global.
+
+        Raises:
+            KeyError: If ``scope`` is not a known firewall.
         """
         return scope if name in self.defined[scope] else None
 

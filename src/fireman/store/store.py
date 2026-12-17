@@ -169,7 +169,7 @@ class Store:
             ``None`` if there is no such workspace.
 
         Raises:
-            ValueError: If the stored inventory no longer validates, say after a fireman upgrade.
+            pydantic.ValidationError: If the stored inventory no longer validates, say after a fireman upgrade.
         """
         with Session(self._engine) as session:
             found = session.scalar(select(dbm.Workspace).where(dbm.Workspace.name == name))

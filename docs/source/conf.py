@@ -13,6 +13,7 @@ from docutils.nodes import Element, inline
 from sphinx.addnodes import pending_xref
 from sphinx.application import Sphinx
 from sphinx.environment import BuildEnvironment
+from sphinx.util.inspect import TypeAliasForwardRef
 
 import fireman.model
 
@@ -89,6 +90,8 @@ autodoc_type_aliases = {
     **{f"m.{name}": _defined_at(f"fireman.model.{name}") for name in fireman.model.__all__},
     "TrafficRule": "fireman.core.compiled.TrafficRule",
 }
+# Inside ``tuple[...]`` or a union Sphinx prints an alias by its repr: make that the name, so it reads well and links.
+TypeAliasForwardRef.__repr__ = lambda self: self.name
 autodoc_typehints = "description"
 autodoc_typehints_description_target = "documented"
 autodoc_member_order = "bysource"

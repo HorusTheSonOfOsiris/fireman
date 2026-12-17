@@ -178,6 +178,9 @@ class TrafficSet:
 
         Returns:
             The product of the per-axis unions.
+
+        Raises:
+            ValueError: If the sets come from different BDDs.
         """
         other = self._same_bdd(other)
         axes: tuple[Literal["src", "dst", "service"], ...] = ("src", "dst", "service")

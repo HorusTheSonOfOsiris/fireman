@@ -97,8 +97,8 @@ class Resource:
         """Add a converter after the existing ones.
 
         Args:
-            fn: Takes an item and returns what to use in its place. A ``ValueError``, ``TypeError`` or
-                ``KeyError`` it raises becomes that item's problem.
+            fn: Takes an item, or the ``schema`` model made from it, and returns what to use in its place.
+                A ``ValueError``, ``TypeError`` or ``KeyError`` it raises becomes that item's problem.
 
         Returns:
             A new resource; this one stays as it is.
