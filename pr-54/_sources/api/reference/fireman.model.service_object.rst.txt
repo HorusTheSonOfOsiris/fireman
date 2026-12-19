@@ -1,6 +1,0 @@
-fireman.model.service\_object module
-====================================
-
-.. automodule:: fireman.model.service_object
-   :members:
-   :show-inheritance:

@@ -1,6 +1,0 @@
-fireman.bdd.icmp module
-=======================
-
-.. automodule:: fireman.bdd.icmp
-   :members:
-   :show-inheritance:

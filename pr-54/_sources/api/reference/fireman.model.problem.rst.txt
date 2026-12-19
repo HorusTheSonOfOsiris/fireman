@@ -1,6 +1,0 @@
-fireman.model.problem module
-============================
-
-.. automodule:: fireman.model.problem
-   :members:
-   :show-inheritance:
