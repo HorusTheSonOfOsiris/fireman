@@ -19,8 +19,15 @@ class LogLevelEnum(IntEnum):
     CRITICAL = 50
 
 
-def configure_logging(level: LogLevelEnum) -> None:
+def _stderr_logger(*args: object) -> structlog.PrintLogger:
+    """Make a logger on the current `sys.stderr`, so redirected or closed streams don't go stale."""
+    return structlog.PrintLogger(sys.stderr)
+
+
+def configure_logging(level: LogLevelEnum = LogLevelEnum.WARNING) -> None:
     """Configure structlog with the specified logging level.
+
+    This replaces structlog's global configuration, so skip it if your application configures structlog itself.
 
     Args:
         level: Minimum severity to emit. Valid values are `DEBUG`,
@@ -33,7 +40,7 @@ def configure_logging(level: LogLevelEnum) -> None:
         structlog.dev.set_exc_info,
         structlog.processors.TimeStamper(fmt="%Y-%m-%d %H:%M:%S", utc=False),
     ]
-    if sys.stderr.isatty():
+    if sys.stderr is not None and sys.stderr.isatty():
         processors = shared_processors + [
             structlog.dev.ConsoleRenderer(exception_formatter=structlog.dev.RichTracebackFormatter(show_locals=False))
         ]
@@ -46,6 +53,6 @@ def configure_logging(level: LogLevelEnum) -> None:
         processors=processors,
         wrapper_class=structlog.make_filtering_bound_logger(level),
         context_class=dict,
-        logger_factory=structlog.PrintLoggerFactory(sys.stderr),
+        logger_factory=_stderr_logger,
         cache_logger_on_first_use=False,
     )

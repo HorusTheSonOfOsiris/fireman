@@ -4,6 +4,8 @@ Import what a script needs from here, as in ``from fireman import Pipeline``. Th
 :mod:`fireman.model` and rendering from :mod:`fireman.report`.
 """
 
+import structlog
+
 from fireman.bdd import BDD as BDDManager
 from fireman.bdd import FormattedTraffic
 from fireman.build import ANY, ICMP_ANY, TCP_ANY, UDP_ANY, icmp, tcp, traffic, udp
@@ -21,6 +23,7 @@ from fireman.load import (
     source,
     yaml_file,
 )
+from fireman.logging import LogLevelEnum, configure_logging
 from fireman.model import (
     Anomaly,
     Coverage,
@@ -44,6 +47,10 @@ from fireman.pipeline import Pipeline
 from fireman.store import Store
 from fireman.util.validators import MAX_GROUP_DEPTH, MAX_MEMBERS
 
+# structlog's defaults print every level to stdout. Keep a library quiet, unless the application configured it.
+if not structlog.is_configured():
+    configure_logging()
+
 __all__ = (
     "ANY",
     "ICMP_ANY",
@@ -62,6 +69,7 @@ __all__ = (
     "Insert",
     "Inventory",
     "LoadError",
+    "LogLevelEnum",
     "NameUsage",
     "Pipeline",
     "Placement",
@@ -77,6 +85,7 @@ __all__ = (
     "Usage",
     "Widen",
     "compile_inventory",
+    "configure_logging",
     "csv_file",
     "csv_rows",
     "file_source",
