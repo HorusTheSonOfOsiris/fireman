@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from contextlib import nullcontext
-
 import click
 import structlog
 from rich.console import Console
 
 from fireman import model as m
+from fireman.command.output import show_table, style_option
 from fireman.command.workspace import open_workspace, workspace_option
 from fireman.report import to_firewalls_table, to_policies_table, to_rules_table
 from fireman.store import Store
@@ -73,16 +72,16 @@ def policies(workspace: str) -> None:
 @click.option(
     "--expand",
     is_flag=True,
-    help="Also show each rule's action, sources, destinations and services. Can print a lot of rules; opens in a pager "
-    "on a terminal.",
+    help="Also show each rule's action, sources, destinations and services.",
 )
-def rules(workspace: str, firewall: str, policy: str, expand: bool) -> None:
+@style_option
+def rules(workspace: str, firewall: str, policy: str, expand: bool, no_style: bool) -> None:
     """List the rules of a policy, in order.
 
     Reads a workspace made by `fireman load`; nothing is compiled.
     """
-    logger.info("listing rules", workspace=workspace, firewall=firewall, policy=policy, expand=expand)
+    logger.info(
+        "listing rules", workspace=workspace, firewall=firewall, policy=policy, expand=expand, no_style=no_style
+    )
     found = _find_policy(open_workspace(Store(), workspace), firewall, policy)
-    console = Console()
-    with console.pager(styles=True) if expand else nullcontext():
-        console.print(to_rules_table(firewall, found, expand=expand))
+    show_table(to_rules_table(firewall, found, expand=expand), no_style=no_style)
