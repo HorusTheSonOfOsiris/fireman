@@ -116,7 +116,7 @@ intersphinx_mapping = {
 }
 
 html_theme = "shibuya"
-html_title = f"fireman {release}"
+html_title = "Fireman"
 html_static_path = ["_static"]
 html_favicon = "_static/fireman-mark.svg"
 html_theme_options = {
@@ -126,8 +126,9 @@ html_theme_options = {
 
 # PR previews live under pr-N/ on the same site: keep them out of search, with no canonical URL or sitemap.
 docs_preview = os.environ.get("DOCS_PREVIEW") == "true"
-html_baseurl = "" if docs_preview else "https://horusthesonofosiris.github.io/fireman/"
-html_context = {"docs_preview": docs_preview}
+site_url = "https://horusthesonofosiris.github.io/fireman/"
+html_baseurl = "" if docs_preview else site_url
+html_context = {"docs_preview": docs_preview, "release": release, "site_url": site_url}
 
 
 def _skip_namedtuple_fields(app: Sphinx, what: str, name: str, obj: object, skip: bool, options: object) -> bool | None:

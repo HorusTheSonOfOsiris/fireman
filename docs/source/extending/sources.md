@@ -1,3 +1,8 @@
+---
+description: >-
+  Bring your own firewall rules into Fireman: group resources into a source with the @source decorator, then load it from the CLI or Python.
+---
+
 # Sources
 
 A source is a group of resources that belong together, such as one export, one

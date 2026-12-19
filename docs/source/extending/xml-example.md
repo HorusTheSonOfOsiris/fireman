@@ -1,3 +1,8 @@
+---
+description: >-
+  Load a firewall XML export into Fireman with a Python source built on ElementTree, and see how broken elements and files are reported.
+---
+
 # Example: an XML export
 
 A branch office firewall, `branch`, comes from a management system that

@@ -1,3 +1,8 @@
+---
+description: >-
+  Find everything that uses a firewall object name and render findings as a table, JSON or YAML from Python, as the CLI does.
+---
+
 # Usage and reports
 
 Two things that need no BDD work of their own: finding everything that uses a

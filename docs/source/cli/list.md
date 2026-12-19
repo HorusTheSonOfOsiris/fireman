@@ -1,3 +1,8 @@
+---
+description: >-
+  List the firewalls, policies and rules in a loaded workspace with fireman list, including each rule's action, sources and services.
+---
+
 # fireman list
 
 `list` shows what a workspace holds: `list firewalls` gives each firewall with

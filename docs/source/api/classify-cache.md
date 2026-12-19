@@ -1,3 +1,8 @@
+---
+description: >-
+  Classify firewall policies from Python with Pipeline.classify, reusing cached findings so unchanged firewalls are not compiled again.
+---
+
 # Classifying with the cache
 
 `Pipeline.classify` is what `fireman classify` runs: it classifies every policy

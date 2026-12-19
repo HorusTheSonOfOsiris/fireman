@@ -1,3 +1,8 @@
+---
+description: >-
+  Compile a firewall estate in Python, classify every policy for shadowed and redundant rules, and map each finding back to your rule.
+---
+
 # Compiling and classifying
 
 Compiling turns every rule into an exact set of packets and walks each policy

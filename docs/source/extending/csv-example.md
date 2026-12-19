@@ -1,3 +1,8 @@
+---
+description: >-
+  Load firewall rules from CSV exports into Fireman with a Python source, from the command line or Python, and see how bad rows are reported.
+---
+
 # Example: CSV exports
 
 A data-centre firewall, `dc`, is managed with a tool that exports everything as

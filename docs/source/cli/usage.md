@@ -1,3 +1,8 @@
+---
+description: >-
+  Find every group and rule that uses an address, service or group name with fireman usage, so you know what a change to it will touch.
+---
+
 # fireman usage
 
 `usage` lists every group and rule that uses a name, either directly or through

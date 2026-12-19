@@ -1,3 +1,8 @@
+---
+description: >-
+  Load firewall policies from YAML or JSON files into a workspace with fireman load, which checks everything and lists every problem at once.
+---
+
 # fireman load
 
 `load` reads your estate, checks all of it, and stores it as a workspace that

@@ -1,3 +1,8 @@
+---
+description: >-
+  Clear a Fireman workspace or the whole findings cache with fireman cache clear. It is housekeeping: the cache never goes stale.
+---
+
 # fireman cache
 
 `cache clear` deletes what Fireman has stored in `.fireman/fireman.db` in the

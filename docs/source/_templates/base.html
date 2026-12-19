@@ -1,10 +1,28 @@
 {% extends "!base.html" %}
 
 {#- The theme titles the home page with html_title alone; lead with its heading, like every other page.
-    The robots tag sits here because the theme's page layouts replace the extrahead block. #}
+    The robots tag and the home page's structured data sit here because the theme's page layouts replace the
+    extrahead block. #}
 {%- block htmltitle %}
   <title>{{ title|striptags|e }} - {{ docstitle|striptags|e }}</title>
   {%- if docs_preview %}
   <meta name="robots" content="noindex">
+  {%- endif %}
+  {%- if pagename == "index" and not docs_preview %}
+  {%- set description = (meta or {}).get("description") or "Find shadowed, redundant and correlated firewall rules in policies written in YAML or JSON. A Python CLI and library." %}
+  {%- set structured_data = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Fireman",
+    "description": description|string|trim,
+    "url": site_url,
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Linux, macOS, Windows",
+    "softwareVersion": release,
+    "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+    "sameAs": ["https://github.com/HorusTheSonOfOsiris/fireman", "https://pypi.org/project/fireman/"],
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  } %}
+  <script type="application/ld+json">{{ structured_data|tojson }}</script>
   {%- endif %}
 {%- endblock %}
