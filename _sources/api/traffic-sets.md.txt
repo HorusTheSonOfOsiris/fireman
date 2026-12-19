@@ -1,3 +1,8 @@
+---
+description: >-
+  Build and combine exact sets of packets as BDD-backed TrafficSet objects in Python, and walk a firewall policy that has no inventory.
+---
+
 # Traffic sets by hand
 
 Under every rule, request and object is a `TrafficSet`: an exact set of
