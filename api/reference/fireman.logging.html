@@ -248,8 +248,9 @@ data-aria-dark="Switch to auto color mode">
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.logging.configure_logging">
-<span class="sig-prename descclassname"><span class="pre">fireman.logging.</span></span><span class="sig-name descname"><span class="pre">configure_logging</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/logging.html#configure_logging"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.logging.configure_logging" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.logging.</span></span><span class="sig-name descname"><span class="pre">configure_logging</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">LogLevelEnum.WARNING</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/logging.html#configure_logging"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.logging.configure_logging" title="Link to this definition">#</a></dt>
 <dd><p>Configure structlog with the specified logging level.</p>
+<p>This replaces structlog’s global configuration, so skip it if your application configures structlog itself.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>level</strong> (<a class="reference internal" href="#fireman.logging.LogLevelEnum" title="fireman.logging.LogLevelEnum"><em>LogLevelEnum</em></a>) – Minimum severity to emit. Valid values are <cite>DEBUG</cite>,

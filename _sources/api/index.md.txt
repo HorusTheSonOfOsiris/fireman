@@ -187,7 +187,8 @@ from fireman.model import Finding, Inventory, Placement, Rule  # the data models
   `json_file`, `file_source`, `csv_file`, `csv_rows`, `Source`, `source`, `Resource`,
   `resource`, `LoadError`); the builders `traffic`, `tcp`, `udp`, `icmp` and the
   constants `ANY`, `TCP_ANY`, `UDP_ANY`, `ICMP_ANY`; the limits `MAX_MEMBERS`
-  and `MAX_GROUP_DEPTH`; and `FormattedTraffic` from `fireman.bdd`.
+  and `MAX_GROUP_DEPTH`; the logging switch `configure_logging` and its
+  `LogLevelEnum`; and `FormattedTraffic` from `fireman.bdd`.
 
 **`fireman.model`**
 : Plain data: the input models (`Inventory`, `Firewall`, `Policy`,
@@ -206,6 +207,30 @@ from fireman.model import Finding, Inventory, Placement, Rule  # the data models
 **`fireman.bdd`**
 : `FormattedTraffic`, the row type of `TrafficSet.rows`, `Decision.traffic`
   and the options' `left`. You only need it for type annotations.
+
+## Logging
+
+Fireman logs with structlog. On import, if nothing has configured structlog
+yet, it calls `configure_logging()`, which writes to stderr, as a coloured
+console on a terminal and as JSON otherwise. This is the same setup the CLI's
+`--log-level` uses; see {doc}`../cli/index`. If your app configures structlog
+before importing Fireman, your setup always wins and Fireman leaves it alone.
+If you configure it after, pass a full setup, including `wrapper_class` and
+`logger_factory`, or call `structlog.reset_defaults()` first, since
+`structlog.configure` only replaces the arguments it is given.
+
+:::{note}
+When Fireman configures logging itself, it logs at `WARNING` unless told
+otherwise, so a script sees only warnings and errors. If your app configured
+structlog first, its level applies. Call `configure_logging` with a lower level
+to see more.
+:::
+
+```python
+from fireman import LogLevelEnum, configure_logging
+
+configure_logging(LogLevelEnum.INFO)  # the default level is WARNING
+```
 
 ## Pages
 

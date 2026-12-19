@@ -218,38 +218,45 @@ data-aria-dark="Switch to auto color mode">
 
 </span><span data-line="20">
 </span><span data-line="21">
+</span><span data-line="22"><span class="k">def</span><span class="w"> </span><span class="nf">_stderr_logger</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">structlog</span><span class="o">.</span><span class="n">PrintLogger</span><span class="p">:</span>
+</span><span data-line="23"><span class="w">    </span><span class="sd">"""Make a logger on the current `sys.stderr`, so redirected or closed streams don't go stale."""</span>
+</span><span data-line="24">    <span class="k">return</span> <span class="n">structlog</span><span class="o">.</span><span class="n">PrintLogger</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+</span><span data-line="25">
+</span><span data-line="26">
 <div class="viewcode-block" id="configure_logging">
 <a class="viewcode-back" href="../../api/reference/fireman.logging.html#fireman.logging.configure_logging">[docs]</a>
-</span><span data-line="22"><span class="k">def</span><span class="w"> </span><span class="nf">configure_logging</span><span class="p">(</span><span class="n">level</span><span class="p">:</span> <span class="n">LogLevelEnum</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="23"><span class="w">    </span><span class="sd">"""Configure structlog with the specified logging level.</span>
-</span><span data-line="24">
-</span><span data-line="25"><span class="sd">    Args:</span>
-</span><span data-line="26"><span class="sd">        level: Minimum severity to emit. Valid values are `DEBUG`,</span>
-</span><span data-line="27"><span class="sd">            `INFO`, `WARNING`, `ERROR`, or `CRITICAL`.</span>
-</span><span data-line="28"><span class="sd">    """</span>
-</span><span data-line="29">    <span class="n">shared_processors</span> <span class="o">=</span> <span class="p">[</span>
-</span><span data-line="30">        <span class="n">structlog</span><span class="o">.</span><span class="n">contextvars</span><span class="o">.</span><span class="n">merge_contextvars</span><span class="p">,</span>
-</span><span data-line="31">        <span class="n">structlog</span><span class="o">.</span><span class="n">processors</span><span class="o">.</span><span class="n">add_log_level</span><span class="p">,</span>
-</span><span data-line="32">        <span class="n">structlog</span><span class="o">.</span><span class="n">processors</span><span class="o">.</span><span class="n">StackInfoRenderer</span><span class="p">(),</span>
-</span><span data-line="33">        <span class="n">structlog</span><span class="o">.</span><span class="n">dev</span><span class="o">.</span><span class="n">set_exc_info</span><span class="p">,</span>
-</span><span data-line="34">        <span class="n">structlog</span><span class="o">.</span><span class="n">processors</span><span class="o">.</span><span class="n">TimeStamper</span><span class="p">(</span><span class="n">fmt</span><span class="o">=</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2"> %H:%M:%S"</span><span class="p">,</span> <span class="n">utc</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
-</span><span data-line="35">    <span class="p">]</span>
-</span><span data-line="36">    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">isatty</span><span class="p">():</span>
-</span><span data-line="37">        <span class="n">processors</span> <span class="o">=</span> <span class="n">shared_processors</span> <span class="o">+</span> <span class="p">[</span>
-</span><span data-line="38">            <span class="n">structlog</span><span class="o">.</span><span class="n">dev</span><span class="o">.</span><span class="n">ConsoleRenderer</span><span class="p">(</span><span class="n">exception_formatter</span><span class="o">=</span><span class="n">structlog</span><span class="o">.</span><span class="n">dev</span><span class="o">.</span><span class="n">RichTracebackFormatter</span><span class="p">(</span><span class="n">show_locals</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
-</span><span data-line="39">        <span class="p">]</span>
-</span><span data-line="40">    <span class="k">else</span><span class="p">:</span>
-</span><span data-line="41">        <span class="n">processors</span> <span class="o">=</span> <span class="n">shared_processors</span> <span class="o">+</span> <span class="p">[</span>
-</span><span data-line="42">            <span class="n">structlog</span><span class="o">.</span><span class="n">processors</span><span class="o">.</span><span class="n">ExceptionRenderer</span><span class="p">(</span><span class="n">structlog</span><span class="o">.</span><span class="n">tracebacks</span><span class="o">.</span><span class="n">ExceptionDictTransformer</span><span class="p">(</span><span class="n">show_locals</span><span class="o">=</span><span class="kc">False</span><span class="p">)),</span>
-</span><span data-line="43">            <span class="n">structlog</span><span class="o">.</span><span class="n">processors</span><span class="o">.</span><span class="n">JSONRenderer</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="k">lambda</span> <span class="n">obj</span><span class="p">:</span> <span class="n">to_jsonable_python</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">fallback</span><span class="o">=</span><span class="nb">repr</span><span class="p">)),</span>
-</span><span data-line="44">        <span class="p">]</span>
-</span><span data-line="45">    <span class="n">structlog</span><span class="o">.</span><span class="n">configure</span><span class="p">(</span>
-</span><span data-line="46">        <span class="n">processors</span><span class="o">=</span><span class="n">processors</span><span class="p">,</span>
-</span><span data-line="47">        <span class="n">wrapper_class</span><span class="o">=</span><span class="n">structlog</span><span class="o">.</span><span class="n">make_filtering_bound_logger</span><span class="p">(</span><span class="n">level</span><span class="p">),</span>
-</span><span data-line="48">        <span class="n">context_class</span><span class="o">=</span><span class="nb">dict</span><span class="p">,</span>
-</span><span data-line="49">        <span class="n">logger_factory</span><span class="o">=</span><span class="n">structlog</span><span class="o">.</span><span class="n">PrintLoggerFactory</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">),</span>
-</span><span data-line="50">        <span class="n">cache_logger_on_first_use</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-</span><span data-line="51">    <span class="p">)</span></div>
+</span><span data-line="27"><span class="k">def</span><span class="w"> </span><span class="nf">configure_logging</span><span class="p">(</span><span class="n">level</span><span class="p">:</span> <span class="n">LogLevelEnum</span> <span class="o">=</span> <span class="n">LogLevelEnum</span><span class="o">.</span><span class="n">WARNING</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="28"><span class="w">    </span><span class="sd">"""Configure structlog with the specified logging level.</span>
+</span><span data-line="29">
+</span><span data-line="30"><span class="sd">    This replaces structlog's global configuration, so skip it if your application configures structlog itself.</span>
+</span><span data-line="31">
+</span><span data-line="32"><span class="sd">    Args:</span>
+</span><span data-line="33"><span class="sd">        level: Minimum severity to emit. Valid values are `DEBUG`,</span>
+</span><span data-line="34"><span class="sd">            `INFO`, `WARNING`, `ERROR`, or `CRITICAL`.</span>
+</span><span data-line="35"><span class="sd">    """</span>
+</span><span data-line="36">    <span class="n">shared_processors</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="37">        <span class="n">structlog</span><span class="o">.</span><span class="n">contextvars</span><span class="o">.</span><span class="n">merge_contextvars</span><span class="p">,</span>
+</span><span data-line="38">        <span class="n">structlog</span><span class="o">.</span><span class="n">processors</span><span class="o">.</span><span class="n">add_log_level</span><span class="p">,</span>
+</span><span data-line="39">        <span class="n">structlog</span><span class="o">.</span><span class="n">processors</span><span class="o">.</span><span class="n">StackInfoRenderer</span><span class="p">(),</span>
+</span><span data-line="40">        <span class="n">structlog</span><span class="o">.</span><span class="n">dev</span><span class="o">.</span><span class="n">set_exc_info</span><span class="p">,</span>
+</span><span data-line="41">        <span class="n">structlog</span><span class="o">.</span><span class="n">processors</span><span class="o">.</span><span class="n">TimeStamper</span><span class="p">(</span><span class="n">fmt</span><span class="o">=</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2"> %H:%M:%S"</span><span class="p">,</span> <span class="n">utc</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+</span><span data-line="42">    <span class="p">]</span>
+</span><span data-line="43">    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">isatty</span><span class="p">():</span>
+</span><span data-line="44">        <span class="n">processors</span> <span class="o">=</span> <span class="n">shared_processors</span> <span class="o">+</span> <span class="p">[</span>
+</span><span data-line="45">            <span class="n">structlog</span><span class="o">.</span><span class="n">dev</span><span class="o">.</span><span class="n">ConsoleRenderer</span><span class="p">(</span><span class="n">exception_formatter</span><span class="o">=</span><span class="n">structlog</span><span class="o">.</span><span class="n">dev</span><span class="o">.</span><span class="n">RichTracebackFormatter</span><span class="p">(</span><span class="n">show_locals</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+</span><span data-line="46">        <span class="p">]</span>
+</span><span data-line="47">    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="48">        <span class="n">processors</span> <span class="o">=</span> <span class="n">shared_processors</span> <span class="o">+</span> <span class="p">[</span>
+</span><span data-line="49">            <span class="n">structlog</span><span class="o">.</span><span class="n">processors</span><span class="o">.</span><span class="n">ExceptionRenderer</span><span class="p">(</span><span class="n">structlog</span><span class="o">.</span><span class="n">tracebacks</span><span class="o">.</span><span class="n">ExceptionDictTransformer</span><span class="p">(</span><span class="n">show_locals</span><span class="o">=</span><span class="kc">False</span><span class="p">)),</span>
+</span><span data-line="50">            <span class="n">structlog</span><span class="o">.</span><span class="n">processors</span><span class="o">.</span><span class="n">JSONRenderer</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="k">lambda</span> <span class="n">obj</span><span class="p">:</span> <span class="n">to_jsonable_python</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">fallback</span><span class="o">=</span><span class="nb">repr</span><span class="p">)),</span>
+</span><span data-line="51">        <span class="p">]</span>
+</span><span data-line="52">    <span class="n">structlog</span><span class="o">.</span><span class="n">configure</span><span class="p">(</span>
+</span><span data-line="53">        <span class="n">processors</span><span class="o">=</span><span class="n">processors</span><span class="p">,</span>
+</span><span data-line="54">        <span class="n">wrapper_class</span><span class="o">=</span><span class="n">structlog</span><span class="o">.</span><span class="n">make_filtering_bound_logger</span><span class="p">(</span><span class="n">level</span><span class="p">),</span>
+</span><span data-line="55">        <span class="n">context_class</span><span class="o">=</span><span class="nb">dict</span><span class="p">,</span>
+</span><span data-line="56">        <span class="n">logger_factory</span><span class="o">=</span><span class="n">_stderr_logger</span><span class="p">,</span>
+</span><span data-line="57">        <span class="n">cache_logger_on_first_use</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span data-line="58">    <span class="p">)</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
