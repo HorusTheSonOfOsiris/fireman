@@ -1,0 +1,6 @@
+fireman.load.readers module
+===========================
+
+.. automodule:: fireman.load.readers
+   :members:
+   :show-inheritance:
