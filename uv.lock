@@ -406,6 +406,7 @@ wheels = [
 name = "fireman"
 version = "0.6.0"
 source = { editable = "." }
+default-groups = "all"
 dependencies = [
     { name = "alembic" },
     { name = "click" },
