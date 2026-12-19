@@ -66,6 +66,18 @@ def _text(value: str, style: str = "") -> Text:
     return Text(value, style=style)
 
 
+def _lines(items: Iterable[str]) -> str:
+    """Items one per line, each but the last ending in a comma, so a list never wraps between items.
+
+    Args:
+        items: Names, literals or rule labels.
+
+    Returns:
+        The items as lines.
+    """
+    return ",\n".join(items)
+
+
 def _table(*headers: str, title: str | Text) -> Table:
     """A table with a line between rows whose columns fold long values onto the next line, never cutting them.
 
@@ -91,7 +103,7 @@ def to_table(report: tuple[m.PolicyFindings, ...]) -> Table:
     table = _table("Firewall", "Policy", "Rule", "Anomaly", "Related", title="Findings")
     for entry in report:
         for finding in entry.findings:
-            related = ", ".join(map(label, finding.related))
+            related = _lines(map(label, finding.related))
             cells = (entry.firewall, entry.policy, label(finding.rule), finding.anomaly, related)
             table.add_row(*map(_text, cells))
     return table
@@ -214,7 +226,7 @@ def _service(ref: m.ServiceRefT) -> str:
 
 
 def _matches(items: Iterable[str], negate: bool) -> Text:
-    """Matched items comma-separated, prefixed with a yellow ``not `` when the list is negated.
+    """Matched items one per line, each but the last ending in a comma, prefixed with a yellow ``not `` when negated.
 
     Args:
         items: Names or literals the rule matches.
@@ -223,7 +235,7 @@ def _matches(items: Iterable[str], negate: bool) -> Text:
     Returns:
         A ``Text`` cell, with a yellow ``not `` prefix when negated.
     """
-    text = ", ".join(items)
+    text = _lines(items)
     return Text.assemble(("not ", "yellow"), text) if negate else Text(text)
 
 
@@ -269,8 +281,8 @@ def _decisions(decisions: tuple[m.Decision, ...]) -> str:
 
 
 def _rules(decisions: tuple[m.Decision, ...]) -> str:
-    """Deciding rules, comma-separated."""
-    return ", ".join(label(d.rule) for d in decisions)
+    """Deciding rules, one per line."""
+    return _lines(label(d.rule) for d in decisions)
 
 
 def label(rule: m.RuleId | None) -> str:
@@ -349,7 +361,7 @@ def to_place_table(report: tuple[m.PlacedRequest, ...]) -> Table:
             cells = (
                 *(head if position == 0 else ("", "", "", "")),
                 text,
-                ", ".join(map(label, option.overrides)),
+                _lines(map(label, option.overrides)),
                 _traffic(option.left),
             )
             table.add_row(*map(_text, cells))

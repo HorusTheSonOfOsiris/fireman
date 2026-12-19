@@ -199,3 +199,26 @@ def test_rules_table_folds_long_values():
     names = [row[1] for row in _rows(body)]
     assert len(names) > 1
     assert "".join(names) == name
+
+
+def test_rules_table_one_match_per_line():
+    """Each source, destination and service sits on its own line, so a list never wraps mid-way between items."""
+    policy = m.Policy.model_validate(
+        {
+            "name": "p",
+            "rules": [
+                {
+                    "order_id": 1,
+                    "action": "accept",
+                    "sources": ["10.0.0.0/8", "192.168.0.0/16"],
+                    "source_negate": True,
+                    "destinations": ["any"],
+                    "services": ["any"],
+                }
+            ],
+        }
+    )
+    buffer = io.StringIO()
+    Console(file=buffer, width=160).print(to_rules_table("edge", policy, expand=True))
+    sources = [row[3] for row in _rows(buffer.getvalue()) if row[0] in ("1", "")]
+    assert sources == ["not 10.0.0.0/8,", "192.168.0.0/16"]

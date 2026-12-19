@@ -70,12 +70,13 @@ def test_dump_round_trips(render, parse):
 
 
 def test_table_rows():
-    """Each finding is a row with its firewall and policy, related rules joined by commas."""
+    """Each finding is a row with its firewall and policy, related rules one per line."""
     console = Console(record=True, width=120)
     console.print(to_table(REPORT))
     text = console.export_text()
     assert "edge" in text
-    assert "order_id 1, order_id 2" in text
+    assert "order_id 1," in text
+    assert "order_id 1, order_id 2" not in text
     assert "dmz-out" in text
     assert "redundant" in text
     assert "dc" not in text
