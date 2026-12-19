@@ -87,6 +87,7 @@ testing = [
 
 [tool.uv]
 exclude-newer = "7 days"
+default-groups = "all"
 
 # Sphinx 9 needs Python 3.13; the docs build only runs there.
 [tool.uv.dependency-groups]
