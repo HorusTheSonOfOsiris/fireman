@@ -13,9 +13,11 @@ from docutils.nodes import Element, inline
 from sphinx.addnodes import pending_xref
 from sphinx.application import Sphinx
 from sphinx.environment import BuildEnvironment
+from sphinx.pycode import ModuleAnalyzer
 from sphinx.util.inspect import TypeAliasForwardRef
 
 import fireman.model
+from fireman.core.compiled import CompiledPolicy
 
 project = "fireman"
 author = "Jay"
@@ -30,6 +32,7 @@ extensions = [
     "sphinx.ext.autodoc",
     "sphinx.ext.napoleon",
     "sphinx.ext.intersphinx",
+    "sphinx.ext.viewcode",
     "sphinx_design",
     "sphinx_copybutton",
 ]
@@ -176,6 +179,23 @@ def _resolve_reexport(app: Sphinx, env: BuildEnvironment, node: pending_xref, co
     return domain.resolve_xref(env, node.get("refdoc", ""), app.builder, node["reftype"], target, node, contnode)
 
 
+def _mixin_source(app: Sphinx, modname: str) -> tuple[str, dict[str, tuple[str, int, int]]] | None:
+    """Tag CompiledPolicy's mixin methods under CompiledPolicy as well, so they get a ``[source]`` link."""
+    if not modname.startswith("fireman."):
+        return None
+    mixins = {cls.__name__ for cls in CompiledPolicy.__mro__[1:] if cls.__module__ == modname}
+    if not mixins:
+        return None
+    analyzer = ModuleAnalyzer.for_module(modname)
+    analyzer.find_tags()
+    tags = dict(analyzer.tags)
+    for name, tag in analyzer.tags.items():
+        owner, _, member = name.partition(".")
+        if owner in mixins and member:
+            tags.setdefault(f"CompiledPolicy.{member}", tag)
+    return analyzer.code, tags
+
+
 def _write_sitemap(app: Sphinx, exception: Exception | None) -> None:
     """List every page in ``sitemap.xml``, under the same URLs as the canonical links."""
     base = app.config.html_baseurl
@@ -196,4 +216,5 @@ def setup(app: Sphinx) -> None:
     app.connect("autodoc-skip-member", _skip_namedtuple_fields)
     app.connect("autodoc-process-signature", _clean_signature)
     app.connect("missing-reference", _resolve_reexport)
+    app.connect("viewcode-find-source", _mixin_source)
     app.connect("build-finished", _write_sitemap)
