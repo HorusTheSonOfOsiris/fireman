@@ -1,5 +1,6 @@
 """Test rendering findings as JSON, YAML and a rich table."""
 
+import io
 import json
 
 import pytest
@@ -70,12 +71,13 @@ def test_dump_round_trips(render, parse):
 
 
 def test_table_rows():
-    """Each finding is a row with its firewall and policy, related rules joined by commas."""
+    """Each finding is a row with its firewall and policy, related rules one per line."""
     console = Console(record=True, width=120)
     console.print(to_table(REPORT))
     text = console.export_text()
     assert "edge" in text
-    assert "order_id 1, order_id 2" in text
+    assert "order_id 1," in text
+    assert "order_id 1, order_id 2" not in text
     assert "dmz-out" in text
     assert "redundant" in text
     assert "dc" not in text
@@ -142,3 +144,19 @@ def test_covered_table_and_dump():
 )
 def test_label(rule: RuleId | None, text: str) -> None:
     assert label(rule) == text
+
+
+def test_table_colours_each_anomaly():
+    """Every anomaly gets a style of its own."""
+    report = (
+        PolicyFindings(
+            firewall="edge",
+            policy="inbound",
+            findings=tuple(Finding(rule=RuleId(order_id=i), anomaly=a, related=()) for i, a in enumerate(Anomaly, 1)),
+        ),
+    )
+    buffer = io.StringIO()
+    Console(file=buffer, force_terminal=True, color_system="256", width=120).print(to_table(report))
+    output = buffer.getvalue()
+    codes = {a: output.split(a.value)[0].rsplit("\x1b[", 1)[1] for a in Anomaly}
+    assert len(set(codes.values())) == len(Anomaly)

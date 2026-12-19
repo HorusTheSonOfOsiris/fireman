@@ -139,7 +139,7 @@ def test_list_rules_unknown_firewall_or_policy(cli_runner: CliRunner, tmp_path: 
 
 
 def test_rules_table_colors_action_and_negation():
-    """Forced color marks accept green, deny red and a negated list yellow; names print verbatim."""
+    """Forced colour marks accept blue, deny orange and a negated list yellow; names print verbatim."""
     policy = m.Policy.model_validate(
         {
             "name": "p",
@@ -164,10 +164,61 @@ def test_rules_table_colors_action_and_negation():
         }
     )
     buffer = io.StringIO()
-    console = Console(file=buffer, force_terminal=True, color_system="standard", width=160)
+    console = Console(file=buffer, force_terminal=True, color_system="256", width=160)
     console.print(to_rules_table("edge", policy, expand=True))
     output = buffer.getvalue()
     assert "[x]" in output
-    assert "\x1b[32maccept" in output
-    assert "\x1b[31mdeny" in output
+    assert "\x1b[38;5;33maccept" in output
+    assert "\x1b[38;5;214mdeny" in output
     assert "\x1b[33mnot " in output
+
+
+def test_rules_table_folds_long_values():
+    """A value wider than its column wraps onto the next lines instead of being cut with an ellipsis."""
+    name = "a-very-long-rule-name-with-no-spaces-to-break-on"
+    policy = m.Policy.model_validate(
+        {
+            "name": "p",
+            "rules": [
+                {
+                    "order_id": 1,
+                    "name": name,
+                    "action": "accept",
+                    "sources": ["any"],
+                    "destinations": ["any"],
+                    "services": ["any"],
+                }
+            ],
+        }
+    )
+    buffer = io.StringIO()
+    Console(file=buffer, width=60).print(to_rules_table("edge", policy, expand=True))
+    output = buffer.getvalue()
+    assert "…" not in output
+    body = output.split("┡", 1)[1]
+    names = [row[1] for row in _rows(body)]
+    assert len(names) > 1
+    assert "".join(names) == name
+
+
+def test_rules_table_one_match_per_line():
+    """Each source, destination and service sits on its own line, so a list never wraps mid-way between items."""
+    policy = m.Policy.model_validate(
+        {
+            "name": "p",
+            "rules": [
+                {
+                    "order_id": 1,
+                    "action": "accept",
+                    "sources": ["10.0.0.0/8", "192.168.0.0/16"],
+                    "source_negate": True,
+                    "destinations": ["any"],
+                    "services": ["any"],
+                }
+            ],
+        }
+    )
+    buffer = io.StringIO()
+    Console(file=buffer, width=160).print(to_rules_table("edge", policy, expand=True))
+    sources = [row[3] for row in _rows(buffer.getvalue()) if row[0] in ("1", "")]
+    assert sources == ["not 10.0.0.0/8,", "192.168.0.0/16"]

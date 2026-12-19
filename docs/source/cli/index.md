@@ -141,12 +141,20 @@ JSON object per line. Problems Fireman already reports, such as bad input
 files, add nothing at the default level; use `--log-level debug` to see the
 full traceback behind them.
 
+(output-formats)=
+
 ## Output formats
 
 `classify`, `place`, `covered` and `usage` take `--format table|json|yaml`. The
 default `table` is for reading. JSON and YAML carry the same data for scripts,
 plus the traffic of each decision in full. Tables follow the terminal width
-and wrap or shorten long cells (with `…`) when it is narrow.
+and wrap long cells onto more lines when it is narrow; nothing is cut off.
+
+A `classify` or `list rules` table that won't fit on the terminal opens in your
+pager (`PAGER`, or `less`); a shorter one, or piped output, prints directly. If
+your pager shows colour codes or box lines as junk, pass `--no-style` for plain
+text and plain box characters. On Windows, where the pager is `more`, a paged
+table is always plain.
 
 ### Rule labels
 

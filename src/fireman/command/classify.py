@@ -7,8 +7,8 @@ from typing import TYPE_CHECKING
 
 import click
 import structlog
-from rich.console import Console
 
+from fireman.command.output import show_table, style_option
 from fireman.command.workspace import open_workspace, workspace_option
 from fireman.pipeline import Pipeline
 from fireman.report import to_json, to_table, to_yaml
@@ -23,6 +23,7 @@ logger = structlog.get_logger()
 @click.command()
 @click.option("--format", "fmt", type=click.Choice(["table", "json", "yaml"]), default="table", show_default=True)
 @click.option("--no-cache", is_flag=True, help="Recompute every firewall and refresh the cache.")
+@style_option
 @workspace_option
 @click.pass_obj
 def classify(
@@ -30,6 +31,7 @@ def classify(
     workspace: str,
     fmt: str,
     no_cache: bool,
+    no_style: bool,
 ) -> None:
     """Find shadowed, redundant, correlated, generalizing and empty rules.
 
@@ -47,6 +49,6 @@ def classify(
         case "yaml":
             click.echo(to_yaml(report), nl=False)
         case _:
-            Console().print(to_table(report))
+            show_table(to_table(report), no_style=no_style)
     total = len(inventory.firewalls)
     click.echo(f"{len(result.cached)} of {total} firewall{'s' * (total != 1)} from cache", err=True)

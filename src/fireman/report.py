@@ -6,7 +6,7 @@ from collections.abc import Iterable
 
 import yaml
 from pydantic import TypeAdapter
-from rich.table import Table
+from rich.table import Column, Table
 from rich.text import Text
 
 from fireman import model as m
@@ -27,6 +27,15 @@ type ReportT = (
 _REPORT: TypeAdapter[ReportT] = TypeAdapter(ReportT)
 
 _KINDS = {"addresses": "address", "fqdns": "fqdn", "services": "service", "groups": "group", "rules": "rule"}
+
+_ANOMALY_STYLES = {
+    m.Anomaly.SHADOWED: "bold orange1",
+    m.Anomaly.EMPTY: "orange1",
+    m.Anomaly.REDUNDANT: "yellow",
+    m.Anomaly.CORRELATED: "dodger_blue1",
+    m.Anomaly.GENERALIZATION: "dim",
+}
+"""Most serious first, in hues that stay apart without red against green."""
 
 
 def to_json(report: ReportT) -> str:
@@ -66,6 +75,31 @@ def _text(value: str, style: str = "") -> Text:
     return Text(value, style=style)
 
 
+def _lines(items: Iterable[str]) -> str:
+    """Items one per line, each but the last ending in a comma, so a list never wraps between items.
+
+    Args:
+        items: Names, literals or rule labels.
+
+    Returns:
+        The items as lines.
+    """
+    return ",\n".join(items)
+
+
+def _table(*headers: str, title: str | Text) -> Table:
+    """A table with a line between rows whose columns fold long values onto the next line, never cutting them.
+
+    Args:
+        headers: Column headers, left to right.
+        title: Title above the table.
+
+    Returns:
+        The empty table.
+    """
+    return Table(*(Column(header, overflow="fold") for header in headers), title=title, show_lines=True)
+
+
 def to_table(report: tuple[m.PolicyFindings, ...]) -> Table:
     """Render findings as a rich table, one row per finding.
 
@@ -75,12 +109,12 @@ def to_table(report: tuple[m.PolicyFindings, ...]) -> Table:
     Returns:
         The table; print it with a rich ``Console``.
     """
-    table = Table("Firewall", "Policy", "Rule", "Anomaly", "Related", title="Findings", show_lines=True)
+    table = _table("Firewall", "Policy", "Rule", "Anomaly", "Related", title="Findings")
     for entry in report:
         for finding in entry.findings:
-            related = ", ".join(map(label, finding.related))
-            cells = (entry.firewall, entry.policy, label(finding.rule), finding.anomaly, related)
-            table.add_row(*map(_text, cells))
+            related = _lines(map(label, finding.related))
+            anomaly = _text(finding.anomaly, _ANOMALY_STYLES[finding.anomaly])
+            table.add_row(*map(_text, (entry.firewall, entry.policy, label(finding.rule))), anomaly, _text(related))
     return table
 
 
@@ -110,7 +144,7 @@ def to_problems_table(problems: tuple[m.Problem, ...]) -> Table:
     Returns:
         The table, one row per problem.
     """
-    table = Table("Scope", "Kind", "Name", "Field", "Problem", title="Problems", show_lines=True)
+    table = _table("Scope", "Kind", "Name", "Field", "Problem", title="Problems")
     ordered = sorted(
         problems,
         key=lambda p: (p.scope is not None, p.scope or "", p.order_id is None, p.order_id or 0),
@@ -131,7 +165,7 @@ def to_usage_table(usage: m.NameUsage) -> Table:
         The table, empty if nothing uses the name.
     """
     title = Text(f"Uses of {usage.name} ({usage.kind}, {usage.scope or GLOBAL})", style="table.title")
-    table = Table("Kind", "Where", "Name", "Via", title=title, show_lines=True)
+    table = _table("Kind", "Where", "Name", "Via", title=title)
     for group in usage.groups:
         table.add_row(*map(_text, ("group", group.scope or GLOBAL, group.name, group.via or "")))
     for rule in usage.rules:
@@ -149,7 +183,7 @@ def to_firewalls_table(inventory: m.Inventory) -> Table:
     Returns:
         The table, with how many policies and rules each firewall holds.
     """
-    table = Table("Firewall", "Policies", "Rules", title="Firewalls", show_lines=True)
+    table = _table("Firewall", "Policies", "Rules", title="Firewalls")
     for firewall in inventory.firewalls:
         rules = sum(len(p.rules) for p in firewall.policies)
         table.add_row(_text(firewall.name, "cyan"), _text(str(len(firewall.policies)), "dim"), _text(str(rules), "dim"))
@@ -165,7 +199,7 @@ def to_policies_table(inventory: m.Inventory) -> Table:
     Returns:
         The table, one row per policy, with its rule count and default action.
     """
-    table = Table("Firewall", "Policy", "Rules", "Default action", title="Policies", show_lines=True)
+    table = _table("Firewall", "Policy", "Rules", "Default action", title="Policies")
     for firewall in inventory.firewalls:
         for policy in firewall.policies:
             table.add_row(
@@ -201,7 +235,7 @@ def _service(ref: m.ServiceRefT) -> str:
 
 
 def _matches(items: Iterable[str], negate: bool) -> Text:
-    """Matched items comma-separated, prefixed with a yellow ``not `` when the list is negated.
+    """Matched items one per line, each but the last ending in a comma, prefixed with a yellow ``not `` when negated.
 
     Args:
         items: Names or literals the rule matches.
@@ -210,7 +244,7 @@ def _matches(items: Iterable[str], negate: bool) -> Text:
     Returns:
         A ``Text`` cell, with a yellow ``not `` prefix when negated.
     """
-    text = ", ".join(items)
+    text = _lines(items)
     return Text.assemble(("not ", "yellow"), text) if negate else Text(text)
 
 
@@ -228,16 +262,16 @@ def to_rules_table(firewall: str, policy: m.Policy, *, expand: bool) -> Table:
     title = Text(f"Rules of {firewall}/{policy.name}", style="table.title")
     rules = sorted(policy.rules, key=lambda r: r.order_id)
     if not expand:
-        table = Table("Order", "Name", title=title, show_lines=True)
+        table = _table("Order", "Name", title=title)
         for rule in rules:
             table.add_row(_text(str(rule.order_id), "dim"), _text(rule.name or "", "bold"))
         return table
-    table = Table("Order", "Name", "Action", "Sources", "Destinations", "Services", title=title, show_lines=True)
+    table = _table("Order", "Name", "Action", "Sources", "Destinations", "Services", title=title)
     for rule in rules:
         table.add_row(
             _text(str(rule.order_id), "dim"),
             _text(rule.name or "", "bold"),
-            _text(rule.action, "green" if rule.action == "accept" else "red"),
+            _text(rule.action, "dodger_blue1" if rule.action == "accept" else "orange1"),
             _matches(rule.sources, rule.source_negate),
             _matches(rule.destinations, rule.destination_negate),
             _matches((_service(s) for s in rule.services), rule.service_negate),
@@ -256,8 +290,8 @@ def _decisions(decisions: tuple[m.Decision, ...]) -> str:
 
 
 def _rules(decisions: tuple[m.Decision, ...]) -> str:
-    """Deciding rules, comma-separated."""
-    return ", ".join(label(d.rule) for d in decisions)
+    """Deciding rules, one per line."""
+    return _lines(label(d.rule) for d in decisions)
 
 
 def label(rule: m.RuleId | None) -> str:
@@ -315,9 +349,7 @@ def to_place_table(report: tuple[m.PlacedRequest, ...]) -> Table:
     Returns:
         The table. A request without a name is shown by its position, as ``#1``.
     """
-    table = Table(
-        "Request", "Action", "Granted", "Missing", "Option", "Overrides", "Left", title="Placement", show_lines=True
-    )
+    table = _table("Request", "Action", "Granted", "Missing", "Option", "Overrides", "Left", title="Placement")
     for index, entry in enumerate(report, 1):
         placement = entry.placement
         head = (
@@ -338,7 +370,7 @@ def to_place_table(report: tuple[m.PlacedRequest, ...]) -> Table:
             cells = (
                 *(head if position == 0 else ("", "", "", "")),
                 text,
-                ", ".join(map(label, option.overrides)),
+                _lines(map(label, option.overrides)),
                 _traffic(option.left),
             )
             table.add_row(*map(_text, cells))
@@ -354,7 +386,7 @@ def to_covered_table(report: tuple[m.CoveredRequest, ...]) -> Table:
     Returns:
         The table, one row per request. One without a name is shown by its position, as ``#1``.
     """
-    table = Table("Request", "Action", "Covered", "Decided by", "Missing", title="Coverage", show_lines=True)
+    table = _table("Request", "Action", "Covered", "Decided by", "Missing", title="Coverage")
     for index, entry in enumerate(report, 1):
         c = entry.coverage
         cells = (
@@ -379,9 +411,7 @@ def to_path_table(report: tuple[m.CoveredPath, ...]) -> Table:
     Returns:
         The table, a row per hop and then one for the path, end to end.
     """
-    table = Table(
-        "Request", "Action", "Hop", "Covered", "Decided by", "Missing", title="Path coverage", show_lines=True
-    )
+    table = _table("Request", "Action", "Hop", "Covered", "Decided by", "Missing", title="Path coverage")
     for index, entry in enumerate(report, 1):
         path = entry.coverage
         head = (entry.name or f"#{index}", path.action)
