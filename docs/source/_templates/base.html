@@ -1,14 +1,15 @@
 {% extends "!base.html" %}
 
 {#- The theme titles the home page with html_title alone; lead with its heading, like every other page.
-    The robots tag and the home page's structured data sit here because the theme's page layouts replace the
-    extrahead block. #}
+    The robots tag, Search Console's verification and the home page's structured data sit here because the theme's
+    page layouts replace the extrahead block. #}
 {%- block htmltitle %}
   <title>{{ title|striptags|e }} - {{ docstitle|striptags|e }}</title>
   {%- if docs_preview %}
   <meta name="robots" content="noindex">
   {%- endif %}
   {%- if pagename == "index" and not docs_preview %}
+  <meta name="google-site-verification" content="fFCvy1i83erksNNwce4YbKEDn7pNMm0hTWPCFNEFGdY">
   {%- set description = (meta or {}).get("description") or "Find shadowed, redundant and correlated firewall rules in policies written in YAML or JSON. A Python CLI and library." %}
   {%- set structured_data = {
     "@context": "https://schema.org",
