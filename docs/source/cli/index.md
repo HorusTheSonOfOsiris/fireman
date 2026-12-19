@@ -146,7 +146,7 @@ full traceback behind them.
 `classify`, `place`, `covered` and `usage` take `--format table|json|yaml`. The
 default `table` is for reading. JSON and YAML carry the same data for scripts,
 plus the traffic of each decision in full. Tables follow the terminal width
-and wrap or shorten long cells (with `…`) when it is narrow.
+and wrap long cells onto more lines when it is narrow; nothing is cut off.
 
 ### Rule labels
 

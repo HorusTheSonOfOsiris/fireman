@@ -171,3 +171,31 @@ def test_rules_table_colors_action_and_negation():
     assert "\x1b[32maccept" in output
     assert "\x1b[31mdeny" in output
     assert "\x1b[33mnot " in output
+
+
+def test_rules_table_folds_long_values():
+    """A value wider than its column wraps onto the next lines instead of being cut with an ellipsis."""
+    name = "a-very-long-rule-name-with-no-spaces-to-break-on"
+    policy = m.Policy.model_validate(
+        {
+            "name": "p",
+            "rules": [
+                {
+                    "order_id": 1,
+                    "name": name,
+                    "action": "accept",
+                    "sources": ["any"],
+                    "destinations": ["any"],
+                    "services": ["any"],
+                }
+            ],
+        }
+    )
+    buffer = io.StringIO()
+    Console(file=buffer, width=60).print(to_rules_table("edge", policy, expand=True))
+    output = buffer.getvalue()
+    assert "…" not in output
+    body = output.split("┡", 1)[1]
+    names = [row[1] for row in _rows(body)]
+    assert len(names) > 1
+    assert "".join(names) == name
