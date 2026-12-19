@@ -1,3 +1,8 @@
+---
+description: >-
+  Build Fireman resources in Python: turn CSV rows into hosts, networks and rules, one stream of items per section and scope.
+---
+
 # Resources
 
 A resource is one stream of raw items for one section in one scope. This page

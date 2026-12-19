@@ -1,3 +1,8 @@
+---
+description: >-
+  Call place and covered from Python to check if traffic is already allowed or blocked by a firewall policy and where a new rule goes.
+---
+
 # Placing and checking requests
 
 These are the calls behind `fireman place` and `fireman covered`: is some

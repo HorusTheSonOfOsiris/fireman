@@ -1,3 +1,8 @@
+---
+description: >-
+  Load firewall policies from YAML or JSON in Python with Pipeline.load and get a validated Inventory, the same one fireman load stores.
+---
+
 # Loading an estate
 
 `Pipeline.load` turns one or more sources into a validated `Inventory` model, the
