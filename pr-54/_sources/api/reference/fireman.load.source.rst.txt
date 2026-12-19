@@ -1,0 +1,6 @@
+fireman.load.source module
+==========================
+
+.. automodule:: fireman.load.source
+   :members:
+   :show-inheritance:

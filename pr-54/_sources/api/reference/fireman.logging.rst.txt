@@ -1,0 +1,6 @@
+fireman.logging module
+======================
+
+.. automodule:: fireman.logging
+   :members:
+   :show-inheritance:
