@@ -10,6 +10,8 @@
 Static analysis for firewall policies: audit rules written in YAML, from the
 command line or Python. Built on the FIREMAN paper.
 
+**Documentation:** <https://horusthesonofosiris.github.io/fireman/>
+
 Fireman reads your firewall policies and points at the rules that don't do what
 they seem to. Each policy is walked in order with every rule turned into an
 exact set of packets, so overlaps between address ranges, groups, port ranges
@@ -34,8 +36,8 @@ this object (`fireman usage`).
 
 ## Install
 
-Fireman needs Python 3.12 or newer. For the `fireman` command, install it as a
-tool:
+Fireman needs Python 3.12 or newer, and runs on free-threaded Python (3.14t and
+3.15t) with the GIL off. For the `fireman` command, install it as a tool:
 
 ```sh
 uv tool install fireman     # or: pipx install fireman
@@ -125,7 +127,6 @@ the same `Inventory`.
 ## Links
 
 - Source and issues: <https://github.com/HorusTheSonOfOsiris/fireman>
-- Docs: <https://horusthesonofosiris.github.io/fireman/>
 - The FIREMAN paper: Yuan et al., "FIREMAN: A Toolkit for FIREwall Modeling and
   ANalysis", IEEE Symposium on Security and Privacy, 2006.
 
