@@ -1,6 +1,0 @@
-fireman.bdd.manager module
-==========================
-
-.. automodule:: fireman.bdd.manager
-   :members:
-   :show-inheritance:

@@ -1,6 +1,0 @@
-fireman.model.place\_request module
-===================================
-
-.. automodule:: fireman.model.place_request
-   :members:
-   :show-inheritance:
