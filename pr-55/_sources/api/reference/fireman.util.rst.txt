@@ -1,0 +1,16 @@
+fireman.util package
+====================
+
+.. automodule:: fireman.util
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 4
+
+   fireman.util.errors
+   fireman.util.validators
