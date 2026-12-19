@@ -255,7 +255,7 @@ data-aria-dark="Switch to auto color mode">
 <p>The findings store: a digest per firewall, so unchanged firewalls skip the work.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="fireman.store.store.Store">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.store.store.</span></span><span class="sig-name descname"><span class="pre">Store</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">PosixPath('.fireman')</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.store.store.Store" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.store.store.</span></span><span class="sig-name descname"><span class="pre">Store</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">PosixPath('.fireman')</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/store/store.html#Store"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.store.store.Store" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>A SQLite cache of findings, one row per firewall digest.</p>
 <dl class="field-list simple">
@@ -273,7 +273,7 @@ data-aria-dark="Switch to auto color mode">
 
 <dl class="py method">
 <dt class="sig sig-object py" id="fireman.store.store.Store.digest">
-<span class="sig-name descname"><span class="pre">digest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inventory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">firewall</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.store.store.Store.digest" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">digest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inventory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">firewall</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/store/store.html#Store.digest"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.store.store.Store.digest" title="Link to this definition">#</a></dt>
 <dd><p>Hash everything that decides a firewall’s findings: version, global objects, the firewall.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -293,7 +293,7 @@ data-aria-dark="Switch to auto color mode">
 
 <dl class="py method">
 <dt class="sig sig-object py" id="fireman.store.store.Store.digests">
-<span class="sig-name descname"><span class="pre">digests</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inventory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">firewalls</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.store.store.Store.digests" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">digests</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inventory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">firewalls</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/store/store.html#Store.digests"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.store.store.Store.digests" title="Link to this definition">#</a></dt>
 <dd><p>Hash several firewalls, dumping the global objects once.</p>
 <p>Same hash as hashing <code class="docutils literal notranslate"><span class="pre">json.dumps({&quot;firewall&quot;,</span> <span class="pre">&quot;objects&quot;,</span> <span class="pre">&quot;version&quot;},</span> <span class="pre">sort_keys=True)</span></code>,
 built from the pieces so the shared objects are not dumped per firewall.</p>
@@ -315,7 +315,7 @@ built from the pieces so the shared objects are not dumped per firewall.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="fireman.store.store.Store.findings">
-<span class="sig-name descname"><span class="pre">findings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">digest</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.store.store.Store.findings" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">findings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">digest</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/store/store.html#Store.findings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.store.store.Store.findings" title="Link to this definition">#</a></dt>
 <dd><p>Look up the findings cached for a digest.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -333,7 +333,7 @@ no longer validates.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="fireman.store.store.Store.save">
-<span class="sig-name descname"><span class="pre">save</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entries</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.store.store.Store.save" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">save</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entries</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/store/store.html#Store.save"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.store.store.Store.save" title="Link to this definition">#</a></dt>
 <dd><p>Cache findings, replacing rows already there.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -344,7 +344,7 @@ no longer validates.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="fireman.store.store.Store.save_workspace">
-<span class="sig-name descname"><span class="pre">save_workspace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inventory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">files</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.store.store.Store.save_workspace" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">save_workspace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inventory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">files</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/store/store.html#Store.save_workspace"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.store.store.Store.save_workspace" title="Link to this definition">#</a></dt>
 <dd><p>Store an inventory with its files’ hashes, replacing any earlier load of that name.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -362,7 +362,7 @@ no longer validates.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="fireman.store.store.Store.workspace">
-<span class="sig-name descname"><span class="pre">workspace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.store.store.Store.workspace" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">workspace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/store/store.html#Store.workspace"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.store.store.Store.workspace" title="Link to this definition">#</a></dt>
 <dd><p>Read a stored workspace.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -383,7 +383,7 @@ no longer validates.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="fireman.store.store.Store.clear">
-<span class="sig-name descname"><span class="pre">clear</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.store.store.Store.clear" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">clear</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/store/store.html#Store.clear"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.store.store.Store.clear" title="Link to this definition">#</a></dt>
 <dd><p>Forget one workspace; cached findings and other workspaces stay.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -400,7 +400,7 @@ no longer validates.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="fireman.store.store.Store.clear_all">
-<span class="sig-name descname"><span class="pre">clear_all</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#fireman.store.store.Store.clear_all" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">clear_all</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/store/store.html#Store.clear_all"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.store.store.Store.clear_all" title="Link to this definition">#</a></dt>
 <dd><p>Delete the database file: cached findings and every workspace.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>

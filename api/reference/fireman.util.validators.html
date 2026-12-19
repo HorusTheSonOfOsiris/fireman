@@ -295,7 +295,7 @@ data-aria-dark="Switch to auto color mode">
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.util.validators.ip_kind">
-<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">ip_kind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.util.validators.ip_kind" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">ip_kind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/util/validators.html#ip_kind"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.util.validators.ip_kind" title="Link to this definition">#</a></dt>
 <dd><p>Classify an IP value as an address or a network, without changing it.</p>
 <p>Used as a pydantic <code class="docutils literal notranslate"><span class="pre">Discriminator</span></code> so each value is validated against
 one type and produces one clear error, instead of one error per member
@@ -318,7 +318,7 @@ than a generic one.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.util.validators.service_kind">
-<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">service_kind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.util.validators.service_kind" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">service_kind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/util/validators.html#service_kind"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.util.validators.service_kind" title="Link to this definition">#</a></dt>
 <dd><p>Classify a service entry by its protocol, without changing it.</p>
 <p>Used as a pydantic <code class="docutils literal notranslate"><span class="pre">Discriminator</span></code> to pick the entry type: <code class="docutils literal notranslate"><span class="pre">&quot;port&quot;</span></code>
 for TCP/UDP/DCCP/SCTP, <code class="docutils literal notranslate"><span class="pre">&quot;icmp&quot;</span></code> for ICMP and <code class="docutils literal notranslate"><span class="pre">&quot;protocol&quot;</span></code> for
@@ -339,7 +339,7 @@ everything else. Missing or non-int protocols are classified as
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.util.validators.port_validator">
-<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">port_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.util.validators.port_validator" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">port_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/util/validators.html#port_validator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.util.validators.port_validator" title="Link to this definition">#</a></dt>
 <dd><p>Validate an inclusive port range.</p>
 <p>Intended for use as a pydantic <code class="docutils literal notranslate"><span class="pre">AfterValidator</span></code> on a
 <code class="docutils literal notranslate"><span class="pre">tuple[int,</span> <span class="pre">int]</span></code> field.</p>
@@ -362,7 +362,7 @@ everything else. Missing or non-int protocols are classified as
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.util.validators.protocol_validator">
-<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">protocol_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">protocol</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.util.validators.protocol_validator" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">protocol_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">protocol</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/util/validators.html#protocol_validator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.util.validators.protocol_validator" title="Link to this definition">#</a></dt>
 <dd><p>Validate an IP protocol number.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -382,7 +382,7 @@ everything else. Missing or non-int protocols are classified as
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.util.validators.port_protocol_validator">
-<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">port_protocol_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">protocol</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.util.validators.port_protocol_validator" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">port_protocol_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">protocol</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/util/validators.html#port_protocol_validator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.util.validators.port_protocol_validator" title="Link to this definition">#</a></dt>
 <dd><p>Validate that a protocol uses ports (TCP, UDP, DCCP or SCTP).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -402,7 +402,7 @@ everything else. Missing or non-int protocols are classified as
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.util.validators.icmp_protocol_validator">
-<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">icmp_protocol_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">protocol</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.util.validators.icmp_protocol_validator" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">icmp_protocol_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">protocol</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/util/validators.html#icmp_protocol_validator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.util.validators.icmp_protocol_validator" title="Link to this definition">#</a></dt>
 <dd><p>Validate that a protocol is ICMP.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -422,7 +422,7 @@ everything else. Missing or non-int protocols are classified as
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.util.validators.other_protocol_validator">
-<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">other_protocol_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">protocol</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.util.validators.other_protocol_validator" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">other_protocol_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">protocol</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/util/validators.html#other_protocol_validator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.util.validators.other_protocol_validator" title="Link to this definition">#</a></dt>
 <dd><p>Validate a protocol that has no dedicated entry type.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -443,7 +443,7 @@ everything else. Missing or non-int protocols are classified as
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.util.validators.icmp_value_validator">
-<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">icmp_value_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.util.validators.icmp_value_validator" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">icmp_value_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/util/validators.html#icmp_value_validator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.util.validators.icmp_value_validator" title="Link to this definition">#</a></dt>
 <dd><p>Validate an ICMP type or code.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -463,7 +463,7 @@ everything else. Missing or non-int protocols are classified as
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.util.validators.icmp_code_needs_type">
-<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">icmp_code_needs_type</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">icmp_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">icmp_code</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.util.validators.icmp_code_needs_type" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">icmp_code_needs_type</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">icmp_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">icmp_code</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/util/validators.html#icmp_code_needs_type"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.util.validators.icmp_code_needs_type" title="Link to this definition">#</a></dt>
 <dd><p>Validate that an ICMP code comes with a type, since a code alone means nothing.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -480,7 +480,7 @@ everything else. Missing or non-int protocols are classified as
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.util.validators.duplicates">
-<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">duplicates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.util.validators.duplicates" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">duplicates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/util/validators.html#duplicates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.util.validators.duplicates" title="Link to this definition">#</a></dt>
 <dd><p>Return the values that appear more than once, in sorted order.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -497,7 +497,7 @@ everything else. Missing or non-int protocols are classified as
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.util.validators.name_validator">
-<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">name_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.util.validators.name_validator" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">name_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/util/validators.html#name_validator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.util.validators.name_validator" title="Link to this definition">#</a></dt>
 <dd><p>Reject a name with whitespace at either end or any line break; never strip it.</p>
 <p>A line break is anything <code class="docutils literal notranslate"><span class="pre">str.splitlines</span></code> splits on, carriage returns and <code class="docutils literal notranslate"><span class="pre">U+2028</span></code> included.</p>
 <dl class="field-list simple">
@@ -518,7 +518,7 @@ everything else. Missing or non-int protocols are classified as
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.util.validators.unique_validator">
-<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">unique_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.util.validators.unique_validator" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">unique_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/util/validators.html#unique_validator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.util.validators.unique_validator" title="Link to this definition">#</a></dt>
 <dd><p>Validate that a tuple has no duplicate values.</p>
 <p>Duplicates are rejected, not removed.</p>
 <dl class="field-list simple">
@@ -539,7 +539,7 @@ everything else. Missing or non-int protocols are classified as
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.util.validators.not_self_member">
-<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">not_self_member</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">members</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relation</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.util.validators.not_self_member" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">not_self_member</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">members</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relation</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/util/validators.html#not_self_member"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.util.validators.not_self_member" title="Link to this definition">#</a></dt>
 <dd><p>Validate that a group does not reference itself.</p>
 <p>Only direct self-reference is checked here. Longer cycles
 (<code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">-&gt;</span> <span class="pre">b</span> <span class="pre">-&gt;</span> <span class="pre">a</span></code>) need every group and are checked where all groups are
@@ -561,7 +561,7 @@ used in the error message.</p></li>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.util.validators.acyclic_validator">
-<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">acyclic_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">MAX_GROUP_DEPTH</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.util.validators.acyclic_validator" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">acyclic_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">MAX_GROUP_DEPTH</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/util/validators.html#acyclic_validator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.util.validators.acyclic_validator" title="Link to this definition">#</a></dt>
 <dd><p>Validate that a reference graph has no cycles and no chain longer than <code class="docutils literal notranslate"><span class="pre">max_depth</span></code>.</p>
 <p>Nodes that are not keys of <code class="docutils literal notranslate"><span class="pre">graph</span></code> are leaves. Keys are walked in
 sorted order, so the reported cycle is always the same. The walk uses its
@@ -582,7 +582,7 @@ own stack rather than recursion, so no input can exhaust Python’s.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.util.validators.disjoint_validator">
-<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">disjoint_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">include</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exclude</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.util.validators.disjoint_validator" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">disjoint_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">include</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exclude</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/util/validators.html#disjoint_validator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.util.validators.disjoint_validator" title="Link to this definition">#</a></dt>
 <dd><p>Validate that no name is both included and excluded.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -599,7 +599,7 @@ own stack rather than recursion, so no input can exhaust Python’s.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.util.validators.not_negated_any">
-<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">not_negated_any</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">negate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.util.validators.not_negated_any" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">not_negated_any</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">negate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/util/validators.html#not_negated_any"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.util.validators.not_negated_any" title="Link to this definition">#</a></dt>
 <dd><p>Validate that a list containing <a class="reference internal" href="#fireman.util.validators.ANY" title="fireman.util.validators.ANY"><code class="xref py py-data docutils literal notranslate"><span class="pre">ANY</span></code></a> is not negated, which would match nothing.</p>
 <p>A list containing <a class="reference internal" href="#fireman.util.validators.ANY" title="fireman.util.validators.ANY"><code class="xref py py-data docutils literal notranslate"><span class="pre">ANY</span></code></a> matches everything, even if it also names
 other objects, so negating it matches nothing.</p>
@@ -619,7 +619,7 @@ other objects, so negating it matches nothing.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="fireman.util.validators.fqdn_validator">
-<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">fqdn_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.util.validators.fqdn_validator" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">fireman.util.validators.</span></span><span class="sig-name descname"><span class="pre">fqdn_validator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/util/validators.html#fqdn_validator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.util.validators.fqdn_validator" title="Link to this definition">#</a></dt>
 <dd><p>Validate a fully qualified domain name, never rewriting it.</p>
 <p>Leans on the <code class="docutils literal notranslate"><span class="pre">fqdn</span></code> package (RFC 1123: letters, digits and hyphens,
 labels up to 63 characters, 253 in total, no underscores) and requires at

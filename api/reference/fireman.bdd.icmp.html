@@ -250,7 +250,7 @@ data-aria-dark="Switch to auto color mode">
 <p>ICMP type and code encoding in the port bits.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="fireman.bdd.icmp.IcmpCodec">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.bdd.icmp.</span></span><span class="sig-name descname"><span class="pre">IcmpCodec</span></span><a class="headerlink" href="#fireman.bdd.icmp.IcmpCodec" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.bdd.icmp.</span></span><span class="sig-name descname"><span class="pre">IcmpCodec</span></span><a class="reference internal" href="../../_modules/fireman/bdd/icmp.html#IcmpCodec"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.bdd.icmp.IcmpCodec" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Encodes ICMP types and codes into port-bit values and formats them back.</p>
 <dl class="py attribute">
@@ -267,7 +267,7 @@ data-aria-dark="Switch to auto color mode">
 
 <dl class="py method">
 <dt class="sig sig-object py" id="fireman.bdd.icmp.IcmpCodec.encode">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">encode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">icmp_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">icmp_code</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.bdd.icmp.IcmpCodec.encode" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">encode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">icmp_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">icmp_code</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/bdd/icmp.html#IcmpCodec.encode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.bdd.icmp.IcmpCodec.encode" title="Link to this definition">#</a></dt>
 <dd><p>Encode an optional ICMP type and code as a port-bit range.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -290,7 +290,7 @@ data-aria-dark="Switch to auto color mode">
 
 <dl class="py method">
 <dt class="sig sig-object py" id="fireman.bdd.icmp.IcmpCodec.format">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">format</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ranges</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fireman.bdd.icmp.IcmpCodec.format" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">format</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ranges</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/bdd/icmp.html#IcmpCodec.format"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.bdd.icmp.IcmpCodec.format" title="Link to this definition">#</a></dt>
 <dd><p>Format port-bit ranges holding ICMP <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">&lt;&lt;</span> <span class="pre">CODE_BITS</span> <span class="pre">|</span> <span class="pre">code</span></code> as types and codes.</p>
 <p>Each range is split into a partial first type, a run of whole types and
 a partial last type. Whole types read <code class="docutils literal notranslate"><span class="pre">&quot;type</span> <span class="pre">4&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;type</span> <span class="pre">4-8&quot;</span></code>,
