@@ -2,6 +2,31 @@
 
 <!-- version list -->
 
+## v0.6.0 (2026-12-19)
+
+### Bug Fixes
+
+- **load**: Report unreadable values, and generate the API reference from docstrings
+  ([#48](https://github.com/HorusTheSonOfOsiris/fireman/pull/48),
+  [`f143d0e`](https://github.com/HorusTheSonOfOsiris/fireman/commit/f143d0ef5a351786638e38c6c487c9ab89285444))
+
+- **logging**: Keep the library quiet unless structlog is configured
+  ([#51](https://github.com/HorusTheSonOfOsiris/fireman/pull/51),
+  [`3eb3361`](https://github.com/HorusTheSonOfOsiris/fireman/commit/3eb3361f21e2b6235265dff41dbf62acbd6b1f47))
+
+### Documentation
+
+- Link the API reference to its source with viewcode
+  ([#50](https://github.com/HorusTheSonOfOsiris/fireman/pull/50),
+  [`6f36c50`](https://github.com/HorusTheSonOfOsiris/fireman/commit/6f36c50fdd21526fa8cfb5b52a17b1cc48b84daa))
+
+### Features
+
+- **covered**: Check a request end to end with --path
+  ([#47](https://github.com/HorusTheSonOfOsiris/fireman/pull/47),
+  [`8d5d7e0`](https://github.com/HorusTheSonOfOsiris/fireman/commit/8d5d7e07f9f572e540e136b1198960981c1549e0))
+
+
 ## v0.5.0 (2026-12-16)
 
 ### Chores
