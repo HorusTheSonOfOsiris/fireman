@@ -21,6 +21,7 @@ from fireman.load import (
     source,
     yaml_file,
 )
+from fireman.logging import LogLevelEnum, configure_logging
 from fireman.model import (
     Anomaly,
     Coverage,
@@ -62,6 +63,7 @@ __all__ = (
     "Insert",
     "Inventory",
     "LoadError",
+    "LogLevelEnum",
     "NameUsage",
     "Pipeline",
     "Placement",
@@ -77,6 +79,7 @@ __all__ = (
     "Usage",
     "Widen",
     "compile_inventory",
+    "configure_logging",
     "csv_file",
     "csv_rows",
     "file_source",

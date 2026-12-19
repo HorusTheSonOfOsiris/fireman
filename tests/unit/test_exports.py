@@ -7,6 +7,7 @@ from fireman import (
     FormattedTraffic,
     Insert,
     Inventory,
+    LogLevelEnum,
     NameUsage,
     Placement,
     PolicyFindings,
@@ -17,6 +18,7 @@ from fireman import (
     Usage,
     Widen,
     compile_inventory,
+    configure_logging,
 )
 
 NEW = (
@@ -27,6 +29,7 @@ NEW = (
     FormattedTraffic,
     Insert,
     Inventory,
+    LogLevelEnum,
     NameUsage,
     Placement,
     PolicyFindings,
@@ -37,6 +40,7 @@ NEW = (
     Usage,
     Widen,
     compile_inventory,
+    configure_logging,
 )
 
 
