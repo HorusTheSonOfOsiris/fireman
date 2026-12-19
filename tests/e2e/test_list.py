@@ -139,7 +139,7 @@ def test_list_rules_unknown_firewall_or_policy(cli_runner: CliRunner, tmp_path: 
 
 
 def test_rules_table_colors_action_and_negation():
-    """Forced color marks accept green, deny red and a negated list yellow; names print verbatim."""
+    """Forced colour marks accept blue, deny orange and a negated list yellow; names print verbatim."""
     policy = m.Policy.model_validate(
         {
             "name": "p",
@@ -164,12 +164,12 @@ def test_rules_table_colors_action_and_negation():
         }
     )
     buffer = io.StringIO()
-    console = Console(file=buffer, force_terminal=True, color_system="standard", width=160)
+    console = Console(file=buffer, force_terminal=True, color_system="256", width=160)
     console.print(to_rules_table("edge", policy, expand=True))
     output = buffer.getvalue()
     assert "[x]" in output
-    assert "\x1b[32maccept" in output
-    assert "\x1b[31mdeny" in output
+    assert "\x1b[38;5;33maccept" in output
+    assert "\x1b[38;5;214mdeny" in output
     assert "\x1b[33mnot " in output
 
 

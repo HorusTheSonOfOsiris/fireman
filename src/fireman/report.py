@@ -28,6 +28,15 @@ _REPORT: TypeAdapter[ReportT] = TypeAdapter(ReportT)
 
 _KINDS = {"addresses": "address", "fqdns": "fqdn", "services": "service", "groups": "group", "rules": "rule"}
 
+_ANOMALY_STYLES = {
+    m.Anomaly.SHADOWED: "bold orange1",
+    m.Anomaly.EMPTY: "orange1",
+    m.Anomaly.REDUNDANT: "yellow",
+    m.Anomaly.CORRELATED: "dodger_blue1",
+    m.Anomaly.GENERALIZATION: "dim",
+}
+"""Most serious first, in hues that stay apart without red against green."""
+
 
 def to_json(report: ReportT) -> str:
     """Render a report as indented JSON.
@@ -104,8 +113,8 @@ def to_table(report: tuple[m.PolicyFindings, ...]) -> Table:
     for entry in report:
         for finding in entry.findings:
             related = _lines(map(label, finding.related))
-            cells = (entry.firewall, entry.policy, label(finding.rule), finding.anomaly, related)
-            table.add_row(*map(_text, cells))
+            anomaly = _text(finding.anomaly, _ANOMALY_STYLES[finding.anomaly])
+            table.add_row(*map(_text, (entry.firewall, entry.policy, label(finding.rule))), anomaly, _text(related))
     return table
 
 
@@ -262,7 +271,7 @@ def to_rules_table(firewall: str, policy: m.Policy, *, expand: bool) -> Table:
         table.add_row(
             _text(str(rule.order_id), "dim"),
             _text(rule.name or "", "bold"),
-            _text(rule.action, "green" if rule.action == "accept" else "red"),
+            _text(rule.action, "dodger_blue1" if rule.action == "accept" else "orange1"),
             _matches(rule.sources, rule.source_negate),
             _matches(rule.destinations, rule.destination_negate),
             _matches((_service(s) for s in rule.services), rule.service_negate),
