@@ -1,6 +1,0 @@
-fireman.model.usage module
-==========================
-
-.. automodule:: fireman.model.usage
-   :members:
-   :show-inheritance:
