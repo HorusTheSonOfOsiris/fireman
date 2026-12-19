@@ -1,6 +1,0 @@
-fireman.model.group module
-==========================
-
-.. automodule:: fireman.model.group
-   :members:
-   :show-inheritance:
