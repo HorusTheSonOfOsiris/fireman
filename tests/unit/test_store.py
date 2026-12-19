@@ -1,9 +1,12 @@
 """Tests for the findings store."""
 
+import gc
 import hashlib
 import json
 import os
 import sqlite3
+import warnings
+from contextlib import closing
 from importlib.metadata import version
 from pathlib import Path
 
@@ -75,7 +78,7 @@ def test_old_shape_row_is_a_miss(tmp_path: Path) -> None:
     store = Store(tmp_path)
     store.findings("x")  # creates the database
     old = '[{"firewall": "a", "policy": "p", "findings": [{"rule": 2, "anomaly": "shadowed", "related": [1]}]}]'
-    with sqlite3.connect(tmp_path / DATABASE) as conn:
+    with closing(sqlite3.connect(tmp_path / DATABASE)) as conn, conn:
         conn.execute("INSERT INTO firewalls (digest, policies) VALUES ('d', ?)", (old,))
     assert store.findings("d") is None
     store.save({"d": ()})
@@ -95,7 +98,7 @@ def test_clear_removes_file_and_store_recovers(tmp_path: Path) -> None:
 def test_saved_rows_are_never_marked_cached(tmp_path: Path) -> None:
     store = Store(tmp_path)
     store.save({"d": (PolicyFindings(firewall="a", policy="p", findings=(), cached=True),)})
-    with sqlite3.connect(tmp_path / DATABASE) as conn:
+    with closing(sqlite3.connect(tmp_path / DATABASE)) as conn, conn:
         [(raw,)] = conn.execute("SELECT policies FROM firewalls").fetchall()
     assert '"cached": false' in raw
 
@@ -103,7 +106,7 @@ def test_saved_rows_are_never_marked_cached(tmp_path: Path) -> None:
 def test_old_row_without_cached_field_validates(tmp_path: Path) -> None:
     store = Store(tmp_path)
     store.findings("x")
-    with sqlite3.connect(tmp_path / DATABASE) as conn:
+    with closing(sqlite3.connect(tmp_path / DATABASE)) as conn, conn:
         conn.execute(
             "INSERT INTO firewalls (digest, policies) VALUES ('d', ?)",
             ('[{"firewall": "a", "policy": "p", "findings": []}]',),
@@ -146,7 +149,7 @@ def test_fresh_store_migrates_to_head(tmp_path: Path) -> None:
     head = ScriptDirectory.from_config(
         Config(attributes={}, config_args={"script_location": str(MIGRATIONS)})
     ).get_current_head()
-    with sqlite3.connect(tmp_path / "s" / "fireman.db") as conn:
+    with closing(sqlite3.connect(tmp_path / "s" / "fireman.db")) as conn, conn:
         assert conn.execute("SELECT version_num FROM alembic_version").fetchall() == [(head,)]
         tables = {name for (name,) in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     assert "firewalls" in tables
@@ -216,7 +219,7 @@ def test_clear_name_keeps_other_workspaces_and_findings(tmp_path: Path) -> None:
     assert store.workspace("w") is None
     assert store.workspace("other") == (inventory(), ())
     assert store.findings("d") == ()
-    with sqlite3.connect(tmp_path / "s" / DATABASE) as conn:
+    with closing(sqlite3.connect(tmp_path / "s" / DATABASE)) as conn, conn:
         assert conn.execute("SELECT count(*) FROM sources").fetchone() == (0,)
 
 
@@ -226,9 +229,22 @@ def test_old_database_upgrades_in_place(tmp_path: Path) -> None:
     config = Config(attributes={}, config_args={"script_location": str(MIGRATIONS)})
     config.set_main_option("sqlalchemy.url", f"sqlite:///{root / DATABASE}")
     command.upgrade(config, "0001")
-    with sqlite3.connect(root / DATABASE) as conn:
+    with closing(sqlite3.connect(root / DATABASE)) as conn, conn:
         conn.execute("INSERT INTO firewalls (digest, policies) VALUES ('d', '[]')")
     store = Store(root)
     assert store.findings("d") == ()
     store.save_workspace("w", inventory(), [])
     assert store.workspace("w") == (inventory(), ())
+
+
+def test_store_leaves_no_connection_open(tmp_path: Path):
+    """Each connection closes when its session ends, so a store dropped without cleanup leaks nothing."""
+    gc.collect()  # only this test's garbage counts below
+    store = Store(tmp_path)
+    store.save({"d": ()})
+    assert store.findings("d") == ()
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", ResourceWarning)
+        del store
+        gc.collect()
+    assert not [w for w in caught if issubclass(w.category, ResourceWarning)]

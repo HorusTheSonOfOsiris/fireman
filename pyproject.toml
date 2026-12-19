@@ -159,6 +159,8 @@ error-on-warning = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--strict-markers", "--strict-config"]
+# A leaked file or connection fails the run. Finalizers report it as an unraisable exception.
+filterwarnings = ["error::ResourceWarning", "error::pytest.PytestUnraisableExceptionWarning"]
 
 [tool.tox]
 requires = ["tox>=4.21", "tox-uv>=1"]

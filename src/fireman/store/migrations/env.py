@@ -2,6 +2,7 @@
 
 from alembic import context
 from sqlalchemy import Connection, create_engine
+from sqlalchemy.pool import NullPool
 
 from fireman.store import db as dbm
 
@@ -12,7 +13,8 @@ def run_migrations() -> None:
     """Migrate on the given connection, or on a new one for the command line."""
     connection = config.attributes.get("connection")
     if connection is None:
-        with create_engine(config.get_main_option("sqlalchemy.url") or "").connect() as connection:
+        url = config.get_main_option("sqlalchemy.url") or ""
+        with create_engine(url, poolclass=NullPool).connect() as connection:
             run_migrations_on(connection)
     else:
         run_migrations_on(connection)

@@ -18,6 +18,7 @@ from pydantic.dataclasses import dataclass
 from sqlalchemy import Engine, create_engine, select
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
+from sqlalchemy.pool import NullPool
 
 from fireman import model as m
 from fireman.store import db as dbm
@@ -216,7 +217,8 @@ class Store:
     def _engine(self) -> Engine:
         """The database engine, with the schema brought up to date once per store."""
         self.root.mkdir(parents=True, exist_ok=True)
-        engine = create_engine(f"sqlite:///{self.root / DATABASE}")
+        # No pool: each connection closes when its session ends, as a store is never closed itself.
+        engine = create_engine(f"sqlite:///{self.root / DATABASE}", poolclass=NullPool)
         config = Config()
         config.set_main_option("script_location", str(MIGRATIONS))
         with engine.begin() as connection:
