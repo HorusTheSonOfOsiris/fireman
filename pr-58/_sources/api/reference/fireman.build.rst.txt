@@ -1,0 +1,6 @@
+fireman.build module
+====================
+
+.. automodule:: fireman.build
+   :members:
+   :show-inheritance:

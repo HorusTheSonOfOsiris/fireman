@@ -1,0 +1,6 @@
+fireman.util.errors module
+==========================
+
+.. automodule:: fireman.util.errors
+   :members:
+   :show-inheritance:
