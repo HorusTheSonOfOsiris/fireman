@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 from datetime import UTC, datetime
 from functools import cached_property
 from importlib.metadata import version
@@ -13,6 +14,8 @@ from typing import TYPE_CHECKING
 import structlog
 from alembic import command
 from alembic.config import Config
+from alembic.runtime.migration import MigrationContext
+from alembic.script import ScriptDirectory
 from pydantic import ConfigDict, TypeAdapter, ValidationError
 from pydantic.dataclasses import dataclass
 from sqlalchemy import Engine, create_engine, select
@@ -33,6 +36,8 @@ _VERSION = version("fireman")
 _POLICIES = TypeAdapter(tuple[m.PolicyFindings, ...])
 DATABASE = "fireman.db"
 MIGRATIONS = Path(__file__).with_name("migrations")
+# Alembic keeps its running migration in module globals, so only one thread may upgrade at a time.
+_UPGRADING = threading.Lock()
 
 
 @dataclass(frozen=True, config=ConfigDict(extra="forbid"))
@@ -219,13 +224,29 @@ class Store:
         self.root.mkdir(parents=True, exist_ok=True)
         # No pool: each connection closes when its session ends, as a store is never closed itself.
         engine = create_engine(f"sqlite:///{self.root / DATABASE}", poolclass=NullPool)
+        self._upgrade(engine)
+        logger.debug("store opened", database=str(self.root / DATABASE))
+        return engine
+
+    def _upgrade(self, engine: Engine) -> None:
+        """Bring the schema up to date, if it isn't already.
+
+        Args:
+            engine: Engine of the database to upgrade.
+        """
         config = Config()
         config.set_main_option("script_location", str(MIGRATIONS))
-        with engine.begin() as connection:
+        with _UPGRADING, engine.connect() as connection:
+            current = MigrationContext.configure(connection).get_current_revision()
+            connection.rollback()
+            if current == ScriptDirectory.from_config(config).get_current_head():
+                return
+            # Take SQLite's write lock first, so other processes wait their turn.
+            connection.exec_driver_sql("BEGIN IMMEDIATE")
             config.attributes["connection"] = connection
             command.upgrade(config, "head")
-        logger.info("store opened", database=str(self.root / DATABASE))
-        return engine
+            connection.commit()
+        logger.info("store upgraded", database=str(self.root / DATABASE))
 
 
 def _sha256(path: Path) -> str:
