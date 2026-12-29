@@ -1,0 +1,47 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/python
+{
+  "name": "Python 3",
+  // The Dockerfile narrows sudo to the firewall script and installs it.
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  // Features to add to the dev container. More info: https://containers.dev/features.
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/devcontainers-extra/features/uv:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+  // Use 'forwardPorts' to make a list of ports inside the container available locally.
+  // "forwardPorts": [],
+  "mounts": [
+    "source=fireman-venv-${devcontainerId},target=${containerWorkspaceFolder}/.venv,type=volume"
+  ],
+  // Runs once, before the firewall goes up.
+  "postCreateCommand": "uv sync --locked --all-groups",
+  // Runs on every start: egress allowlist, see init-firewall.sh.
+  "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
+  // Configure tool-specific properties.
+  "customizations": {
+    "jetbrains": {
+      "backend": "PyCharm"
+    }
+  },
+  // NET_ADMIN and NET_RAW are there for the firewall script, which only root can run.
+  "runArgs": [
+    "--cap-add=NET_ADMIN",
+    "--cap-add=NET_RAW"
+  ],
+  // Claude Code: API calls only. No telemetry, error reports, feedback or auto-updates.
+  // Any non-empty value switches these on, "0" included: remove a line to undo it.
+  "containerEnv": {
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+    "DISABLE_TELEMETRY": "1",
+    "DISABLE_ERROR_REPORTING": "1"
+  },
+  // No SSH agent in the container. JetBrains forwards its own socket regardless:
+  // turn that off in the IDE's dev container settings too.
+  "remoteEnv": {
+    "SSH_AUTH_SOCK": ""
+  }
+}
