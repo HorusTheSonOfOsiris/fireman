@@ -6,8 +6,10 @@ import json
 import os
 import sqlite3
 import warnings
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from contextlib import closing
 from importlib.metadata import version
+from multiprocessing import get_context
 from pathlib import Path
 
 import pytest
@@ -235,6 +237,37 @@ def test_old_database_upgrades_in_place(tmp_path: Path) -> None:
     assert store.findings("d") == ()
     store.save_workspace("w", inventory(), [])
     assert store.workspace("w") == (inventory(), ())
+
+
+def test_only_an_outdated_database_is_upgraded(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = []
+    upgrade = command.upgrade
+    monkeypatch.setattr(command, "upgrade", lambda *args: (calls.append(args), upgrade(*args)))
+    for _ in range(4):
+        assert Store(tmp_path).findings("d") is None
+    assert len(calls) == 1
+
+
+def open_and_save(root: Path) -> tuple[PolicyFindings, ...] | None:
+    """Open a new store and use it; at module level so worker processes can import it."""
+    store = Store(root)
+    store.save({"d": ()})
+    return store.findings("d")
+
+
+@pytest.mark.parametrize("folders", [1, 4], ids=["same-database", "own-database"])
+def test_threads_open_new_databases_together(tmp_path: Path, folders: int) -> None:
+    """Alembic's module globals are shared by threads, even when their databases are not."""
+    roots = [tmp_path / str(i % folders) for i in range(16)]
+    with ThreadPoolExecutor(4) as pool:
+        assert list(pool.map(open_and_save, roots)) == [()] * len(roots)
+
+
+def test_processes_open_a_new_database_together(tmp_path: Path) -> None:
+    """Several databases in a row, so the workers are warm and meet on the later ones."""
+    roots = [tmp_path / str(i // 4) for i in range(40)]
+    with ProcessPoolExecutor(4, mp_context=get_context("spawn")) as pool:
+        assert list(pool.map(open_and_save, roots)) == [()] * len(roots)
 
 
 def test_store_leaves_no_connection_open(tmp_path: Path):
