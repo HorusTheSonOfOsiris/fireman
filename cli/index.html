@@ -496,11 +496,16 @@ files, add nothing at the default level; use <code class="docutils literal notra
 full traceback behind them.</p>
 </section>
 <section id="output-formats">
-<h2>Output formats<a class="headerlink" href="#output-formats" title="Link to this heading">#</a></h2>
+<span id="id1"></span><h2>Output formats<a class="headerlink" href="#output-formats" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">classify</span></code>, <code class="docutils literal notranslate"><span class="pre">place</span></code>, <code class="docutils literal notranslate"><span class="pre">covered</span></code> and <code class="docutils literal notranslate"><span class="pre">usage</span></code> take <code class="docutils literal notranslate"><span class="pre">--format</span> <span class="pre">table|json|yaml</span></code>. The
 default <code class="docutils literal notranslate"><span class="pre">table</span></code> is for reading. JSON and YAML carry the same data for scripts,
 plus the traffic of each decision in full. Tables follow the terminal width
-and wrap or shorten long cells (with <code class="docutils literal notranslate"><span class="pre">…</span></code>) when it is narrow.</p>
+and wrap long cells onto more lines when it is narrow; nothing is cut off.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">classify</span></code> or <code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">rules</span></code> table that won’t fit on the terminal opens in your
+pager (<code class="docutils literal notranslate"><span class="pre">PAGER</span></code>, or <code class="docutils literal notranslate"><span class="pre">less</span></code>); a shorter one, or piped output, prints directly. If
+your pager shows colour codes or box lines as junk, pass <code class="docutils literal notranslate"><span class="pre">--no-style</span></code> for plain
+text and plain box characters. On Windows, where the pager is <code class="docutils literal notranslate"><span class="pre">more</span></code>, a paged
+table is always plain.</p>
 <section id="rule-labels">
 <h3>Rule labels<a class="headerlink" href="#rule-labels" title="Link to this heading">#</a></h3>
 <p>Tables show a rule by its name when it has one, and always keep its <code class="docutils literal notranslate"><span class="pre">order_id</span></code>:</p>
@@ -594,7 +599,7 @@ prints the problems of a failed load on stdout, so a script can read them.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=8fa8b3e9"></script>
+      <script src="../_static/documentation_options.js?v=fe7df9b0"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -14,14 +14,15 @@ an unchanged estate skips the work.
 ## Synopsis
 
 ```text
-fireman classify [--name WORKSPACE] [--format table|json|yaml] [--no-cache]
+fireman classify [--name WORKSPACE] [--format table|json|yaml] [--no-cache] [--no-style]
 ```
 
-| Option               | Meaning                                                                                       | Default   |
-| -------------------- | --------------------------------------------------------------------------------------------- | --------- |
-| `--name WORKSPACE`   | Workspace to read                                                                             | `default` |
-| `--format`           | `table`, `json` or `yaml`                                                                     | `table`   |
-| `--no-cache`         | Recompute every firewall and refresh the cache                                                | off       |
+| Option             | Meaning                                                                                                                                                      | Default   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
+| `--name WORKSPACE` | Workspace to read                                                                                                                                            | `default` |
+| `--format`         | `table`, `json` or `yaml`                                                                                                                                    | `table`   |
+| `--no-cache`       | Recompute every firewall and refresh the cache                                                                                                               | off       |
+| `--no-style`       | Print the table without colours or bold, with plain box characters. Use it when your pager shows the table as junk. On Windows a paged table is always plain | off       |
 
 ## Examples
 

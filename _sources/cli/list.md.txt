@@ -15,17 +15,19 @@ the stored workspace, so nothing is compiled and it is quick on any estate.
 ```text
 fireman list firewalls [--name WORKSPACE]
 fireman list policies [--name WORKSPACE]
-fireman list rules --firewall FW --policy POL [--expand] [--name WORKSPACE]
+fireman list rules --firewall FW --policy POL [--expand] [--no-style] [--name WORKSPACE]
 ```
 
-| Option             | Meaning                                                                                                                                                                                                              | Default   |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| `--name WORKSPACE` | Workspace to read                                                                                                                                                                                                    | `default` |
-| `--firewall FW`    | `list rules` only: firewall that owns the policy (required)                                                                                                                                                          |           |
-| `--policy POL`     | `list rules` only: policy whose rules to list (required)                                                                                                                                                             |           |
-| `--expand`         | `list rules` only: also show each rule's action, sources, destinations and services. It can print a lot of rules. On a terminal the table opens in your pager (`PAGER`, or `less`); piped output is printed plainly. |           |
+| Option             | Meaning                                                                                                                                                                         | Default   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| `--name WORKSPACE` | Workspace to read                                                                                                                                                               | `default` |
+| `--firewall FW`    | `list rules` only: firewall that owns the policy (required)                                                                                                                     |           |
+| `--policy POL`     | `list rules` only: policy whose rules to list (required)                                                                                                                        |           |
+| `--expand`         | `list rules` only: also show each rule's action, sources, destinations and services                                                                                             |           |
+| `--no-style`       | `list rules` only: print the table without colours or bold, with plain box characters. Use it when your pager shows the table as junk. On Windows a paged table is always plain |           |
 
-The subcommands print a table. There is no `--format` option.
+The subcommands print a table. There is no `--format` option. A rules table taller than the
+terminal opens in your pager, as described under {ref}`output-formats`.
 
 ## Examples
 

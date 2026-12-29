@@ -245,7 +245,7 @@ the stored workspace, so nothing is compiled and it is quick on any estate.</p>
 <h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading">#</a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">fireman list firewalls [--name WORKSPACE]
 </span><span data-line="2">fireman list policies [--name WORKSPACE]
-</span><span data-line="3">fireman list rules --firewall FW --policy POL [--expand] [--name WORKSPACE]
+</span><span data-line="3">fireman list rules --firewall FW --policy POL [--expand] [--no-style] [--name WORKSPACE]
 </span></pre></div>
 </div>
 <div class="table-wrapper colwidths-auto docutils container">
@@ -270,13 +270,18 @@ the stored workspace, so nothing is compiled and it is quick on any estate.</p>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--expand</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">rules</span></code> only: also show each rule’s action, sources, destinations and services. It can print a lot of rules. On a terminal the table opens in your pager (<code class="docutils literal notranslate"><span class="pre">PAGER</span></code>, or <code class="docutils literal notranslate"><span class="pre">less</span></code>); piped output is printed plainly.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">rules</span></code> only: also show each rule’s action, sources, destinations and services</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--no-style</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">list</span> <span class="pre">rules</span></code> only: print the table without colours or bold, with plain box characters. Use it when your pager shows the table as junk. On Windows a paged table is always plain</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The subcommands print a table. There is no <code class="docutils literal notranslate"><span class="pre">--format</span></code> option.</p>
+<p>The subcommands print a table. There is no <code class="docutils literal notranslate"><span class="pre">--format</span></code> option. A rules table taller than the
+terminal opens in your pager, as described under <a class="reference internal" href="index.html#output-formats"><span class="std std-ref">Output formats</span></a>.</p>
 </section>
 <section id="examples">
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">#</a></h2>
@@ -548,7 +553,7 @@ prefixed with <code class="docutils literal notranslate"><span class="pre">not</
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=8fa8b3e9"></script>
+      <script src="../_static/documentation_options.js?v=fe7df9b0"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
