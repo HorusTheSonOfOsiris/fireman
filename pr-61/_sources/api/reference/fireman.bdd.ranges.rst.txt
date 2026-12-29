@@ -1,0 +1,6 @@
+fireman.bdd.ranges module
+=========================
+
+.. automodule:: fireman.bdd.ranges
+   :members:
+   :show-inheritance:

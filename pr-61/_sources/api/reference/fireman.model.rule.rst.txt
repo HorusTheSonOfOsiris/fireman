@@ -1,0 +1,6 @@
+fireman.model.rule module
+=========================
+
+.. automodule:: fireman.model.rule
+   :members:
+   :show-inheritance:

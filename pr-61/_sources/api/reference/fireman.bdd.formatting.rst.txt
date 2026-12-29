@@ -1,0 +1,6 @@
+fireman.bdd.formatting module
+=============================
+
+.. automodule:: fireman.bdd.formatting
+   :members:
+   :show-inheritance:

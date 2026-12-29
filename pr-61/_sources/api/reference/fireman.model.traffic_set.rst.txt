@@ -1,0 +1,6 @@
+fireman.model.traffic\_set module
+=================================
+
+.. automodule:: fireman.model.traffic_set
+   :members:
+   :show-inheritance:

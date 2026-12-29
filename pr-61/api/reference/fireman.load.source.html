@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="violet" data-content_root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>fireman.load.source module - Fireman</title>
+  <meta name="robots" content="noindex"><link rel="shortcut icon" href="../../_static/fireman-mark.svg"/><link rel="index" title="Index" href="../../genindex.html" /><link rel="search" title="Search" href="../../search.html" /><link rel="next" title="fireman.model package" href="fireman.model.html" /><link rel="prev" title="fireman.load.resource module" href="fireman.load.resource.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="fireman.load.source module"/>
+    <meta name="twitter:card" content="summary"/>
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../index.html">
+      <img class="light-logo" src="../../_static/fireman-lockup-light.svg" alt="fireman" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../_static/fireman-lockup-dark.svg" alt="fireman" height="28" loading="lazy" />
+      <strong>fireman</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials"></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../concepts.html">Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../input-format.html">Input format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli/index.html">Command line</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/load.html">fireman load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/list.html">fireman list</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/classify.html">fireman classify</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/place.html">fireman place</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/covered.html">fireman covered</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/usage.html">fireman usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli/cache.html">fireman cache</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Python API</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../loading.html">Loading an estate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../compiling.html">Compiling and classifying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../classify-cache.html">Classifying with the cache</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../placement.html">Placing and checking requests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../traffic-sets.html">Traffic sets by hand</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../usage-reports.html">Usage and reports</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="fireman.html">Reference</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="fireman.bdd.html">fireman.bdd package</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="fireman.bdd.formatting.html">fireman.bdd.formatting module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.bdd.icmp.html">fireman.bdd.icmp module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.bdd.manager.html">fireman.bdd.manager module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.bdd.ranges.html">fireman.bdd.ranges module</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="fireman.core.html">fireman.core package</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="fireman.core.compiled.html">fireman.core.compiled module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.core.compiler.html">fireman.core.compiler module</a></li>
+</ul>
+</li>
+<li class="toctree-l3 current"><a class="reference internal" href="fireman.load.html">fireman.load package</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="fireman.load.errors.html">fireman.load.errors module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.load.parsing.html">fireman.load.parsing module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.load.readers.html">fireman.load.readers module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.load.resource.html">fireman.load.resource module</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">fireman.load.source module</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="fireman.model.html">fireman.model package</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.address_object.html">fireman.model.address_object module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.catalog.html">fireman.model.catalog module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.errors.html">fireman.model.errors module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.finding.html">fireman.model.finding module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.fqdn_object.html">fireman.model.fqdn_object module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.group.html">fireman.model.group module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.inventory.html">fireman.model.inventory module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.place_request.html">fireman.model.place_request module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.placement.html">fireman.model.placement module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.policy.html">fireman.model.policy module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.problem.html">fireman.model.problem module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.results.html">fireman.model.results module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.rule.html">fireman.model.rule module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.rule_id.html">fireman.model.rule_id module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.service_object.html">fireman.model.service_object module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.traffic_set.html">fireman.model.traffic_set module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.types.html">fireman.model.types module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.model.usage.html">fireman.model.usage module</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="fireman.store.html">fireman.store package</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="fireman.store.db.html">fireman.store.db module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.store.errors.html">fireman.store.errors module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.store.store.html">fireman.store.store module</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="fireman.util.html">fireman.util package</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="fireman.util.errors.html">fireman.util.errors module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fireman.util.validators.html">fireman.util.validators module</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="fireman.build.html">fireman.build module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fireman.logging.html">fireman.logging module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fireman.pipeline.html">fireman.pipeline module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fireman.report.html">fireman.report module</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../extending/index.html">Extending</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/resources.html">Resources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/sources.html">Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/csv-example.html">Example: CSV exports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../extending/xml-example.html">Example: an XML export</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#fireman.load.source.Source"><code class="docutils literal notranslate"><span class="pre">Source</span></code></a><ul>
+<li><a class="reference internal" href="#fireman.load.source.Source.resources"><code class="docutils literal notranslate"><span class="pre">Source.resources</span></code></a></li>
+<li><a class="reference internal" href="#fireman.load.source.Source.paths"><code class="docutils literal notranslate"><span class="pre">Source.paths</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#fireman.load.source.source"><code class="docutils literal notranslate"><span class="pre">source()</span></code></a></li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../index.html"><span itemprop="name">fireman</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">Python API</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="fireman.html"><span itemprop="name">fireman package</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="3" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="fireman.load.html"><span itemprop="name">fireman.load package</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="4" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">fireman.load.source module</strong>
+        <meta itemprop="position" content="5" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <section id="module-fireman.load.source">
+<span id="fireman-load-source-module"></span><h1>fireman.load.source module<a class="headerlink" href="#module-fireman.load.source" title="Link to this heading">#</a></h1>
+<p>Sources: groups of resources.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="fireman.load.source.Source">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">fireman.load.source.</span></span><span class="sig-name descname"><span class="pre">Source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resources</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/load/source.html#Source"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.load.source.Source" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Resources that belong together. Several may share a name; all are kept, in order.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fireman.load.source.Source.resources">
+<span class="sig-name descname"><span class="pre">resources</span></span><a class="headerlink" href="#fireman.load.source.Source.resources" title="Link to this definition">#</a></dt>
+<dd><p>The resources of this source.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>[<a class="reference internal" href="fireman.load.resource.html#fireman.load.resource.Resource" title="fireman.load.resource.Resource"><em>Resource</em></a>, …]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fireman.load.source.Source.paths">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">paths</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#fireman.load.source.Source.paths" title="Link to this definition">#</a></dt>
+<dd><p>Every file its resources read, each once.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fireman.load.source.source">
+<span class="sig-prename descclassname"><span class="pre">fireman.load.source.</span></span><span class="sig-name descname"><span class="pre">source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">f</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fireman/load/source.html#source"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fireman.load.source.source" title="Link to this definition">#</a></dt>
+<dd><p>Turn a function returning resources into one that returns a <code class="docutils literal notranslate"><span class="pre">Source</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>f</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a><em>[</em><em>[</em><em>P</em><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><em>Iterable</em></a><em>[</em><a class="reference internal" href="fireman.load.resource.html#fireman.load.resource.Resource" title="fireman.load.resource.Resource"><em>Resource</em></a><em>]</em><em>]</em>) – Returns or yields the resources.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A function with the same parameters that gives a <code class="docutils literal notranslate"><span class="pre">Source</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a>[[<em>P</em>], <a class="reference internal" href="#fireman.load.source.Source" title="fireman.load.source.Source"><em>Source</em></a>]</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">fireman</span><span class="w"> </span><span class="kn">import</span> <span class="n">resource</span><span class="p">,</span> <span class="n">source</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="nd">@resource</span><span class="p">(</span><span class="s2">"addresses"</span><span class="p">)</span>
+</span><span data-line="3"><span class="gp">... </span><span class="k">def</span><span class="w"> </span><span class="nf">servers</span><span class="p">():</span>
+</span><span data-line="4"><span class="gp">... </span>    <span class="k">yield</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"web"</span><span class="p">,</span> <span class="s2">"values"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"192.0.2.10"</span><span class="p">]}</span>
+</span><span data-line="5"><span class="gp">&gt;&gt;&gt; </span><span class="nd">@source</span>
+</span><span data-line="6"><span class="gp">... </span><span class="k">def</span><span class="w"> </span><span class="nf">estate</span><span class="p">():</span>
+</span><span data-line="7"><span class="gp">... </span>    <span class="k">yield</span> <span class="n">servers</span><span class="p">()</span>
+</span><span data-line="8"><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">estate</span><span class="p">()</span><span class="o">.</span><span class="n">resources</span><span class="p">]</span>
+</span><span data-line="9"><span class="go">['addresses']</span>
+</span></pre></div>
+</div>
+</dd></dl>
+
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="fireman.load.resource.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">fireman.load.resource module</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="fireman.model.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">fireman.model package</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Jay</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials"></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../_static/documentation_options.js?v=8fa8b3e9"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=6dbb43f8"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../../_static/shibuya.js?v=50760d75"></script></body>
+</html>

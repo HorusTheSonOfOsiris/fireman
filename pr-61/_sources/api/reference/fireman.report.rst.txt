@@ -1,0 +1,6 @@
+fireman.report module
+=====================
+
+.. automodule:: fireman.report
+   :members:
+   :show-inheritance:

@@ -1,0 +1,6 @@
+fireman.pipeline module
+=======================
+
+.. automodule:: fireman.pipeline
+   :members:
+   :show-inheritance:

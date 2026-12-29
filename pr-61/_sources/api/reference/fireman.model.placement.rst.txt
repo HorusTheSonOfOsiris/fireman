@@ -1,0 +1,6 @@
+fireman.model.placement module
+==============================
+
+.. automodule:: fireman.model.placement
+   :members:
+   :show-inheritance:

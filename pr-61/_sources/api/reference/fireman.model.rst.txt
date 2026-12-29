@@ -1,0 +1,32 @@
+fireman.model package
+=====================
+
+.. automodule:: fireman.model
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 4
+
+   fireman.model.address_object
+   fireman.model.catalog
+   fireman.model.errors
+   fireman.model.finding
+   fireman.model.fqdn_object
+   fireman.model.group
+   fireman.model.inventory
+   fireman.model.place_request
+   fireman.model.placement
+   fireman.model.policy
+   fireman.model.problem
+   fireman.model.results
+   fireman.model.rule
+   fireman.model.rule_id
+   fireman.model.service_object
+   fireman.model.traffic_set
+   fireman.model.types
+   fireman.model.usage

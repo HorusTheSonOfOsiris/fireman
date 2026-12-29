@@ -1,0 +1,6 @@
+fireman.model.address\_object module
+====================================
+
+.. automodule:: fireman.model.address_object
+   :members:
+   :show-inheritance:

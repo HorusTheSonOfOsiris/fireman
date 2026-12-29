@@ -1,0 +1,6 @@
+fireman.model.policy module
+===========================
+
+.. automodule:: fireman.model.policy
+   :members:
+   :show-inheritance:

@@ -1,0 +1,17 @@
+fireman.store package
+=====================
+
+.. automodule:: fireman.store
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 4
+
+   fireman.store.db
+   fireman.store.errors
+   fireman.store.store
