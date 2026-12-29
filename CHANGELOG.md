@@ -2,6 +2,55 @@
 
 <!-- version list -->
 
+## v0.7.0 (2026-12-29)
+
+### Bug Fixes
+
+- **devcontainer**: Make managed settings readable by non-root users
+  ([#62](https://github.com/HorusTheSonOfOsiris/fireman/pull/62),
+  [`1187d94`](https://github.com/HorusTheSonOfOsiris/fireman/commit/1187d944b114174cee01778aea161532b7140a25))
+
+- **store**: Close every SQLite connection when its session ends
+  ([#57](https://github.com/HorusTheSonOfOsiris/fireman/pull/57),
+  [`e173538`](https://github.com/HorusTheSonOfOsiris/fireman/commit/e17353885814a8f451064f5712a65c15814dfa92))
+
+- **store**: Fireman can be executed as module and upgrade only outdated databases
+  ([#61](https://github.com/HorusTheSonOfOsiris/fireman/pull/61),
+  [`9ac3a02`](https://github.com/HorusTheSonOfOsiris/fireman/commit/9ac3a0272a9b3a785943431c86751750b8a93f58))
+
+### Build System
+
+- **devcontainer**: Add a hardened dev container
+  ([#60](https://github.com/HorusTheSonOfOsiris/fireman/pull/60),
+  [`3bc1fa1`](https://github.com/HorusTheSonOfOsiris/fireman/commit/3bc1fa1b2eb8723f7344ebee2fb8a4aac96604f3))
+
+### Continuous Integration
+
+- Run the tests on free-threaded Python 3.14t and 3.15t
+  ([#52](https://github.com/HorusTheSonOfOsiris/fireman/pull/52),
+  [`32f83f5`](https://github.com/HorusTheSonOfOsiris/fireman/commit/32f83f5336f51b7ee30c6574e98cec641f22c7f3))
+
+- **docs**: Publish the site on release tags, not on every merge
+  ([#56](https://github.com/HorusTheSonOfOsiris/fireman/pull/56),
+  [`21bac1b`](https://github.com/HorusTheSonOfOsiris/fireman/commit/21bac1b385382a6a1fe3f9de16e8b5629da90877))
+
+### Documentation
+
+- Help search engines find and describe the docs
+  ([#53](https://github.com/HorusTheSonOfOsiris/fireman/pull/53),
+  [`1675dce`](https://github.com/HorusTheSonOfOsiris/fireman/commit/1675dcef93e3c8e30764d733f883add23b5ae144))
+
+- Verify the site for Google Search Console
+  ([#54](https://github.com/HorusTheSonOfOsiris/fireman/pull/54),
+  [`ce3e2e2`](https://github.com/HorusTheSonOfOsiris/fireman/commit/ce3e2e262aba0a8982b8a73913e8a48a40d93209))
+
+### Features
+
+- **cli**: Page tall tables, wrap long cells and add --no-style
+  ([#55](https://github.com/HorusTheSonOfOsiris/fireman/pull/55),
+  [`ef85eb0`](https://github.com/HorusTheSonOfOsiris/fireman/commit/ef85eb0fb9c9d7b11be3fc7d072e834b20ff2a9d))
+
+
 ## v0.6.0 (2026-12-19)
 
 ### Bug Fixes
