@@ -1,6 +1,0 @@
-fireman.model.fqdn\_object module
-=================================
-
-.. automodule:: fireman.model.fqdn_object
-   :members:
-   :show-inheritance:

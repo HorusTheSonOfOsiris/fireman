@@ -1,6 +1,0 @@
-fireman.model.catalog module
-============================
-
-.. automodule:: fireman.model.catalog
-   :members:
-   :show-inheritance:

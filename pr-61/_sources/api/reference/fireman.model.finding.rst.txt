@@ -1,6 +1,0 @@
-fireman.model.finding module
-============================
-
-.. automodule:: fireman.model.finding
-   :members:
-   :show-inheritance:

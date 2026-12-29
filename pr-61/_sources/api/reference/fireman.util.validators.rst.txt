@@ -1,6 +1,0 @@
-fireman.util.validators module
-==============================
-
-.. automodule:: fireman.util.validators
-   :members:
-   :show-inheritance:

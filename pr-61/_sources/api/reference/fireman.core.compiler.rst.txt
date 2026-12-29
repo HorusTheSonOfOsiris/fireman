@@ -1,6 +1,0 @@
-fireman.core.compiler module
-============================
-
-.. automodule:: fireman.core.compiler
-   :members:
-   :show-inheritance:

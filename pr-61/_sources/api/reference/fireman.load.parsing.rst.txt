@@ -1,6 +1,0 @@
-fireman.load.parsing module
-===========================
-
-.. automodule:: fireman.load.parsing
-   :members:
-   :show-inheritance:

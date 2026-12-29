@@ -1,6 +1,0 @@
-fireman.model.results module
-============================
-
-.. automodule:: fireman.model.results
-   :members:
-   :show-inheritance:

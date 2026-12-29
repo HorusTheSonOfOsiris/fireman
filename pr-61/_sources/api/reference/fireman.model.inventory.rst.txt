@@ -1,6 +1,0 @@
-fireman.model.inventory module
-==============================
-
-.. automodule:: fireman.model.inventory
-   :members:
-   :show-inheritance:

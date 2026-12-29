@@ -1,6 +1,0 @@
-fireman.model.rule\_id module
-=============================
-
-.. automodule:: fireman.model.rule_id
-   :members:
-   :show-inheritance:

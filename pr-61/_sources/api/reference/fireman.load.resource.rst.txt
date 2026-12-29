@@ -1,6 +1,0 @@
-fireman.load.resource module
-============================
-
-.. automodule:: fireman.load.resource
-   :members:
-   :show-inheritance:
